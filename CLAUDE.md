@@ -77,15 +77,15 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   gait switch starts the new clip at the old phase via AnimationNodeAnimation `start_offset` (also across the
   ~60 ms idle gap of a double-tap, `GAIT_MEMORY`). Note: the playback position excludes `start_offset`;
   `gait_phase()` adds it back. Tests `tools/test_run.gd`, visuals + crop check `tools/run_shots.gd -- <dir>`.
-- Dungeon (demo floor, 56×38 tiles = 896×608 px): `tools/build_dungeon.gd` (art pass, import, scene pass; see its
-  header) generates `assets/env/dungeon_tiles.png` (floor + 2 seamless cobble variants, walls, pillars),
-  `dungeon_decals.png` (moss, blood, cracks, puddles, bones, skulls, chains, rubble, bone piles), `dungeon_tileset.tres`
-  and `scenes/dungeon.tscn`: Floor, Decals (no collision; swap the PNG for hand-painted art, same layout) and
-  y-sorted Walls TileMapLayers. Wall/pillar tiles sort by their base line (y_sort_origin), so the player walks
-  behind pillars; only the base row collides. Layout (pillars, decals, spawns) = consts at the script top.
-  `Navigation` = NavigationRegion2D baked at build time over the floor minus pillars/dummies (agent radius 6 px) →
-  NavigationAgent2D works. `Spawns` holds Marker2Ds in groups `gremlin_spawn` and `pedal_spawn` (meta `pedal_id`).
-  `tools/test_floor.gd` (size, markers, nav paths), `tools/floor_shots.gd` (overview + 4x crops, needs a window).
+- Maps are hand-edited scenes (`scenes/dungeon.tscn`): read `docs/level_editing.md`. Root = `LevelRoot`
+  (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
+  Inspector button from floor cells − colliding wall cells − props' NavigationObstacle2D), `Props` (scenes from
+  `scenes/props/`, e.g. dummy with a `NavBlock`), `Spawns` (level-kit markers `scenes/level_kit/`:
+  `gremlin_spawn`, `pedal_spawn` with `pedal_id`), `Player`. Wall/pillar tiles sort by their base line
+  (y_sort_origin); only base rows collide. `tools/build_dungeon.gd` makes the atlases (`art`), the TileSet with
+  stampable patterns (`tileset`: pillar, broken pillar, bone piles, pool, puddle, chain, moss, pillar shadow) and
+  a starter map (`scene`, refuses to overwrite without `--force`). Tests `tools/test_level.gd`, `test_floor.gd`;
+  `tools/floor_shots.gd` (overview + 4x crops, needs a window).
 - Tools: `tools/capture.gd` (contact sheet poses × 8 facings, optional gear indices),
   `tools/screenshot.gd`, `tools/test_logic.gd` (headless state machine + gear smoke test), `tools/inspect.gd`.
 
