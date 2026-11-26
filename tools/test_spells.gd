@@ -65,7 +65,7 @@ func _run() -> void:
 	check("7 dummies in the room", dummies.size() == 7)
 
 	# fireball: stand 60px below the middle dummy (Dummy4), facing it (positions relative to the level)
-	var mid: Node2D = world.get_node("Dummy4")
+	var mid: Node2D = world.get_node("Props/Dummy4")
 	p.position = mid.position + Vector2(0, 60)
 	p.facing = Vector2(0, 1)
 	p.rig.face(PI)
@@ -89,12 +89,12 @@ func _run() -> void:
 	check("lightning x7 = 7 hits on nearby dummies (hits per dummy %s)" % [hit_counts], total == 7 and hit_counts[3] >= 1)
 
 	# swing: 25px left of Dummy1, facing right
-	var before: int = world.get_node("Dummy1").total_damage
-	p.position = world.get_node("Dummy1").position + Vector2(-25, 2)
+	var before: int = world.get_node("Props/Dummy1").total_damage
+	p.position = world.get_node("Props/Dummy1").position + Vector2(-25, 2)
 	p.facing = Vector2(1, 0)
 	p.rig.face(PI / 2)
 	p.rig.play_action(&"swing")
 	await create_timer(1.6).timeout
-	check("swing hit Dummy1 for 8", world.get_node("Dummy1").total_damage - before == 8)
+	check("swing hit Dummy1 for 8", world.get_node("Props/Dummy1").total_damage - before == 8)
 	print("FAILURES: ", fails.size())
 	quit(fails.size())

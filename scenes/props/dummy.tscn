@@ -17,6 +17,12 @@ script = ExtResource("1_dummy")
 scale = Vector2(1, 0.62)
 shape = SubResource("CircleShape2D_base")
 
+[node name="NavBlock" type="NavigationObstacle2D" parent="."]
+vertices = PackedVector2Array(-8, -5, 8, -5, 8, 5, -8, 5)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+avoidance_enabled = false
+
 [node name="Sprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_flash")
 texture = ExtResource("2_tex")

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/spawn_marker.gd" id="1_marker"]
+
+[node name="GremlinSpawn" type="Marker2D" groups=["gremlin_spawn"]]
+script = ExtResource("1_marker")
+label = "GREMLIN"
+color = Color(1, 0.3, 0.3, 1)

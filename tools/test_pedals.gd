@@ -119,7 +119,7 @@ func _test_bus() -> void:
 # ---------------------------------------------------------------- real dummies
 ## Three dummies in a column above `x`, the fireball flying up into them from below.
 func _column(x: float) -> Array:
-	var scene: PackedScene = load("res://scenes/dummy.tscn")
+	var scene: PackedScene = load("res://scenes/props/dummy.tscn")
 	var out := []
 	for y in [200.0, 160.0, 120.0]:
 		var d: Node2D = scene.instantiate()
