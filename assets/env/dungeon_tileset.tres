@@ -3,7 +3,34 @@
 [ext_resource type="Texture2D" path="res://assets/env/dungeon_tiles.png" id="1_er47t"]
 [ext_resource type="Texture2D" path="res://assets/env/dungeon_decals.png" id="2_qgxnn"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_awu5j"]
+[sub_resource type="TileMapPattern" id="TileMapPattern_awu5j"]
+tile_data = PackedInt32Array(0, 262144, -65524, 65536, 262144, -65528, 131072, 262144, -65527, 196608, 262144, -65526, 262144, 262144, -65525, 1, 327680, -65524, 65537, 327680, -65528, 131073, 327680, -65527, 196609, 327680, -65526, 262145, 327680, -65525)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_gb2cp"]
+tile_data = PackedInt32Array(0, 393216, -65527, 65536, 393216, -65526, 131072, 393216, -65525, 1, 458752, -65527, 65537, 458752, -65526, 131073, 458752, -65525)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_bhk10"]
+tile_data = PackedInt32Array(0, 1, -65532, 1, 65537, -65532, 2, 131073, -65532, 65536, 1, -65531, 65537, 65537, -65531, 65538, 131073, -65531)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_q0bbq"]
+tile_data = PackedInt32Array(0, 196609, -65532, 1, 262145, -65532, 2, 327681, -65532, 65536, 196609, -65531, 65537, 262145, -65531, 65538, 327681, -65531)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_frymp"]
+tile_data = PackedInt32Array(0, 393217, -65535, 1, 458753, -65535)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_5a8yr"]
+tile_data = PackedInt32Array(0, 262145, -65534, 1, 327681, -65534)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_cgqud"]
+tile_data = PackedInt32Array(0, 131073, -65533, 1, 196609, -65533)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_7we0m"]
+tile_data = PackedInt32Array(0, 262145, -65536, 1, 327681, -65536, 65536, 262145, -65535, 65537, 327681, -65535)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_6qxbp"]
+tile_data = PackedInt32Array(0, 393217, -65534, 1, 393217, -65534)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2311b"]
 texture = ExtResource("1_er47t")
 0:0/0 = 0
 1:0/0 = 0
@@ -186,7 +213,7 @@ texture = ExtResource("1_er47t")
 7:11/0/y_sort_origin = 8
 7:11/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gb2cp"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_efhj5"]
 texture = ExtResource("2_qgxnn")
 0:0/0 = 0
 1:0/0 = 0
@@ -234,5 +261,14 @@ texture = ExtResource("2_qgxnn")
 
 [resource]
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_awu5j")
-sources/1 = SubResource("TileSetAtlasSource_gb2cp")
+sources/0 = SubResource("TileSetAtlasSource_2311b")
+sources/1 = SubResource("TileSetAtlasSource_efhj5")
+pattern_0 = SubResource("TileMapPattern_awu5j")
+pattern_1 = SubResource("TileMapPattern_gb2cp")
+pattern_2 = SubResource("TileMapPattern_bhk10")
+pattern_3 = SubResource("TileMapPattern_q0bbq")
+pattern_4 = SubResource("TileMapPattern_frymp")
+pattern_5 = SubResource("TileMapPattern_5a8yr")
+pattern_6 = SubResource("TileMapPattern_cgqud")
+pattern_7 = SubResource("TileMapPattern_7we0m")
+pattern_8 = SubResource("TileMapPattern_6qxbp")

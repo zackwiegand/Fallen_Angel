@@ -1,9 +1,11 @@
 extends SceneTree
-## Generates the demo floor: pixel art atlases, TileSet and the dungeon scene.
-## Two passes (the PNGs have to be imported before the TileSet can reference them):
-##   godot --headless --path . -s tools/build_dungeon.gd -- art
+## Generates the dungeon art: pixel art atlases and the TileSet (with stampable patterns), and can
+## write a fresh starter map. The map itself (scenes/dungeon.tscn) is hand-edited in the Godot editor
+## (docs/level_editing.md), so the scene pass refuses to overwrite it unless forced.
+##   godot --headless --path . -s tools/build_dungeon.gd -- art        # PNGs
 ##   godot --headless --path . --import
-##   godot --headless --path . -s tools/build_dungeon.gd -- scene
+##   godot --headless --path . -s tools/build_dungeon.gd -- tileset    # TileSet + patterns (keeps the map)
+##   godot --headless --path . -s tools/build_dungeon.gd -- scene [--force]   # new starter map
 ##
 ## Pixel scale is the character's: 1 texel = 1 game pixel = 3/80 m, front 3/4 view at 38 deg.
 ## A 16px tile is 0.6 m wide, 0.97 m deep on the floor, or 0.76 m tall on a wall face.
@@ -55,7 +57,6 @@ const BROKEN_PILLARS := [Vector2i(12, 18), Vector2i(33, 17), Vector2i(38, 31), V
 const GREMLIN_SPAWNS := [Vector2i(30, 9), Vector2i(44, 8), Vector2i(51, 15), Vector2i(38, 16),
 		Vector2i(30, 27), Vector2i(44, 34), Vector2i(53, 33), Vector2i(20, 8)]
 const PEDAL_SPAWNS := {&"chief_delay": Vector2i(4, 7), &"skyman_phaser": Vector2i(52, 29)}
-const NAV_AGENT_RADIUS := 6.0
 
 # palettes: deep, dark, mid, lite, hi (+ mortar)
 const FLOOR := [Color("1f1b22"), Color("29252d"), Color("332f37"), Color("3e3943"), Color("4b4650")]
@@ -79,8 +80,14 @@ func _initialize() -> void:
 	var mode: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "art"
 	if mode == "art":
 		_build_art()
-	else:
-		_build_scene()
+	elif mode == "tileset":
+		_build_tileset()
+		print("wrote ", TILESET)
+	elif mode == "scene":
+		if FileAccess.file_exists(SCENE) and not "--force" in OS.get_cmdline_user_args():
+			print("%s exists and is hand-edited; pass --force to replace it with a generated map" % SCENE)
+		else:
+			_build_scene()
 	quit()
 
 
@@ -780,8 +787,38 @@ func _build_tileset() -> TileSet:
 		for x in 8:
 			if not dimg.get_region(Rect2i(x * T, y * T, T, T)).is_invisible():
 				dec.create_tile(Vector2i(x, y))
+	_add_patterns(ts)
 	ResourceSaver.save(ts, TILESET)
 	return load(TILESET)
+
+
+## Multi-tile pieces as TileSet patterns, so the editor can stamp them (TileMap panel > Patterns tab).
+## Order matters only for the editor list: pillar, broken pillar (Walls layer); bone piles, blood pool,
+## puddle, chain, big moss, pillar contact shadow (Decals layer).
+func _add_patterns(ts: TileSet) -> void:
+	var pillar := TileMapPattern.new()
+	for dx in 2:
+		pillar.set_cell(Vector2i(dx, 0), 0, Vector2i(4 + dx, 12))
+		for r in WALL_ROWS:
+			pillar.set_cell(Vector2i(dx, 1 + r), 0, Vector2i(4 + dx, 8 + r))
+	ts.add_pattern(pillar)
+	var broken := TileMapPattern.new()
+	for dx in 2:
+		for r in 3:
+			broken.set_cell(Vector2i(dx, r), 0, Vector2i(6 + dx, 9 + r))
+	ts.add_pattern(broken)
+	for piece: Array in [[Vector2i(0, 4), Vector2i(3, 2)], [Vector2i(3, 4), Vector2i(3, 2)],   # bone piles
+			[Vector2i(6, 1), Vector2i(2, 1)], [Vector2i(4, 2), Vector2i(2, 1)],                    # blood pool, puddle
+			[Vector2i(2, 3), Vector2i(2, 1)], [Vector2i(4, 0), Vector2i(2, 2)],                    # chain, big moss
+			[Vector2i(6, 2), Vector2i(2, 1)]]:                                                     # pillar shadow
+		var pat := TileMapPattern.new()
+		for y in piece[1].y:
+			for x in piece[1].x:
+				var atlas: Vector2i = piece[0] + Vector2i(x, y)
+				if piece[0] == Vector2i(6, 2):                     # the shadow is one tile used twice
+					atlas = piece[0]
+				pat.set_cell(Vector2i(x, y), 1, atlas)
+		ts.add_pattern(pat)
 
 
 # ------------------------------------------------------------------ scene
@@ -796,7 +833,7 @@ func _build_scene() -> void:
 	var world := Node2D.new()
 	world.name = "World"
 	world.y_sort_enabled = true
-	world.set_script(load("res://scripts/dungeon.gd"))
+	world.set_script(load("res://scripts/level/level.gd"))
 	_floor_layer = TileMapLayer.new()
 	_floor_layer.name = "Floor"
 	_floor_layer.tile_set = ts
@@ -831,7 +868,6 @@ func _build_scene() -> void:
 	for y in H:
 		_walls.set_cell(Vector2i(0, y), 0, Vector2i(y % 4, 13))                 # side walls (caps only:
 		_walls.set_cell(Vector2i(W - 1, y), 0, Vector2i(y % 4, 14))             # their faces are edge-on)
-	var obstacles: Array[Rect2] = []
 	for p: Vector2i in PILLARS:
 		for dx in 2:
 			_walls.set_cell(p + Vector2i(dx, -WALL_ROWS), 0, Vector2i(4 + dx, 12))
@@ -839,37 +875,38 @@ func _build_scene() -> void:
 				_walls.set_cell(p + Vector2i(dx, r - WALL_ROWS + 1), 0, Vector2i(4 + dx, 8 + r))
 			for r in WALL_ROWS + 1:
 				_covered[p + Vector2i(dx, -r)] = true
-		obstacles.append(Rect2(p * T, Vector2(2 * T, T)))
 	for p: Vector2i in BROKEN_PILLARS:
 		for dx in 2:
 			for r in 3:
 				_walls.set_cell(p + Vector2i(dx, r - 2), 0, Vector2i(6 + dx, 9 + r))
 				_covered[p + Vector2i(dx, r - 2)] = true
-		obstacles.append(Rect2(p * T, Vector2(2 * T, T)))
 	_place_decals()
 
 	var owned: Array[Node] = [_floor_layer, _decals_layer, _walls]
-	for i in DUMMY_SPOTS.size():                                               # practice dummies
-		var d: Node2D = load("res://scenes/dummy.tscn").instantiate()
-		d.name = "Dummy%d" % (i + 1)
-		d.position = DUMMY_SPOTS[i]
-		world.add_child(d)
-		owned.append(d)
-		obstacles.append(Rect2(DUMMY_SPOTS[i] - Vector2(8, 5), Vector2(16, 10)))
-	var nav := NavigationRegion2D.new()
+	var nav := NavigationRegion2D.new()                                        # baked by LevelRoot
 	nav.name = "Navigation"
-	nav.navigation_polygon = _bake_navigation(obstacles)
 	world.add_child(nav)
 	owned.append(nav)
+	var props := Node2D.new()
+	props.name = "Props"
+	props.y_sort_enabled = true
+	world.add_child(props)
+	owned.append(props)
+	for i in DUMMY_SPOTS.size():                                               # practice dummies
+		var d: Node2D = load("res://scenes/props/dummy.tscn").instantiate()
+		d.name = "Dummy%d" % (i + 1)
+		d.position = DUMMY_SPOTS[i]
+		props.add_child(d)
+		owned.append(d)
 	var spawns := Node2D.new()
 	spawns.name = "Spawns"
 	world.add_child(spawns)
 	owned.append(spawns)
 	for i in GREMLIN_SPAWNS.size():
-		owned.append(_marker(spawns, "GremlinSpawn%d" % (i + 1), GREMLIN_SPAWNS[i], &"gremlin_spawn"))
+		owned.append(_marker(spawns, "GremlinSpawn%d" % (i + 1), GREMLIN_SPAWNS[i], "res://scenes/level_kit/gremlin_spawn.tscn"))
 	for id: StringName in PEDAL_SPAWNS:
-		var m := _marker(spawns, "PedalSpawn_%s" % id, PEDAL_SPAWNS[id], &"pedal_spawn")
-		m.set_meta(&"pedal_id", id)
+		var m := _marker(spawns, "PedalSpawn_%s" % id, PEDAL_SPAWNS[id], "res://scenes/level_kit/pedal_spawn.tscn")
+		m.pedal_id = String(id)
 		owned.append(m)
 
 	var player: Node2D = load("res://scenes/player.tscn").instantiate()
@@ -885,32 +922,12 @@ func _build_scene() -> void:
 	print("wrote ", SCENE)
 
 
-func _marker(parent: Node, node_name: String, cell: Vector2i, group: StringName) -> Marker2D:
-	var m := Marker2D.new()
+func _marker(parent: Node, node_name: String, cell: Vector2i, kit_scene: String) -> Marker2D:
+	var m: Marker2D = load(kit_scene).instantiate()
 	m.name = node_name
 	m.position = Vector2(cell * T) + Vector2(T, T) * 0.5
-	m.add_to_group(group, true)
 	parent.add_child(m)
 	return m
-
-
-## Navigation mesh over the walkable floor with pillars, rubble and dummies cut out, shrunk by the
-## agent radius so NavigationAgent2D paths keep enemies off the walls.
-func _bake_navigation(obstacles: Array[Rect2]) -> NavigationPolygon:
-	var poly := NavigationPolygon.new()
-	poly.agent_radius = NAV_AGENT_RADIUS
-	var geo := NavigationMeshSourceGeometryData2D.new()
-	var walk := Rect2(Vector2(T, FLOOR_TOP * T), Vector2((W - 2) * T, (H - 2 - FLOOR_TOP) * T))
-	geo.add_traversable_outline(_rect_outline(walk))
-	for r in obstacles:
-		geo.add_obstruction_outline(_rect_outline(r))
-	NavigationServer2D.bake_from_source_geometry_data(poly, geo)
-	print("navigation: ", poly.get_polygon_count(), " polygons")
-	return poly
-
-
-func _rect_outline(r: Rect2) -> PackedVector2Array:
-	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 
 ## Scatter the decals: moss along walls and pillar bases, blood (a trail running to the bone pile),
