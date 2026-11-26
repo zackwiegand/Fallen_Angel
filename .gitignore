@@ -2,7 +2,6 @@
 .godot/
 /android/
 *.translation
-export_presets.cfg
 export_credentials.cfg
 
 # Blender backups / autosaves
@@ -20,3 +19,6 @@ export_credentials.cfg
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Export output + local export templates (see tools/export_mac.sh)
+build/
