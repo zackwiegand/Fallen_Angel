@@ -26,8 +26,8 @@ Godot track (main session):
 - [x] `EnemyRig` base (generalise `GremlinRig`), gremlin unchanged
 - [x] chicken body + brain + kick + sounds (`scripts/enemies/chicken*.gd`), scenes hen / rooster (+ `hen_spawn` / `rooster_spawn` markers)
 - [x] tests `tools/test_chicken.gd` (all pass)
-- [ ] Buck NPC scene placed in the map
-- [ ] park map `scenes/park.tscn` (tileset: grass, dirt paths, plaza, fences) + main loads it
+- [x] Buck NPC scene placed in the map (`scenes/park/buck.tscn`, on the stage; watches + shreds near the player)
+- [x] park map `scenes/park.tscn` (tileset: grass, dirt paths, plaza, fences) + main loads it
 - [ ] coaster pieces as editor scenes + cart ride; sky bucket line
 
 ## Chicken contract (both tracks rely on this)
@@ -83,3 +83,11 @@ rig and the same clips:
   0.45 s, cooldown 2.2–3.4 s, recover 0.45 s. Melee tokens (2) → at most 2 kick at once. Crow (alert) and the kick
   shout emit SoundStimulus 7 m → flock wakes up together. Voice = AudioStreamPlayer2D per chicken.
 - WALK_SPEED 0.444, RUN_SPEED 2.083 (from chicken.py's numbers).
+- Park: `tools/build_park.gd` (art / tileset / scene modes, like build_dungeon). Path = corner terrain ("Path" in the
+  Terrains tab). Props in `scenes/park/props/` (lamp, bench, bin, coop, cart, sign, stage). Map 90x56 cells: plaza
+  entrance (south), avenue north to Buck's stage, chicken yard + coops (NW), **east grounds left empty for the
+  coaster** (~cells x 60-85, y 12-40). `main.gd` `level_path` static lets tests use the dungeon (all patched).
+  `tools/test_park.gd`; `tools/floor_shots.gd -- <dir> - res://scenes/park.tscn` for overview + crops.
+- Buck: `scripts/park/buck.gd` (Node2D, `lift_px` onto the deck) + `buck_rig.gd` (EnemyRig, 128 px, target 1.5 m).
+- Note: test_music / test_run / test_sfx must run WITHOUT --fixed-fps (they use real-time timers / ticks).
+- Next (Godot): coaster pieces + ride and sky buckets once the Blender contracts exist.

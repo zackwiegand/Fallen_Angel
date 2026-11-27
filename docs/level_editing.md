@@ -1,6 +1,7 @@
 # Editing maps
 
-A map is a normal Godot scene (`scenes/dungeon.tscn` is the first one). It's built from pieces you paint,
+A map is a normal Godot scene (`scenes/park.tscn` = Buck'n Cluck Land, the one the game loads;
+`scenes/dungeon.tscn` is the first one). It's built from pieces you paint,
 drag, copy and paste in the 2D editor. Nothing in it is generated at runtime except the navigation mesh,
 which rebuilds itself from whatever you placed.
 
@@ -25,6 +26,11 @@ which rebuilds itself from whatever you placed.
   come with it.
 - **Decor set pieces:** drag scenes from `scenes/decor/` (bone piles, blood pool, puddle, chain, moss, skull) into
   the map. Small single-tile details (moss tufts, splats, cracks, loose bones) are painted on `Decals`.
+- **Paint a park path:** select `Floor`, TileMap panel → **Terrains** tab → terrain set 0 → **Path**, then paint
+  (rectangle / line tools work too). The grass edges round off by themselves. Paint **Grass** to erase a path.
+- **Park props:** drag scenes from `scenes/park/props/` (lamp post, bench, trash can, coop, popcorn cart, sign,
+  stage) into `Props`. Chickens: duplicate a `HenSpawn` / `RoosterSpawn` (or drag `hen_spawn.tscn` /
+  `rooster_spawn.tscn` from `scenes/level_kit/`).
 - **Change the room shape:** paint or erase `Floor` cells (and put walls round the edge on `Walls`).
 - **Add a gremlin spawn:** duplicate a `GremlinSpawn` or drag `scenes/level_kit/gremlin_spawn.tscn` into `Spawns`.
 - **Spawn any other enemy:** drag `scenes/level_kit/enemy_spawn.tscn` into `Spawns`, then drag the enemy's scene

@@ -77,7 +77,10 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   gait switch starts the new clip at the old phase via AnimationNodeAnimation `start_offset` (also across the
   ~60 ms idle gap of a double-tap, `GAIT_MEMORY`). Note: the playback position excludes `start_offset`;
   `gait_phase()` adds it back. Tests `tools/test_run.gd`, visuals + crop check `tools/run_shots.gd -- <dir>`.
-- Maps are hand-edited scenes (`scenes/dungeon.tscn`): read `docs/level_editing.md`. Root = `LevelRoot`
+- Maps are hand-edited scenes (`scenes/park.tscn` = Buck'n Cluck Land, the main map; `scenes/dungeon.tscn`):
+  read `docs/level_editing.md`. `main.gd` `level_path` (static) swaps the map for tests/tools (dungeon-layout tests set it).
+  Park art/TileSet/starter map: `tools/build_park.gd` (paths are a corner terrain: Terrains tab -> "Path"); props in
+  `scenes/park/props/`; Buck stands on the stage (`scenes/park/buck.tscn`). Tests `tools/test_park.gd`. Root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
   `scenes/props/`: dummy, pillar, pillar_broken; StaticBody2D roots), decor scenes (`scenes/decor/`), `Spawns` (level-kit markers `scenes/level_kit/`:
@@ -217,6 +220,12 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `hand_ground()` (throwing claw), `anim_event` (step / throw_release / slash_hit / death_done via method
   tracks from `ANIM_EVENTS`), `action_finished`. `tools/gremlin_shots.gd -- <dir>` (needs a window): pose ×
   8-facing sheet, motion strips, scale shot next to the rocker.
+- `EnemyRig` (`scripts/enemies/enemy_rig.gd`) = the shared 3D→pixel rig; GremlinRig / ChickenRig / BuckRig set
+  scene, canvas, looping clips and events in `_init`.
+- Clucks (hens + roosters, `scenes/enemies/hen.tscn` / `rooster.tscn`, markers `hen_spawn` / `rooster_spawn`):
+  `chicken.gd` + `chicken_states.gd` (calm peck/wander/cluck → crow → flying kick on a line locked at launch,
+  dodge by stepping aside → recover → back off / circle; melee tokens = turn-taking), `chicken_rig.gd`,
+  `blender/enemies/chicken.py`. Sounds `SfxSynth.cluck()` / `crow()` ("baa caaawk"). `tools/test_chicken.gd`.
 - New enemy: copy gremlin.py's shape (BONES, IK_CHAINS, ORIENT, build_model, clips, `build_enemy(...)`),
   add its materials to `Toon.PALETTE` / `EMISSIVE`, write a rig script like `GremlinRig` (or generalise it
   once there are two), mirror clip event times in its `ANIM_EVENTS`.
@@ -237,6 +246,7 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   Gremlins die (30 HP) and respawn after 8 s at their marker.
 - Player: in group "player", `take_damage` = red flash (sprite_outline `flash` uniform) + shove + number, no
   death (user decision). Notes/strum/swing/casts emit sounds the gremlins hear (`player.NOISE_M`).
+- test_music / test_run / test_sfx use real-time timers: run them WITHOUT --fixed-fps.
 - Tests: `godot --headless --path . --fixed-fps 60 -s tools/test_ai.gd` (deterministic, fast); visuals
   `godot --path . -s tools/ai_shots.gd -- <out.png>`. Tests that need the dummies alone free `World/Enemies`.
 
