@@ -197,7 +197,7 @@ label = "ROOSTER"
 color = Color(1, 0.85, 0.3, 1)
 
 [node name="RoosterSpawn4" type="Marker2D" parent="Spawns" unique_id=294276328 groups=["enemy_spawn"] instance=ExtResource("13_djx6o")]
-position = Vector2(1128, 488)
+position = Vector2(1000, 264)
 script = ExtResource("11_q5avl")
 enemy = ExtResource("14_l72im")
 label = "ROOSTER"

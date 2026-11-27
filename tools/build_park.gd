@@ -75,7 +75,7 @@ const CARTS := [Vector2i(39, 45), Vector2i(52, 45)]
 const SIGNS := [Vector2i(70, 22)]
 const HEN_SPAWNS := [Vector2i(9, 15), Vector2i(14, 17), Vector2i(20, 15), Vector2i(12, 11), Vector2i(28, 36),
 		Vector2i(62, 37), Vector2i(36, 22)]
-const ROOSTER_SPAWNS := [Vector2i(16, 13), Vector2i(22, 18), Vector2i(55, 20), Vector2i(70, 30)]
+const ROOSTER_SPAWNS := [Vector2i(16, 13), Vector2i(22, 18), Vector2i(55, 20), Vector2i(62, 16)]
 const PEDAL_SPAWNS := {&"chief_delay": Vector2i(14, 24), &"skyman_phaser": Vector2i(76, 14)}
 
 var rng := RandomNumberGenerator.new()
