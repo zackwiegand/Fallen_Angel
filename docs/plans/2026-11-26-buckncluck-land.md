@@ -169,5 +169,5 @@ rig and the same clips:
 
 ## Overnight run (2026-11-27, user: run through the night, resume after usage resets)
 1. [x] Merge the portals worktree (7a66b87; your editor noise in main.tscn / dungeon_tileset.tres is in `git stash` "editor-noise ...")
-2. [ ] Bigger maps (park + dungeon), content kept, new space empty
-3. [ ] Easier map editing: textures / props / decor palette + short user guide
+2. [x] Bigger maps (park + dungeon), content kept, new space empty
+3. [x] Easier map editing: textures / props / decor palette + short user guide

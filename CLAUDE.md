@@ -109,6 +109,12 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   Sky ride: buckets + 12 px cable chunks y-sort by the ground under them. `tools/ride_shots.gd`.
 - Blender gotcha: never `recalc_face_normals` on loose-quad meshes (it flipped Buck's / the sky bucket's stripes
   inside out).
+- Map building (user-facing guide `docs/map_building.md`): **Map Kit** editor plugin (`addons/map_kit/`, enabled in
+  project.godot): dock with layer shortcuts + click-to-place pieces scanned from folders (`MapKitCatalog.CATEGORIES`),
+  thumbnails `tools/map_kit_thumbs.gd` (window). `TileTidy` (`scripts/level/tile_tidy.gd`) runs after every paint
+  stroke in the editor (`LevelRoot.auto_tidy`): cobble blocks / wall / hedge / fence patterns align, a dungeon wall
+  builds face + cap from its base row (erasing the base removes them), hedge faces grow, plaza re-checkers.
+  `tools/test_tidy.gd`. Maps resized by `tools/resize_map.gd` (park 160x100, dungeon 104x70; dungeon shifts ×4).
 - Map structure: root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from

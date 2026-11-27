@@ -1,5 +1,7 @@
 # Editing maps
 
+**Short version: `docs/map_building.md`** (Map Kit dock + painting cheat sheet). Details below.
+
 A map is a normal Godot scene (`scenes/park.tscn` = Buck'n Cluck Land, the one the game loads;
 `scenes/dungeon.tscn` is the first one). It's built from pieces you paint,
 drag, copy and paste in the 2D editor. Nothing in it is generated at runtime except the navigation mesh,
