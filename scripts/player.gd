@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## Front 3/4 view: the camera never rotates; it looks straight "north" (-Z) tilted 38 deg down.
 ## Screen x = ground x, screen y = ground depth foreshortened by sin(38). The rig turns to 8 facings.
 
-const METRES_PER_PX := 3.0 / 80.0      # same world scale as the sprite-poc renders (~80px tall)
+const METRES_PER_PX := 3.0 / 68.0      # rocker ~68 px tall (was 80: rooms need a wider view)
 const ELEVATION := deg_to_rad(38.0)    # rig camera tilt; also the iso foreshortening of the ground
 const CAM_TARGET_Y := 1.15             # rig camera looks at this height above the feet
 const CANVAS_PX := 128                 # big enough for the full-reach swing

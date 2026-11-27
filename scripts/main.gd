@@ -1,11 +1,13 @@
 extends Control
 ## Game shell: the 2D world renders into a low-res SubViewport that the container upscales
 ## (nearest, integer) to the window; the HUD stays at full resolution on top.
-## Stretch is off, so a bigger window shows more of the world at the same pixel size; the window
-## opens at VIEW_PX game pixels (capped to the screen) and the player's camera follows through the floor.
+## Stretch is off, so a bigger window shows more of the world at the same pixel size. One game pixel is
+## `pixel_scale` window pixels (whole numbers only: never mixels); rooms set it so they fit the window
+## (zoom_to_fit: normal rooms ~3x, boss rooms ~2x), open maps use DEFAULT_SCALE.
 
-const PIXEL_SCALE := 4
-const VIEW_PX := Vector2i(480, 320)    # game pixels visible when the window opens
+const DEFAULT_SCALE := 3
+const MAX_SCALE := 4
+const WINDOW_PX := Vector2i(1920, 1280)    # window size when it opens (capped to the screen)
 
 const BINDINGS := {
 	"move_up": [KEY_UP], "move_down": [KEY_DOWN], "move_left": [KEY_LEFT], "move_right": [KEY_RIGHT],
@@ -38,6 +40,8 @@ var music: Music
 var sequencer: Sequencer
 var pedal_menu: PedalboardMenu
 var travelling := false
+## Window pixels per game pixel (whole number). Change it with set_pixel_scale() / zoom_to_fit().
+var pixel_scale := DEFAULT_SCALE
 var _fade: ColorRect
 
 
@@ -78,7 +82,7 @@ func _ready() -> void:
 	pedal_menu = PedalboardMenu.new()
 	pedal_menu.name = "PedalboardMenu"
 	pedal_menu.pedalboard = player.pedalboard
-	pedal_menu.pixel_scale = PIXEL_SCALE
+	pedal_menu.pixel_scale = pixel_scale
 	add_child(pedal_menu)
 	_fade = ColorRect.new()
 	_fade.name = "Fade"
@@ -87,10 +91,26 @@ func _ready() -> void:
 	add_child(_fade)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_populate_level()
-	$Game.stretch_shrink = PIXEL_SCALE
+	_fit_window()
+	set_pixel_scale(DEFAULT_SCALE)
 	player.get_node("Camera2D").scrolled.connect(_on_camera_scrolled)
 	_on_camera_scrolled(Vector2.ZERO)
-	_fit_window()
+
+
+## Whole-pixel zoom: 1 game px = `s` window px (the game view gets bigger as s gets smaller).
+func set_pixel_scale(s: int) -> void:
+	pixel_scale = clampi(s, 1, MAX_SCALE)
+	$Game.stretch_shrink = pixel_scale
+	if pedal_menu:
+		pedal_menu.pixel_scale = pixel_scale
+	_on_camera_scrolled(Vector2.ZERO)
+
+
+## The largest whole-pixel scale at which a `size_px` (game px) area fits the window, capped at `cap`.
+func scale_to_fit(size_px: Vector2, cap := DEFAULT_SCALE) -> int:
+	var win := Vector2(get_viewport_rect().size) - Vector2.ONE * 2.0 * PixelCamera.MARGIN_PX
+	var s := floori(minf(win.x / maxf(size_px.x, 1.0), win.y / maxf(size_px.y, 1.0)))
+	return clampi(s, 1, cap)
 
 
 ## Per-map runtime content: enemies at the spawn markers, pedal pickups not collected yet, portal hooks.
@@ -177,7 +197,7 @@ func _fade_to(alpha: float) -> void:
 
 func _fit_window() -> void:
 	var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
-	var size := (VIEW_PX * PIXEL_SCALE).min(screen.size - Vector2i(0, 60))      # leave room for the title bar
+	var size := WINDOW_PX.min(screen.size - Vector2i(0, 60))      # leave room for the title bar
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED and size != DisplayServer.window_get_size():
 		DisplayServer.window_set_size(size)
 		DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
@@ -186,8 +206,8 @@ func _fit_window() -> void:
 ## Smooth scrolling: the game view is PixelCamera.MARGIN_PX game px bigger than the window on every
 ## side and shifted by the camera's sub-pixel remainder, in whole window pixels.
 func _on_camera_scrolled(subpixel: Vector2) -> void:
-	var margin := float(PixelCamera.MARGIN_PX * PIXEL_SCALE)
-	var shift := (-subpixel * PIXEL_SCALE).round()
+	var margin := float(PixelCamera.MARGIN_PX * pixel_scale)
+	var shift := (-subpixel * pixel_scale).round()
 	var game: Control = $Game
 	game.offset_left = -margin + shift.x
 	game.offset_right = margin + shift.x

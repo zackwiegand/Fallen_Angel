@@ -4,7 +4,7 @@ class_name Ground
 ## by sin(38 deg) (front 3/4 camera, see CLAUDE.md). Ground y points *away* from the camera.
 ## Same constants as player.gd (METRES_PER_PX, ELEVATION).
 
-const METRES_PER_PX := 3.0 / 80.0
+const METRES_PER_PX := 3.0 / 68.0      # rocker ~68 px tall (was 80: rooms need a wider view)
 const ELEVATION := deg_to_rad(38.0)
 
 

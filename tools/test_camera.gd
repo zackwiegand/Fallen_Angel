@@ -46,7 +46,7 @@ func _run() -> void:
 		enemies.free()                                 # nothing should shove the player around
 	var sprite: Sprite2D = player.sprite
 	var game: Control = main.get_node("Game")
-	var scale: int = main.PIXEL_SCALE
+	var scale: int = main.pixel_scale
 	var margin := PixelCamera.MARGIN_PX
 	var to_window := func(p: Vector2) -> Vector2:
 		var vp_px := (vp.canvas_transform.origin + p).round()
