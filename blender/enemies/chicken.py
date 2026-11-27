@@ -79,13 +79,16 @@ def build_model(rig):
     def B(bone, name, obj):
         bind(rig, obj, bone, name)
 
-    # plump body: high chest, round belly, back rising into the tail
-    B("hips", "Body", loft("Body", [ring_y(-0.19, 0.46, 0.07, 0.07, n=8), ring_y(-0.13, 0.43, 0.15, 0.14, n=8),
-                                    ring_y(0.0, 0.39, 0.185, 0.165, n=8), ring_y(0.12, 0.41, 0.165, 0.14, n=8),
-                                    ring_y(0.21, 0.45, 0.085, 0.085, n=8)], F))
-    B("neck", "Neck", limb("Neck", (0, -0.12, 0.45), (0, -0.18, 0.61), 0.08, 0.065, F, n=6, ridge=0.05))
+    # FAT body (round like a hen, not a duck): deep breast, round belly, wide back rising into a fluffy rump;
+    # a short thick neck sunk into the shoulders
+    B("hips", "Body", loft("Body", [ring_y(-0.22, 0.47, 0.08, 0.08, n=8), ring_y(-0.16, 0.42, 0.18, 0.17, n=8, flat=0.1),
+                                    ring_y(-0.03, 0.39, 0.235, 0.2, n=8, flat=0.15), ring_y(0.1, 0.4, 0.22, 0.185, n=8, flat=0.15),
+                                    ring_y(0.21, 0.45, 0.13, 0.12, n=8), ring_y(0.26, 0.48, 0.05, 0.05, n=8)], F))
+    B("hips", "Breast", add("uv_sphere", (0, -0.15, 0.4), (0.17, 0.13, 0.16), mat=F, segments=8, ring_count=6))
+    B("hips", "Rump", add("uv_sphere", (0, 0.17, 0.47), (0.13, 0.1, 0.11), mat=F, segments=8, ring_count=5))
+    B("neck", "Neck", limb("Neck", (0, -0.13, 0.46), (0, -0.18, 0.61), 0.105, 0.075, F, n=7, ridge=0.04))
     if rooster:                     # golden hackle ruff around the neck base
-        B("neck", "Hackle", add("cone", (0, -0.13, 0.5), (0.11, 0.1, 0.07), (-20, 0, 0), "ChickenBeak", vertices=7))
+        B("neck", "Hackle", add("cone", (0, -0.14, 0.51), (0.135, 0.12, 0.075), (-20, 0, 0), "ChickenBeak", vertices=7))
 
     # head: round, big beak, angry brows over glowing red eyes
     B("head", "Skull", add("uv_sphere", (0, -0.21, 0.645), (0.078, 0.088, 0.08), mat=F, segments=8, ring_count=6))
@@ -106,29 +109,29 @@ def build_model(rig):
 
     # wings: flattened ovals on the flanks
     for s, x in (("L", 1), ("R", -1)):
-        B(f"wing.{s}", f"Wing.{s}", add("uv_sphere", (0.165 * x, 0.03, 0.42), (0.045, 0.16, 0.095), (-14, 0, 0), W,
+        B(f"wing.{s}", f"Wing.{s}", add("uv_sphere", (0.215 * x, 0.03, 0.43), (0.05, 0.17, 0.11), (-14, 0, 0), W,
                                         segments=6, ring_count=5))
         if rooster:
-            B(f"wing.{s}", f"WingTip.{s}", add("cone", (0.17 * x, 0.19, 0.39), (0.035, 0.06, 0.04), (-80, 0, 0), W,
+            B(f"wing.{s}", f"WingTip.{s}", add("cone", (0.215 * x, 0.2, 0.4), (0.035, 0.06, 0.04), (-80, 0, 0), W,
                                                vertices=4))
 
     # tail: a small fan on the hen, tall dark sickle feathers on the rooster
     if rooster:
         rnd = random.Random(3)
         for i, (sx, h) in enumerate(((-0.05, 0.3), (0.0, 0.34), (0.05, 0.3), (-0.02, 0.24), (0.03, 0.26))):
-            pts = [(sx * 0.4, 0.2, 0.44), (sx, 0.27, 0.44 + h * 0.6), (sx * 1.3, 0.34, 0.44 + h * 0.85),
+            pts = [(sx * 0.4, 0.22, 0.46), (sx, 0.27, 0.44 + h * 0.6), (sx * 1.3, 0.34, 0.44 + h * 0.85),
                    (sx * 1.4, 0.42, 0.44 + h * 0.7)]
             B("tail", f"Sickle{i}", tube(f"Sickle{i}", pts, [0.03, 0.03, 0.022, 0.006], "RoosterTail", n=4,
                                          twist=rnd.uniform(-20, 20)))
     else:
         for i, sx in enumerate((-0.05, 0.0, 0.05)):
-            B("tail", f"TailFan{i}", add("cone", (sx, 0.24, 0.53), (0.045, 0.025, 0.1), (-30, sx * 300, 0), F,
+            B("tail", f"TailFan{i}", add("cone", (sx * 1.3, 0.25, 0.55), (0.06, 0.03, 0.12), (-30, sx * 300, 0), F,
                                          vertices=4))
 
     # legs: feathered drumsticks, thick yellow shanks, splayed toes
     for s, x in (("L", 1), ("R", -1)):
         hp, kn, an = Vector((0.08 * x, 0.03, 0.3)), Vector((0.09 * x, -0.05, 0.17)), ANKLE[s]
-        B(f"thigh.{s}", f"Drumstick.{s}", add("uv_sphere", tuple(hp.lerp(kn, 0.45)), (0.065, 0.075, 0.085), mat=F,
+        B(f"thigh.{s}", f"Drumstick.{s}", add("uv_sphere", tuple(hp.lerp(kn, 0.4)), (0.08, 0.09, 0.095), mat=F,
                                                segments=6, ring_count=4))
         B(f"shin.{s}", f"Shank.{s}", limb(f"Shank.{s}", kn, an, 0.03, 0.026, Y, n=5, ridge=0.0))
         B(f"foot.{s}", f"Ankle.{s}", add("uv_sphere", tuple(an), (0.03, 0.03, 0.03), mat=Y, segments=5, ring_count=4))
