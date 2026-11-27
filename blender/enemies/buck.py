@@ -86,8 +86,8 @@ def quads(name, faces, mat):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     for f in faces:
-        bm.faces.new([bm.verts.new(p) for p in f])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.faces.new([bm.verts.new(p) for p in f])      # winding as given (counter-clockwise = outward);
+    # no recalc_face_normals: on loose faces it guesses and flipped the bucket stripes inside out
     bm.to_mesh(me)
     bm.free()
     o = bpy.data.objects.new(name, me)
