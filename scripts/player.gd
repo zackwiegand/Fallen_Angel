@@ -8,6 +8,7 @@ const ELEVATION := deg_to_rad(38.0)    # rig camera tilt; also the iso foreshort
 const CAM_TARGET_Y := 1.15             # rig camera looks at this height above the feet
 const CANVAS_PX := 128                 # big enough for the full-reach swing
 const SWING_REACH := 2.0               # metres in front that the swing connects
+const SWING_ARC_DOT := 0.3             # ... within this cone (cos of the half angle, ~72 deg)
 const SWING_DAMAGE := 8
 ## How far (ground metres) enemies hear the player's sounds (SoundStimulus -> Perception).
 const NOISE_M := {&"note": 9.0, &"strum": 12.0, &"swing": 5.0, &"cast_release": 10.0, &"step": 2.0, &"lightning": 12.0}
@@ -282,13 +283,18 @@ func _on_anim_event(event: StringName) -> void:
 	match event:
 		&"cast_release":
 			var tip := _tip_ground()
-			var cast := SpellCast.fire(tip[0], tip[1], ground_to_screen(facing), self, sfx)
+			var aim := ground_to_screen(facing)                 # auto-aim: at the nearest enemy if any
+			var foe := Targeting.nearest(get_tree(), global_position)
+			if foe:
+				aim = (foe.global_position - (tip[0] as Vector2))
+			var cast := SpellCast.fire(tip[0], tip[1], aim.normalized(), self, sfx)
 			pedalboard.apply(cast).launch(get_parent())
 		&"swing_hit":
+			SwingArc.spawn(get_parent(), self, facing, SWING_REACH, SWING_ARC_DOT)
 			var hit := false
 			for e: Node2D in get_tree().get_nodes_in_group("enemies"):
 				var d := screen_to_ground(e.global_position - global_position) * METRES_PER_PX
-				if d.length() < SWING_REACH and d.normalized().dot(facing) > 0.3:
+				if d.length() < SWING_REACH and d.normalized().dot(facing) > SWING_ARC_DOT:
 					e.take_damage(SWING_DAMAGE, &"melee", ground_to_screen(facing).normalized())
 					hit = true
 			if hit:

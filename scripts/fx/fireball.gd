@@ -6,7 +6,9 @@ extends Area2D
 ## walls), echoes (Damage.deal repeats on every target hit), phased (purple shimmer), ghost (a
 ## delay repeat: translucent, smaller blast).
 
-const SPEED := 6.0 / (3.0 / 80.0)     # 6 m/s in px
+const SPEED := 6.0 / Ground.METRES_PER_PX     # 6 m/s in px
+const TURN_RATE := 7.0                # rad/s it can turn while homing
+const SEEK_RANGE_M := 12.0
 const RANGE_S := 1.4                  # seconds before it fizzles
 const DAMAGE := 12
 const PHASE_COLORS := [Color("f0d0ff"), Color("c27aff"), Color("8a3cff")]
@@ -21,6 +23,9 @@ var echoes := 0
 var echo_delay := 0.0
 var phased := false
 var ghost := false
+## Seeks the nearest enemy (spells auto-aim unless told not to).
+var homing := true
+var target: Node2D
 
 var _age := 0.0
 var _trail: Array[Vector3] = []        # x, y (local to ground pos), age
@@ -42,6 +47,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	if homing:
+		_steer(delta)
 	position += velocity * delta
 	for i in _trail.size():
 		_trail[i] = Vector3(_trail[i].x - velocity.x * delta, _trail[i].y - velocity.y * delta, _trail[i].z + delta)
@@ -51,6 +58,22 @@ func _physics_process(delta: float) -> void:
 	if _age > RANGE_S:
 		_explode()
 	queue_redraw()
+
+
+## Turn toward the target's ground position (keeping speed); retarget when it dies or was already hit.
+func _steer(delta: float) -> void:
+	if target == null or not is_instance_valid(target) or target in _hit \
+			or (target.has_method(&"is_dead") and target.is_dead()):
+		target = Targeting.nearest(get_tree(), global_position, SEEK_RANGE_M, _hit)
+	if target == null:
+		return
+	var want := (target.global_position - global_position)
+	if want.length() < 1.0:
+		return
+	var a := velocity.angle()
+	var b := want.angle()
+	var turn := clampf(wrapf(b - a, -PI, PI), -TURN_RATE * delta, TURN_RATE * delta)
+	velocity = velocity.rotated(turn)
 
 
 func _on_body_entered(body: Node2D) -> void:
