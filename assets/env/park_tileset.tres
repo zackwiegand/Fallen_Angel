@@ -268,10 +268,10 @@ texture = ExtResource("1_4v24w")
 3:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 4:7/0 = 0
 4:7/0/y_sort_origin = 8
-4:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, 2, 8, 2, 8, 8, -8, 8)
+4:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-3, -8, 3, -8, 3, 8, -3, 8)
 5:7/0 = 0
 5:7/0/y_sort_origin = 8
-5:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, 2, 8, 2, 8, 8, -8, 8)
+5:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-3, -8, 3, -8, 3, 8, -3, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6tb8m"]
 texture = ExtResource("2_431mr")

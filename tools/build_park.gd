@@ -22,7 +22,7 @@ extends SceneTree
 ##   row 5  cols 0-3   hedge top (back of a hedge wall, seen from above; collision)
 ##   row 6  cols 0-3   hedge face, upper              row 7  hedge face, base (collision)
 ##   row 6  cols 4-7   iron fence (low: one tile, collision, y-sorted by its base)
-##   row 7  cols 4-5   fence gate posts (left / right end, collision)
+##   row 7  cols 4-5   side fence (running away from the camera), left / right side (collision)
 ## park_decals.png (128 x 64, transparent, no collision): flowers, popcorn, feathers, confetti, tickets,
 ##   footprints, cracks, puddle, litter, chicken bones.
 ## park_props.png: art for the prop scenes (scenes/park/props/): lamp post, bench, trash can, coop, stage,
@@ -39,7 +39,7 @@ const SCENE := "res://scenes/park.tscn"
 const GRASS := [Color("17220f"), Color("1f2d15"), Color("28391b"), Color("324622"), Color("3f552a"), Color("4f6834")]
 const DIRT := [Color("2b2019"), Color("3a2c21"), Color("4a392a"), Color("5b4733"), Color("6e573f"), Color("856c50")]
 const PLAZA_RED := [Color("3e1216"), Color("5a1c20"), Color("74282a")]
-const PLAZA_CREAM := [Color("6b5f4c"), Color("8a7c63"), Color("a3967b")]
+const PLAZA_CREAM := [Color("554b3d"), Color("6e624f"), Color("857861")]
 const CURB := [Color("2a2730"), Color("44404b"), Color("5f5a66"), Color("7a7482")]
 const HEDGE := [Color("0c150a"), Color("142010"), Color("1d2e16"), Color("27401d"), Color("335226"), Color("436a31")]
 const IRON := [Color("141218"), Color("26232c"), Color("3d3946"), Color("595363")]
@@ -327,15 +327,22 @@ func _fence(v: int) -> Image:
 	return img
 
 
+## A fence running away from the camera (the yard's sides): the bars overlap into a narrow iron strip with
+## the spear tips stepping up it; `right` shades it for the right-hand side.
 func _fence_post(right: bool) -> Image:
-	var img := _fence(0)
-	var x0 := 10 if right else 2
-	for y in range(1, T - 1):
-		for dx in 4:
-			img.set_pixel(x0 + dx, y, IRON[2] if dx < 2 else IRON[1])
-	for dx in 4:
-		img.set_pixel(x0 + dx, 0, GOLD[2] if dx < 2 else GOLD[1])
-		img.set_pixel(x0 + dx, 1, GOLD[1])
+	var img := Image.create(T, T, false, Image.FORMAT_RGBA8)
+	var x0 := 6
+	for y in T:
+		img.set_pixel(x0, y, IRON[1] if right else IRON[3])
+		img.set_pixel(x0 + 1, y, IRON[2])
+		img.set_pixel(x0 + 2, y, IRON[1])
+		img.set_pixel(x0 + 3, y, IRON[0] if right else IRON[1])
+	for y in range(0, T, 4):
+		img.set_pixel(x0 + 1, y, GOLD[2])
+		img.set_pixel(x0 + 2, y, GOLD[1])
+		img.set_pixel(x0 + 1, y + 1, GOLD[0])
+	for y in T:                                            # shadow on the ground beside it
+		img.set_pixel(x0 + (-1 if right else 4), y, Color(0, 0, 0, 0.35))
 	return img
 
 
@@ -450,20 +457,20 @@ func _bone(img: Image, a: Vector2, b: Vector2) -> void:
 
 
 # ================================================================== art: props
-## park_props.png (256 x 128). Regions (x, y, w, h), origin = bottom centre of each:
+## park_props.png (256 x 136; 2+ px gaps so outlines don't bleed between props). Regions (x, y, w, h), origin = bottom centre of each:
 const PROP_REGIONS := {
 	"lamp": Rect2i(0, 0, 16, 64),
-	"bench": Rect2i(16, 40, 32, 24),
-	"bin": Rect2i(48, 40, 16, 24),
-	"coop": Rect2i(64, 0, 64, 64),
-	"cart": Rect2i(128, 16, 32, 48),
-	"sign": Rect2i(160, 24, 32, 40),
-	"stage": Rect2i(0, 64, 128, 64),
-	"lamp_glow": Rect2i(192, 0, 32, 32),
+	"bench": Rect2i(20, 40, 32, 24),
+	"bin": Rect2i(56, 40, 16, 24),
+	"coop": Rect2i(76, 0, 64, 64),
+	"cart": Rect2i(144, 16, 32, 48),
+	"sign": Rect2i(180, 24, 32, 40),
+	"stage": Rect2i(0, 70, 128, 64),
+	"lamp_glow": Rect2i(220, 0, 32, 32),
 }
 
 func _props() -> Image:
-	var img := Image.create(256, 128, false, Image.FORMAT_RGBA8)
+	var img := Image.create(256, 136, false, Image.FORMAT_RGBA8)
 	_lamp(img, PROP_REGIONS["lamp"].position)
 	_bench(img, PROP_REGIONS["bench"].position)
 	_bin(img, PROP_REGIONS["bin"].position)
@@ -652,6 +659,7 @@ func _build_tileset() -> TileSet:
 	ts.add_source(src, 0)
 	var full := PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
 	var low := PackedVector2Array([Vector2(-8, 2), Vector2(8, 2), Vector2(8, 8), Vector2(-8, 8)])
+	var side := PackedVector2Array([Vector2(-3, -8), Vector2(3, -8), Vector2(3, 8), Vector2(-3, 8)])
 	var corners := [TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER, TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
 			TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER, TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER]
 	var cells: Array[Vector2i] = []
@@ -696,9 +704,12 @@ func _build_tileset() -> TileSet:
 			elif y == 7 and x < 4:                        # hedge base
 				td.y_sort_origin = T / 2
 				solid = full
-			elif y == 6 or y == 7:                        # fence + posts
+			elif y == 6:                                  # fence across the view
 				td.y_sort_origin = T / 2
 				solid = low
+			elif y == 7:                                  # side fence (runs away from the camera)
+				td.y_sort_origin = T / 2
+				solid = side
 			if not solid.is_empty():
 				td.add_collision_polygon(0)
 				td.set_collision_polygon_points(0, 0, solid)

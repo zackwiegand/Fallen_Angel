@@ -5,7 +5,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_art"]
 atlas = ExtResource("1_props")
-region = Rect2(16, 40, 32, 24)
+region = Rect2(20, 40, 32, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_shadow"]
 atlas = ExtResource("2_decals")

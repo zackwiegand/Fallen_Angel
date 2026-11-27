@@ -1,7 +1,8 @@
 extends SceneTree
 ## Renders the whole demo floor (1 texel = 1 px) plus 4x close-ups of a few spots, to check the art.
 ## Needs a window (not --headless):
-##   godot --path . -s tools/floor_shots.gd -- <out_dir> [show_nav]
+##   godot --path . -s tools/floor_shots.gd -- <out_dir> [show_nav|-] [map.tscn]
+## The map defaults to the dungeon; pass res://scenes/park.tscn for Buck'n Cluck Land (its own crops).
 ## Writes floor_overview.png and floor_crop_<name>.png. "show_nav" tints the navigation mesh.
 
 const CROPS := {   # name: region in game px
@@ -10,6 +11,13 @@ const CROPS := {   # name: region in game px
 	"bone_corner": Rect2i(640, 70, 240, 160),
 	"pillar_cluster": Rect2i(660, 380, 240, 160),
 	"pedal_nook": Rect2i(20, 70, 240, 160),
+}
+const PARK_CROPS := {
+	"plaza": Rect2i(560, 620, 320, 200),
+	"avenue": Rect2i(600, 360, 240, 160),
+	"stage": Rect2i(600, 60, 240, 160),
+	"chicken_yard": Rect2i(80, 110, 320, 220),
+	"east": Rect2i(940, 300, 320, 200),
 }
 const ZOOM := 4
 
@@ -22,7 +30,9 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0] if a.size() > 0 else "user://floor_shots"
 	DirAccess.make_dir_recursive_absolute(out)
-	var world: Node2D = load("res://scenes/dungeon.tscn").instantiate()
+	var map: String = a[2] if a.size() > 2 else "res://scenes/dungeon.tscn"
+	var crops: Dictionary = PARK_CROPS if map.ends_with("park.tscn") else CROPS
+	var world: Node2D = load(map).instantiate()
 	var walls: TileMapLayer = world.get_node("Walls")
 	var room := Rect2i(walls.get_used_rect().position * 16, walls.get_used_rect().size * 16)
 	var vp := SubViewport.new()
@@ -50,12 +60,12 @@ func _run() -> void:
 				pts.append(pts[0])
 				overlay.draw_polyline(pts, Color(0.3, 1.0, 0.5, 0.6)))
 		world.add_child(overlay)
-	for i in 10:
+	for i in 30:
 		await process_frame
 	var img := vp.get_texture().get_image()
 	img.save_png(out.path_join("floor_overview.png"))
-	for name: String in CROPS:
-		var c: Image = img.get_region(CROPS[name])
+	for name: String in crops:
+		var c: Image = img.get_region(crops[name])
 		c.resize(c.get_width() * ZOOM, c.get_height() * ZOOM, Image.INTERPOLATE_NEAREST)
 		c.save_png(out.path_join("floor_crop_%s.png" % name))
 	print("saved floor shots to ", out)

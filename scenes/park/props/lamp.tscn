@@ -13,7 +13,7 @@ region = Rect2(112, 32, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_glow"]
 atlas = ExtResource("1_props")
-region = Rect2(192, 0, 32, 32)
+region = Rect2(220, 0, 32, 32)
 
 [sub_resource type="CanvasItemMaterial" id="Mat_add"]
 blend_mode = 1
