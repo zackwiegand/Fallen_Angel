@@ -17,13 +17,36 @@ extends Node2D
 const NAV_AGENT_RADIUS := 6.0        # px: paths keep enemies this far off walls and props
 
 @export_tool_button("Bake navigation", "NavigationRegion2D") var bake_button := bake_navigation
+## Editor: after every paint stroke, line tiles up and build walls from their base row (see TileTidy).
+@export var auto_tidy := true
+@export_tool_button("Tidy tiles", "TileMapLayer") var tidy_button := tidy_tiles
+
+var _tidy_queued := false
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
+		for n in [^"Floor", ^"Walls"]:
+			var layer := get_node_or_null(n) as TileMapLayer
+			if layer and not layer.changed.is_connected(_on_tiles_changed):
+				layer.changed.connect(_on_tiles_changed)
 		return
 	bake_navigation()
 	_fit_camera()
+
+
+func _on_tiles_changed() -> void:
+	if auto_tidy and not _tidy_queued:
+		_tidy_queued = true
+		tidy_tiles.call_deferred()
+
+
+## Lines painted tiles up (cobble blocks, wall / hedge patterns, plaza checker) and builds walls from their base.
+func tidy_tiles() -> void:
+	var n := TileTidy.tidy(get_node_or_null(^"Floor") as TileMapLayer, get_node_or_null(^"Walls") as TileMapLayer)
+	_tidy_queued = false                                 # after: our own edits fired `changed` again
+	if n > 0 and not Engine.is_editor_hint():
+		print("tidied %d tiles" % n)
 
 
 ## Rebuilds the Navigation region: floor cells minus colliding wall cells minus static props' shapes.
