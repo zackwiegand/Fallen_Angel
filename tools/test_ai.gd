@@ -58,7 +58,7 @@ func _run() -> void:
 	world = main.get_node("Game/GameViewport/World")
 	player = world.get_node("Player")
 	var spawner := world.get_node_or_null("Enemies")
-	check("main adds an EnemySpawner with gremlins", spawner != null and spawner.gremlins.size() > 0)
+	check("main adds an EnemySpawner with enemies", spawner != null and spawner.enemies.size() > 0)
 	if spawner:
 		spawner.free()
 	check("player is in group 'player' and hittable", player.is_in_group("player") and player.has_method("take_damage"))

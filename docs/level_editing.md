@@ -27,6 +27,9 @@ which rebuilds itself from whatever you placed.
   the map. Small single-tile details (moss tufts, splats, cracks, loose bones) are painted on `Decals`.
 - **Change the room shape:** paint or erase `Floor` cells (and put walls round the edge on `Walls`).
 - **Add a gremlin spawn:** duplicate a `GremlinSpawn` or drag `scenes/level_kit/gremlin_spawn.tscn` into `Spawns`.
+- **Spawn any other enemy:** drag `scenes/level_kit/enemy_spawn.tscn` into `Spawns`, then drag the enemy's scene
+  (from `scenes/enemies/`) onto its **Enemy** field in the Inspector. The ring's label shows which enemy it is
+  (`ENEMY?` = none picked, it spawns nothing).
 - **Place a pedal pickup:** duplicate a `PedalSpawn`, pick the pedal in the Inspector (`pedal_id`).
 - **See the navigation:** select `World`, press **Bake navigation** in the Inspector. Toggle the eye on
   `Navigation` to hide it. (The game always rebakes on load, so a stale preview doesn't matter.)
@@ -42,6 +45,9 @@ which rebuilds itself from whatever you placed.
   navigation automatically (see `scenes/props/dummy.tscn`). Props that shouldn't block (a rug, a sign) use a
   plain `Node2D` / `Sprite2D` root. Don't put a `NavigationObstacle2D` in a prop: in Godot 4.7.2 it crashes the
   editor when the map opens.
+- **Enemy:** a scene in `scenes/enemies/` (root = the enemy body). Give the root a `var spawn_point := Vector2.ZERO`
+  if it needs a home (the spawner sets it to the marker); the enemy handles its own respawning. No spawner
+  changes needed: pick the scene on an `enemy_spawn` marker (or make a preset marker like `gremlin_spawn.tscn`).
 - **Marker:** a scene in `scenes/level_kit/` whose root is a `SpawnMarker` (label, colour) in the group the
   gameplay code looks up; add exported fields for its settings (like `PedalSpawn.pedal_id`).
 - **New map:** duplicate `dungeon.tscn` (keep the node names), repaint. A new tile theme = new atlas + TileSet

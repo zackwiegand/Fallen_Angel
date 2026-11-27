@@ -2,7 +2,7 @@
 class_name SpawnMarker
 extends Marker2D
 ## Level-kit spawn point (scenes/level_kit/*.tscn). Gameplay code finds these by group
-## (e.g. "gremlin_spawn"); in the editor each draws a labelled ring so it's easy to see and drag.
+## (e.g. "enemy_spawn"); in the editor each draws a labelled ring so it's easy to see and drag.
 ## Invisible in the game.
 
 @export var label := "SPAWN":

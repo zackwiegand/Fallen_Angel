@@ -27,7 +27,7 @@ var sequencer: Sequencer
 
 func _ready() -> void:
 	_setup_input()
-	var enemies := EnemySpawner.new()        # gremlins at the level's gremlin_spawn markers
+	var enemies := EnemySpawner.new()        # enemies at the level's enemy_spawn markers
 	enemies.name = "Enemies"
 	player.get_parent().add_child(enemies)
 	music = Music.new()

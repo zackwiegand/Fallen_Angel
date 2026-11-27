@@ -81,7 +81,7 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
   `scenes/props/`: dummy, pillar, pillar_broken; StaticBody2D roots), decor scenes (`scenes/decor/`), `Spawns` (level-kit markers `scenes/level_kit/`:
-  `gremlin_spawn`, `pedal_spawn` with `pedal_id`), `Player`. Wall tiles sort by their base line
+  `enemy_spawn` with an `enemy` scene, `gremlin_spawn` = that preset to the gremlin, `pedal_spawn` with `pedal_id`), `Player`. Wall tiles sort by their base line
   (y_sort_origin); only base rows collide. `tools/build_dungeon.gd` makes the atlases (`art`), the TileSet
   (`tileset`) and a starter map (`scene`, refuses to overwrite without `--force`). **No TileSet patterns** (any
   pattern crashes the 4.7.2 editor on opening the map); multi-tile pieces are scenes. Tests `tools/test_level.gd`, `test_floor.gd`;
@@ -232,7 +232,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - Gremlin (`scripts/enemies/`, `scenes/enemies/gremlin.tscn`): body `gremlin.gd` (tunables at the top), brain
   `gremlin_states.gd` (calm idle/pace → investigate "?" → combat "!" engage/throw/reposition/charge/slash/back_off/
   circle → search → return; hurt/dead interrupts), `enemy_fireball.gd` (hits "player", passes allies, bursts on
-  walls/props), `enemy_spawner.gd` (main.gd adds it as World/Enemies; spawns at `gremlin_spawn` markers).
+  walls/props), `enemy_spawner.gd` (main.gd adds it as World/Enemies; instances each `enemy_spawn` marker's `enemy` scene,
+  sets its `spawn_point`; new enemy types need no spawner change).
   Gremlins die (30 HP) and respawn after 8 s at their marker.
 - Player: in group "player", `take_damage` = red flash (sprite_outline `flash` uniform) + shove + number, no
   death (user decision). Notes/strum/swing/casts emit sounds the gremlins hear (`player.NOISE_M`).

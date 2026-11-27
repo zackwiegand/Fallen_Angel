@@ -9,7 +9,7 @@ extends Node2D
 ##   Navigation  NavigationRegion2D, rebuilt from the layers + props (never edit it by hand)
 ##   Props       dropped scenes from scenes/props/ (dummies, ...); a prop that is a StaticBody2D has its
 ##               collision shapes cut out of the navigation (no extra nodes needed)
-##   Spawns      markers from scenes/level_kit/ (gremlin_spawn, pedal_spawn, ...)
+##   Spawns      markers from scenes/level_kit/ (gremlin_spawn / enemy_spawn, pedal_spawn, ...)
 ##   Player      the player start
 ## Navigation is rebaked every time the level loads, so it always matches the map; in the editor press
 ## "Bake navigation" in the Inspector to preview it (the blue mesh).

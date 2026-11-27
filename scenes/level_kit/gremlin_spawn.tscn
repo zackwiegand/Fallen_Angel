@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/level/spawn_marker.gd" id="1_marker"]
+[ext_resource type="Script" path="res://scripts/level/enemy_spawn.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gremlin.tscn" id="2_gremlin"]
 
-[node name="GremlinSpawn" type="Marker2D" groups=["gremlin_spawn"]]
-script = ExtResource("1_marker")
+[node name="GremlinSpawn" type="Marker2D" groups=["enemy_spawn", "gremlin_spawn"]]
+script = ExtResource("1_enemy")
+enemy = ExtResource("2_gremlin")
 label = "GREMLIN"
 color = Color(1, 0.3, 0.3, 1)

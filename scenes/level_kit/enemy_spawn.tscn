@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/enemy_spawn.gd" id="1_enemy"]
+
+[node name="EnemySpawn" type="Marker2D" groups=["enemy_spawn"]]
+script = ExtResource("1_enemy")
+label = "ENEMY?"
+color = Color(1, 0.3, 0.3, 1)
