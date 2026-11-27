@@ -28,7 +28,7 @@ Godot track (main session):
 - [x] tests `tools/test_chicken.gd` (all pass)
 - [x] Buck NPC scene placed in the map (`scenes/park/buck.tscn`, on the stage; watches + shreds near the player)
 - [x] park map `scenes/park.tscn` (tileset: grass, dirt paths, plaza, fences) + main loads it
-- [ ] coaster pieces as editor scenes + cart ride; sky bucket line
+- [x] coaster pieces as editor scenes + cart ride; sky bucket line (`tools/test_rides.gd`)
 
 ## Chicken contract (both tracks rely on this)
 Script `blender/enemies/chicken.py` (copy gremlin.py's shape, exec enemy_common.py) builds two variants with one
@@ -124,4 +124,12 @@ rig and the same clips:
   `tools/test_park.gd`; `tools/floor_shots.gd -- <dir> - res://scenes/park.tscn` for overview + crops.
 - Buck: `scripts/park/buck.gd` (Node2D, `lift_px` onto the deck) + `buck_rig.gd` (EnemyRig, 128 px, target 1.5 m).
 - Note: test_music / test_run / test_sfx must run WITHOUT --fixed-fps (they use real-time timers / ticks).
-- Next (Godot): coaster pieces + ride and sky buckets once the Blender contracts exist.
+- Coaster: `scripts/park/coaster_track.gd` (CoasterTrack: children = CoasterPiece in ride order, snapped by
+  sockets in editor + game; `start_heading`, `cars`, `top_speed_mps`) + `coaster_piece.gd` (kind enum, supports per
+  level, cell collision 52x32). Scenes `scenes/park/coaster/coaster.tscn` (18-piece starter circuit) and
+  `coaster_piece.tscn`. Train speed = sqrt(top^2 + 2 g dh). Path = Hermite through the sockets (~arc on curves).
+- Sky ride: `scripts/park/sky_line.gd` (SkyLine: SkyTower children in order, dragged freely; out/return cable
+  loop with sag; buckets z_index above ground) + `sky_tower.gd`. Scenes `scenes/park/sky/`.
+- `scripts/park/model_view.gd` (ModelView, @tool): static/live 3D model → outlined pixel sprite; `project()` helpers.
+- Open: giant Buck (see Blender log), riding the coaster (board at the station), a path to the coaster station,
+  circus tent + boss fight (2026-11-27), carnie zombies + booths.

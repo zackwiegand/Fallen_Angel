@@ -80,7 +80,17 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - Maps are hand-edited scenes (`scenes/park.tscn` = Buck'n Cluck Land, the main map; `scenes/dungeon.tscn`):
   read `docs/level_editing.md`. `main.gd` `level_path` (static) swaps the map for tests/tools (dungeon-layout tests set it).
   Park art/TileSet/starter map: `tools/build_park.gd` (paths are a corner terrain: Terrains tab -> "Path"); props in
-  `scenes/park/props/`; Buck stands on the stage (`scenes/park/buck.tscn`). Tests `tools/test_park.gd`. Root = `LevelRoot`
+  `scenes/park/props/`; Buck stands on the stage (`scenes/park/buck.tscn`). Tests `tools/test_park.gd`.
+- Park rides (`tools/test_rides.gd`): `ModelView` (`scripts/park/model_view.gd`, @tool) renders static/live GLBs as
+  outlined sprites. Roller coaster = `CoasterTrack` with `CoasterPiece` children in ride order (pick `kind`; the
+  track snaps them by their `in`/`out` sockets, adds supports, runs a chicken train). COASTER CONTRACT in
+  `blender/park/coaster.py` (cell 1.9492 m = 52x32 px, H0 0.55 m rail top, LEVEL 0.9 m, sockets' +Z = travel).
+  Sky ride = `SkyLine` with `SkyTower` children (drag anywhere): cable loop out/back, chicken buckets.
+  SKY BUCKET CONTRACT in `blender/park/sky_bucket.py` (bucket `cable` grip 2.3 m up; tower `cable` /
+  `cable_return` 6.2 m up, 2 m apart). Visual tools: `tools/coaster_shots.gd`, `tools/model_shots.gd -- <dir> <name>
+  <glb> <canvas> <cam_y> [clip:phase...]` (any GLB), `tools/chicken_shots.gd`.
+- Blender gotcha: never `recalc_face_normals` on loose-quad meshes (it flipped Buck's / the sky bucket's stripes
+  inside out). Root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
   `scenes/props/`: dummy, pillar, pillar_broken; StaticBody2D roots), decor scenes (`scenes/decor/`), `Spawns` (level-kit markers `scenes/level_kit/`:
