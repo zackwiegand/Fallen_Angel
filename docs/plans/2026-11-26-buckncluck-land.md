@@ -226,3 +226,13 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   SpotLens (EMISSIVE). Views (canvas, cam y): doors 128/1.0-1.8, torch 64/1.4, brazier 64/0.8, stage_light 64/0.7,
   string_pole 128/2.4, stage_big 480/4.2 (PropModel sizes canvases itself). 0 crops. PropModel scenes:
   scenes/park/props/{torch_wall (footprint 0: wall-mounted), brazier, stage_light, string_pole, stage_big}.tscn.
+- 3D tiles (fork, 2026-11-27): tile atlases are now rendered from 3D. `blender/tiles/build_tiles.py` -> `assets/tiles_src/*.glb`
+  (periodic blocks: cobbles base/worn/damaged, grass/dirt per-tile bases + per-variant tufts/pebbles, plaza boards,
+  dungeon wall + cap, park hedge, iron fence across / running away). `tools/bake_tiles.gd` (window) renders them with
+  the game camera (3x3 periodic copies, middle kept = seamless) + its own toon palette (TILE_PALETTE, toon.gd
+  untouched) into the SAME atlas layouts + normal maps `*_tiles_n.png` (R right, G screen-UP, B out; ground-aligned:
+  flat ground (0,0,1), wall face (0,-1,0); verified with a PointLight2D). Pillar / curb cells keep their old pixels.
+  `tools/wire_tile_normals.gd`: `*_tiles_lit.tres` CanvasTextures in both TileSets (TileTidy.source_kit reads
+  through CanvasTexture). Re-bake: blender -b -P blender/tiles/build_tiles.py && godot --headless --path . --import
+  && godot --path . -s tools/bake_tiles.gd && godot --headless --path . --import && godot --headless --path . -s
+  tools/wire_tile_normals.gd. Old procedural art: tools/build_dungeon.gd / build_park.gd `art`.

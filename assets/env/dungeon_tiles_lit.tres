@@ -1,0 +1,9 @@
+[gd_resource type="CanvasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/env/dungeon_tiles.png" id="1_xll04"]
+[ext_resource type="Texture2D" path="res://assets/env/dungeon_tiles_n.png" id="2_jkklu"]
+
+[resource]
+diffuse_texture = ExtResource("1_xll04")
+normal_texture = ExtResource("2_jkklu")
+texture_filter = 1

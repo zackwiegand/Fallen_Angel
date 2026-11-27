@@ -14,7 +14,10 @@ static func source_kit(ts: TileSet, source_id: int) -> String:
 	var src := ts.get_source(source_id) as TileSetAtlasSource
 	if src == null or src.texture == null:
 		return ""
-	var p := src.texture.resource_path
+	var tex := src.texture
+	if tex is CanvasTexture:                                # lit atlases: diffuse + normal map
+		tex = (tex as CanvasTexture).diffuse_texture
+	var p := tex.resource_path if tex else ""
 	return "park" if p.ends_with("park_tiles.png") else ("dungeon" if p.ends_with("dungeon_tiles.png") else "")
 
 

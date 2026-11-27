@@ -1,12 +1,12 @@
 [gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/env/park_tiles.png" id="1_4v24w"]
+[ext_resource type="Texture2D" path="res://assets/env/park_tiles_lit.tres" id="1_bokhu"]
 [ext_resource type="Texture2D" path="res://assets/env/park_decals.png" id="2_431mr"]
-[ext_resource type="Texture2D" path="res://assets/env/dungeon_tiles.png" id="3_bokhu"]
+[ext_resource type="Texture2D" path="res://assets/env/dungeon_tiles_lit.tres" id="3_6tb8m"]
 [ext_resource type="Texture2D" path="res://assets/env/dungeon_decals.png" id="4_6tb8m"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bokhu"]
-texture = ExtResource("1_4v24w")
+texture = ExtResource("1_bokhu")
 0:0/0 = 0
 0:0/0/terrain_set = 0
 0:0/0/terrain = 0
@@ -311,7 +311,7 @@ texture = ExtResource("2_431mr")
 7:3/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7vqrx"]
-texture = ExtResource("3_bokhu")
+texture = ExtResource("3_6tb8m")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
