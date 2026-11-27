@@ -166,3 +166,8 @@ rig and the same clips:
 - Booths (4 samples on the map) + all props as 3D models (Blender B) → PropModel scenes.
 - Coaster: station stop + boarding / riding / stepping off. Sky cables: continuous 2 px, depth-sorted.
 - Open: the zombie carnies behind the booth counters, booth mini-games, stage steps read flat, circus tent + boss fight.
+
+## Overnight run (2026-11-27, user: run through the night, resume after usage resets)
+1. [x] Merge the portals worktree (7a66b87; your editor noise in main.tscn / dungeon_tileset.tres is in `git stash` "editor-noise ...")
+2. [ ] Bigger maps (park + dungeon), content kept, new space empty
+3. [ ] Easier map editing: textures / props / decor palette + short user guide
