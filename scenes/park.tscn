@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/park/buck.tscn" id="20_buck"]
 [ext_resource type="PackedScene" path="res://scenes/park/coaster/coaster.tscn" id="21_coaster"]
 [ext_resource type="PackedScene" path="res://scenes/park/sky/sky_line.tscn" id="22_sky"]
+[ext_resource type="PackedScene" path="res://scenes/level_kit/portal.tscn" id="30_portal"]
 
 [node name="World" type="Node2D" unique_id=132540999]
 y_sort_enabled = true
@@ -127,6 +128,13 @@ position = Vector2(1150, 520)
 
 [node name="SkyLine" parent="Props" instance=ExtResource("22_sky")]
 position = Vector2(150, 600)
+
+[node name="Portal" parent="Props" instance=ExtResource("30_portal")]
+position = Vector2(768, 768)
+portal_id = &"to_dungeon"
+target_level = "res://scenes/dungeon.tscn"
+target_portal = &"to_park"
+label = "DUNGEON"
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1585957272]
 

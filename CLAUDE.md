@@ -78,7 +78,15 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   ~60 ms idle gap of a double-tap, `GAIT_MEMORY`). Note: the playback position excludes `start_offset`;
   `gait_phase()` adds it back. Tests `tools/test_run.gd`, visuals + crop check `tools/run_shots.gd -- <dir>`.
 - Maps are hand-edited scenes (`scenes/park.tscn` = Buck'n Cluck Land, the main map; `scenes/dungeon.tscn`):
-  read `docs/level_editing.md`. `main.gd` `level_path` (static) swaps the map for tests/tools (dungeon-layout tests set it).
+  read `docs/level_editing.md`. `main.tscn` instances no map: `main.gd` loads `START_LEVEL` (park) or `level_path`
+  (static, tests/tools; dungeon-layout tests set it) into `Game/GameViewport/World` in `_enter_tree`.
+- **Portals** (`scenes/level_kit/portal.tscn`, `scripts/level/portal.gd`, drawn procedurally): `target_level` is a
+  file path (never a PackedScene export, which would load both maps) + `target_portal` id. `Main.travel()`: freeze
+  + fade out -> detach the player and its `PedalTrail` -> free the old World -> threaded-load the new map -> the
+  map's own `Player` node is only a start point: freed and replaced by ours at its index -> `player.arrive()` at
+  the target portal -> `_populate_level()` (EnemySpawner, pedal pickups, portal hooks) -> fade in. Only one map
+  is ever in memory. A portal arms only after the player has been outside it (no bounce on arrival). Park and
+  dungeon each have one by the player start. Tests `tools/test_portals.gd`, visuals `tools/portal_shots.gd -- <dir>`.
   Park art/TileSet/starter map: `tools/build_park.gd` (paths are a corner terrain: Terrains tab -> "Path"); props in
   `scenes/park/props/`; Buck stands on the stage (`scenes/park/buck.tscn`). Tests `tools/test_park.gd`.
 - Park rides (`tools/test_rides.gd`): `ModelView` (`scripts/park/model_view.gd`, @tool) renders static/live GLBs as
