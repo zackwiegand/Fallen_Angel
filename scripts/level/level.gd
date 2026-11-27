@@ -7,8 +7,8 @@ extends Node2D
 ##   Decals      TileMapLayer   moss, blood, bones... (no collision)
 ##   Walls       TileMapLayer   walls and pillars (y-sorted); tiles with collision block movement
 ##   Navigation  NavigationRegion2D, rebuilt from the layers + props (never edit it by hand)
-##   Props       dropped scenes from scenes/props/ (dummies, ...); a NavigationObstacle2D in a prop
-##               (affect_navigation_mesh on) cuts its footprint out of the navigation
+##   Props       dropped scenes from scenes/props/ (dummies, ...); a prop that is a StaticBody2D has its
+##               collision shapes cut out of the navigation (no extra nodes needed)
 ##   Spawns      markers from scenes/level_kit/ (gremlin_spawn, pedal_spawn, ...)
 ##   Player      the player start
 ## Navigation is rebaked every time the level loads, so it always matches the map; in the editor press
@@ -26,7 +26,8 @@ func _ready() -> void:
 	_fit_camera()
 
 
-## Rebuilds the Navigation region: floor cells minus colliding wall cells minus prop obstacles.
+## Rebuilds the Navigation region: floor cells minus colliding wall cells minus static props' shapes.
+## (Props don't use NavigationObstacle2D: one inside an instanced prop crashed the 4.7.2 editor.)
 func bake_navigation() -> void:
 	var floor_layer := get_node_or_null(^"Floor") as TileMapLayer
 	var walls := get_node_or_null(^"Walls") as TileMapLayer
@@ -42,17 +43,40 @@ func bake_navigation() -> void:
 				var td := walls.get_cell_tile_data(c)
 				return td != null and td.get_collision_polygons_count(0) > 0):
 			geo.add_obstruction_outline(outline)
-	for obstacle: NavigationObstacle2D in find_children("*", "NavigationObstacle2D", true, false):
-		if not obstacle.affect_navigation_mesh or obstacle.vertices.size() < 3:
-			continue
-		var outline := PackedVector2Array()
-		for v in obstacle.vertices:
-			outline.append(region.to_local(obstacle.to_global(v)))
-		geo.add_obstruction_outline(outline)
+	var props := get_node_or_null(^"Props")
+	if props:
+		for body: StaticBody2D in props.find_children("*", "StaticBody2D", true, false):
+			for shape: CollisionShape2D in body.find_children("*", "CollisionShape2D", false, false):
+				var outline := _shape_outline(shape)
+				if outline.size() >= 3:
+					for k in outline.size():
+						outline[k] = region.to_local(shape.to_global(outline[k]))
+					geo.add_obstruction_outline(outline)
 	var poly := NavigationPolygon.new()
 	poly.agent_radius = NAV_AGENT_RADIUS
 	NavigationServer2D.bake_from_source_geometry_data(poly, geo)
 	region.navigation_polygon = poly
+
+
+## A collision shape's outline in its own local space (circles / capsules as 12-gons).
+static func _shape_outline(node: CollisionShape2D) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var shape := node.shape
+	if shape is CircleShape2D:
+		for i in 12:
+			out.append(Vector2.from_angle(TAU * i / 12.0) * shape.radius)
+	elif shape is RectangleShape2D:
+		var h: Vector2 = shape.size / 2.0
+		out = PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)])
+	elif shape is CapsuleShape2D:
+		var r: float = shape.radius
+		var half: float = maxf(shape.height / 2.0 - r, 0.0)
+		for i in 12:
+			var a := TAU * i / 12.0
+			out.append(Vector2.from_angle(a) * r + Vector2(0, half if sin(a) > 0.0 else -half))
+	elif shape is ConvexPolygonShape2D:
+		out = shape.points
+	return out
 
 
 ## Outlines (in the Navigation region's space) of horizontal runs of `layer` cells that pass `keep`.
