@@ -19,10 +19,25 @@ const BINDINGS := {
 	"note_4": [KEY_A], "note_5": [KEY_S], "note_6": [KEY_D], "note_7": [KEY_F],
 }
 
+## Tests / tools: load this map instead of the scene's World (e.g. the dungeon, whose layout they rely on).
+static var level_path := ""
+
 @onready var player := $Game/GameViewport/World/Player
 @onready var hud: Label = $HUD
 var music: Music
 var sequencer: Sequencer
+
+
+func _enter_tree() -> void:
+	if level_path.is_empty():
+		return
+	var vp := $Game/GameViewport
+	var old := vp.get_node(^"World")
+	vp.remove_child(old)
+	old.free()
+	var level: Node = load(level_path).instantiate()
+	level.name = "World"
+	vp.add_child(level)
 
 
 func _ready() -> void:

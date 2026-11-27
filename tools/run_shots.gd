@@ -21,6 +21,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out: String = args[0] if args.size() > 0 else "/tmp"
 	DirAccess.make_dir_recursive_absolute(out)
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5:

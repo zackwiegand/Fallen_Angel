@@ -51,6 +51,7 @@ func _run() -> void:
 	var note_db := linear_to_db(_rms(note, 0.0, 0.4)) - 6.0
 	print("music %.1f dB, note %.1f dB (first 0.4 s)" % [music_db, note_db])
 	check("music sits under the notes (VOLUME_DB is a taste setting; just keep it below them)", music_db < note_db and music_db > note_db - 16.0)
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(4.0).timeout

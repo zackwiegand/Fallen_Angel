@@ -176,6 +176,7 @@ func _test_lightning_pierce() -> void:
 
 # ---------------------------------------------------------------- in-game flow
 func _test_game_flow() -> void:
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(0.3).timeout

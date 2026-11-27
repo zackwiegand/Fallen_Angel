@@ -60,6 +60,7 @@ func _sheet(jacks: bool) -> Image:
 
 
 func _scale_shot() -> Image:
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame

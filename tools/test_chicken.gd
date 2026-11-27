@@ -52,6 +52,7 @@ func wait_state(c: Chicken, state_path: String, sec: float) -> bool:
 	return false
 
 func _run() -> void:
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await frames(0.3)

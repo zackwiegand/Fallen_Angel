@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var world: Node2D = main.get_node("Game/GameViewport/World")

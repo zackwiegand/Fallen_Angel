@@ -26,6 +26,7 @@ func _zoom(img: Image, vp: SubViewport, p: Node2D) -> Image:
 func _run() -> void:
 	var out_dir: String = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(0.4).timeout

@@ -35,6 +35,7 @@ func _hold(actions: Array, pressed: bool) -> void:
 
 
 func _run() -> void:
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

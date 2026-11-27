@@ -49,6 +49,7 @@ func clear() -> void:
 	AttackTokens.reset()
 
 func _run() -> void:
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await frames(0.4)

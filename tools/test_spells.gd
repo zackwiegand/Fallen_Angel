@@ -54,6 +54,7 @@ func _run() -> void:
 	check("charge_changed sequence %s" % [seen], seen == [1, 2, 3, 0])
 	sb.free()
 
+	load("res://scripts/main.gd").level_path = "res://scenes/dungeon.tscn"   # dungeon layout
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(0.3).timeout
