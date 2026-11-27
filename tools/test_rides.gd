@@ -35,5 +35,19 @@ func _run() -> void:
 		speeds.append((track.train_s - before) * 60.0)
 	check("train moves (%.1f m in 5 s)" % (track.train_s - s0), track.train_s - s0 > 5.0)
 	check("speed varies with height (%.2f..%.2f m/s)" % [speeds.min(), speeds.max()], speeds.max() > speeds.min() * 1.5)
+	track.queue_free()
+
+	var line: SkyLine = load("res://scenes/park/sky/sky_line.tscn").instantiate()
+	root.add_child(line)
+	for i in 3:
+		await physics_frame
+	check("sky line: %d towers, cable loop %.1f m" % [line.towers().size(), line.length], line.towers().size() >= 2 and line.length > 20.0)
+	var first: Vector3 = line.loop[0]
+	check("sky line: loop closes", first.distance_to(line.loop[line.loop.size() - 1]) < 0.01)
+	check("sky line: cable up high (%.1f m)" % first.y, first.y > 5.0)
+	check("sky line: buckets built", line.bucket_views.size() == line.buckets)
+	var b0 := line.bucket_views[0].position
+	await create_timer(1.0).timeout
+	check("sky line: buckets move", line.bucket_views[0].position.distance_to(b0) > 5.0)
 	print("ALL PASS" if fails.is_empty() else "FAILURES: %d" % fails.size())
 	quit(fails.size())

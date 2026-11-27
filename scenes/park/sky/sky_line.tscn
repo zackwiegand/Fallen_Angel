@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/park/sky_line.gd" id="1_line"]
+[ext_resource type="PackedScene" path="res://scenes/park/sky/sky_tower.tscn" id="2_tower"]
+
+[node name="SkyLine" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_line")
+
+[node name="Tower1" parent="." instance=ExtResource("2_tower")]
+
+[node name="Tower2" parent="." instance=ExtResource("2_tower")]
+position = Vector2(390, -190)
+
+[node name="Tower3" parent="." instance=ExtResource("2_tower")]
+position = Vector2(710, -190)
+
+[node name="Tower4" parent="." instance=ExtResource("2_tower")]
+position = Vector2(1120, -260)
