@@ -27,7 +27,7 @@ const GAIT_MEMORY := 0.35      # a stop shorter than this (e.g. the double-tap g
 ##   run: heel strikes at phase 0 and 0.5 of the 0.75 s cycle (export_gltf.py anim_run)
 const ANIM_EVENTS := {
 	"walk": [[0.01, &"step"], [0.667, &"step"]],
-	"run": [[0.01, &"step"], [0.385, &"step"]],
+	"run": [[0.01, &"step"], [0.30, &"step"]],
 	"strum": [[0.6, &"strum"]],
 	"swing": [[0.28, &"swing"], [0.52, &"swing_hit"]],
 	"cast": [[0.386, &"cast_release"]],
@@ -137,7 +137,7 @@ func _build_anim_tree() -> void:
 	for n in LOOPING:
 		anim_player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	var sm := AnimationNodeStateMachine.new()
-	for n in ["idle", "walk", "run", "strum", "swing", "cast"]:
+	for n in ["idle", "walk", "run", "strum", "swing", "cast", "dash"]:
 		var a := AnimationNodeAnimation.new()
 		a.animation = n
 		if StringName(n) in GAIT_SYNC:
@@ -166,6 +166,9 @@ func _build_anim_tree() -> void:
 	_link(sm, "idle", "cast", 0.1)
 	_link(sm, "walk", "cast", 0.1)
 	_link(sm, "cast", "idle", 0.15, true)
+	for from in ["idle", "walk", "run", "strum", "swing", "cast"]:   # the dash cuts in from anything
+		_link(sm, from, "dash", 0.05)
+	_link(sm, "dash", "idle", 0.1, true)
 
 	anim_tree = AnimationTree.new()
 	anim_tree.name = "AnimationTree"
@@ -194,7 +197,17 @@ func guitar_tip_world() -> Vector3:
 
 
 func is_busy() -> bool:
-	return _pending_action != &"" or playback.get_current_node() in ACTIONS
+	return _pending_action != &"" or playback.get_current_node() in ACTIONS or is_dashing()
+
+
+## The dash clip (a low lunge, in place: the player moves the body). Cuts in from any state.
+func play_dash() -> void:
+	_pending_action = &"dash"
+	playback.start(&"dash")
+
+
+func is_dashing() -> bool:
+	return playback.get_current_node() == &"dash" or _pending_action == &"dash"
 
 
 ## Locomotion: idle or walk (ignored while an action plays).

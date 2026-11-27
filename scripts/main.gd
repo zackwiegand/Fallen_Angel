@@ -15,6 +15,7 @@ const BINDINGS := {
 	"cycle_guitar": [KEY_1], "cycle_armor": [KEY_2], "cycle_boots": [KEY_3], "toggle_music": [KEY_M],
 	"seq_record": [KEY_Z], "seq_play": [KEY_X], "seq_clear": [KEY_C], "cycle_instrument": [KEY_V],
 	"octave_down": [KEY_BRACKETLEFT], "octave_up": [KEY_BRACKETRIGHT], "tap_tempo": [KEY_T], "seq_rest": [KEY_SPACE],
+	"dash": [KEY_SHIFT],
 	"pedal_menu": [KEY_TAB], "pedal_bypass": [KEY_B, KEY_SPACE],      # PedalboardMenu (bypass only in the menu)
 	# note keys, low to high (Spellbook: E minor pentatonic)
 	"note_0": [KEY_Q], "note_1": [KEY_W], "note_2": [KEY_E], "note_3": [KEY_R],

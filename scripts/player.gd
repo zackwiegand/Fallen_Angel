@@ -17,7 +17,12 @@ const NOTE_COLORS := [Color("ff5a4a"), Color("ff9a2a"), Color("ffd84a"), Color("
 		Color("4ad8c8"), Color("5aa0ff"), Color("a87aff"), Color("ff7ad8")]
 
 @export var walk_speed := 1.4          # metres / second on the ground
-@export var run_speed := 3.1           # ~2.2x walk; the run clip's stride is sized for it
+@export var run_speed := 4.5           # ~3.2x walk; the sprint clip's stride is sized for it (export_gltf RUN_SPEED)
+## Dash (Shift, Hades-style): a burst DASH_M long over DASH_S, untouchable while it lasts, afterimages.
+const DASH_M := 3.5
+const DASH_S := 0.2
+const DASH_COOLDOWN_S := 0.35
+const AFTERIMAGE_EVERY_S := 0.04
 ## Run: double-tap a direction (two presses of the same arrow within RUN_TAP_WINDOW). Running
 ## continues while any direction is held; letting go for less than RUN_GRACE (e.g. a quick
 ## left -> right reversal) keeps the run.
@@ -140,8 +145,46 @@ func set_ride_lift(px: float) -> void:
 	queue_redraw()
 
 
+var _dash_left := 0.0                   # seconds of dash remaining
+var _dash_dir := Vector2.ZERO          # ground direction (like facing)
+var _dash_cool := 0.0
+var _afterimage_t := 0.0
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
+## Dash toward the held direction (or where we face). Not while riding or mid swing / strum / cast.
+func dash() -> void:
+	if ride != null or _dash_cool > 0.0 or is_dashing() or (rig.is_busy() and not rig.is_dashing()):
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var g := Vector2(input.x, -input.y).normalized() if input != Vector2.ZERO else facing
+	facing = g
+	rig.face(atan2(g.x, -g.y))
+	_dash_dir = g
+	_dash_left = DASH_S
+	_dash_cool = DASH_S + DASH_COOLDOWN_S
+	_afterimage_t = 0.0
+	_knockback = Vector2.ZERO
+	rig.play_dash()
+	_dust()
+
+
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_dash_cool = maxf(_dash_cool - delta, 0.0)
+	if is_dashing():
+		_dash_left -= delta
+		# ground speed DASH_M / DASH_S, foreshortened on screen like any ground motion
+		velocity = ground_to_screen(_dash_dir) * (DASH_M / DASH_S) / METRES_PER_PX
+		_afterimage_t -= delta
+		if _afterimage_t <= 0.0:
+			_afterimage_t = AFTERIMAGE_EVERY_S
+			_afterimage()
+		move_and_slide()
+		return
 	if ride != null:
 		rig.set_gait(&"idle")
 		if input != Vector2.ZERO and ride.has_method(&"request_exit"):
@@ -184,6 +227,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	for action: StringName in MOVE_ACTIONS:
 		if event.is_action_pressed(action):     # echo-free: key repeat doesn't count as a tap
 			_on_move_pressed(action)
+	if event.is_action_pressed("dash"):
+		dash()
+		return
 	if event.is_action_pressed("swing"):
 		rig.play_action(&"swing")
 	elif event.is_action_pressed("strum"):
@@ -253,11 +299,50 @@ func _on_anim_event(event: StringName) -> void:
 ## Enemy hits: red flash, a shove and a damage number. No health/death yet (user decision); notes,
 ## spells and the current animation keep going.
 func take_damage(amount: int, kind: StringName, from_dir: Vector2) -> void:
+	if is_dashing():                      # untouchable mid-dash
+		return
 	_hurt_flash = HURT_FLASH_S
 	_knockback = from_dir.normalized() * HURT_KNOCKBACK_MPS / METRES_PER_PX
 	FloatText.spawn(get_parent(), global_position + Vector2(randf_range(-5, 5), -72), str(amount),
 			Color("ff8a1c") if kind == &"fire" else Color("ff3a2a"))
 	sfx.play(&"hit")
+
+
+## A fading copy of the current frame left behind while dashing.
+func _afterimage() -> void:
+	var img: Image = sprite.texture.get_image()
+	if img == null:
+		return
+	var ghost := Sprite2D.new()
+	ghost.texture = ImageTexture.create_from_image(img)
+	ghost.offset = sprite.offset
+	ghost.global_position = global_position + sprite.position
+	ghost.modulate = Color(0.55, 0.85, 1.0, 0.55)
+	ghost.z_index = -1 if _dash_dir.y > 0.0 else 0       # dashing away: the trail is in front in the sort, push it back
+	get_parent().add_child(ghost)
+	var tw := ghost.create_tween()
+	tw.tween_property(ghost, ^"modulate:a", 0.0, 0.22)
+	tw.tween_callback(ghost.queue_free)
+
+
+## A puff of dust where the dash launches.
+func _dust() -> void:
+	var puff := Node2D.new()
+	puff.global_position = global_position
+	get_parent().add_child(puff)
+	var t := {"v": 0.0}
+	puff.draw.connect(func() -> void:
+		var k: float = t["v"]
+		for i in 6:
+			var a := TAU * i / 6.0 + 0.4
+			var r := 4.0 + k * 10.0
+			puff.draw_circle(Vector2(cos(a) * r, sin(a) * r * 0.5).round(), round(3.0 * (1.0 - k)) + 1.0,
+					Color(0.75, 0.7, 0.62, 0.6 * (1.0 - k))))
+	var tw := puff.create_tween()
+	tw.tween_method(func(v: float) -> void:
+		t["v"] = v
+		puff.queue_redraw(), 0.0, 1.0, 0.3)
+	tw.tween_callback(puff.queue_free)
 
 
 func hit_point() -> Vector2:
