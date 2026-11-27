@@ -18,7 +18,7 @@ out, continue from the **Status** checkboxes; each track also logs details in it
 Blender track (fork agent):
 - [x] chicken + rooster model, clips, GLBs (`blender/enemies/chicken.py`)
 - [x] visual check tool (`tools/chicken_shots.gd`)
-- [ ] Buck model + idle (`blender/enemies/buck.py`)
+- [x] Buck model + idle (`blender/enemies/buck.py`)
 - [ ] roller coaster pieces (`blender/park/coaster.py`)
 - [ ] sky bucket (chicken bucket) + cable tower (`blender/park/sky_bucket.py`)
 
@@ -74,6 +74,16 @@ rig and the same clips:
   facings × 13 samples). Death = keels over onto its side with stiff legs sticking out.
 - `tools/chicken_shots.gd -- <dir>` (window): has its own tiny renderer (doesn't need ChickenRig): sheet, motion,
   crop check, scale shot (frees World/Enemies first).
+- Buck done (commit 5254463): `blender/enemies/buck.py` → assets/enemies/buck/buck.glb (+ buck.blend). Bucket top
+  ~3.2 m. Clips `idle` 3.2 s loop, `shred` 0.8 s loop, no events. 128 px canvas, cam target 1.5 m: 0 cropped.
+  Bucket fix after the main session's report: 8 wide stripes (red one dead centre front), taller, tilted back 26°
+  (BUCKET_TILT), brighter BuckRed, dark inside now a thin sliver. Materials BuckSuit/Mask/Glove/Red/White,
+  GoobsonWhite, emissive BuckButton (+ Ebony, Chrome). Bones: `guitar` (child of spine), hands IK'd to it.
+- **User (mid-session): Buck should be very big, 2-3 storeys tall relative to the rocker; the camera can zoom out
+  for scale. "Save for later".** Easiest: keep the GLB, scale the model in BuckRig (`_model.scale`, ~2.5-3x → ~8-9 m)
+  with a matching canvas (~384 px, cam target ~4.5 m) — or add a BUCK_SCALE to buck.py. Needs the camera zoom-out.
+- `tools/model_shots.gd -- <dir> <name> <res://x.glb> <canvas> <cam_y> [clip:phase ...]` (window): any GLB, 8
+  facings, crop check, scale shot. Note: model rotation 0 = facing the camera.
 
 ## Godot track log
 (main session appends here)
