@@ -212,7 +212,7 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
 ## Lighting + 3D world round (2026-11-27, user: "every visual asset derives from 3D")
 - Forks: 3D tiles (floors/walls/hedges rendered from 3D into the same atlas layouts + normal maps);
   3D props (doors frame+bars, torch_wall, brazier, stage_light, string_pole, stage_big with spot_* Empties).
-- Godot (main): [ ] light kit (pixel-stepped light textures, flicker), ambient per map/room (CanvasModulate),
+- Godot (main): [x] light kit (pixel-stepped light textures, flicker), ambient per map/room (CanvasModulate),
   PropModel lights at light*/spot* Empties, StringLights (poles + strung bulbs), dungeon torches, Buck's lit stage,
   normal-mapped tiles (CanvasTexture) once baked, 3D doors in Door.
 - Blender (lights/doors track): `blender/park/lights.py` -> assets/park/props/{door_dungeon_frame, door_dungeon_bars,
@@ -236,3 +236,4 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   through CanvasTexture). Re-bake: blender -b -P blender/tiles/build_tiles.py && godot --headless --path . --import
   && godot --path . -s tools/bake_tiles.gd && godot --headless --path . --import && godot --headless --path . -s
   tools/wire_tile_normals.gd. Old procedural art: tools/build_dungeon.gd / build_park.gd `art`.
+- Lighting + 3D world round done (drafts for approval): 3D tiles + normal maps, 3D doors, torches/braziers, lit stage + strings.

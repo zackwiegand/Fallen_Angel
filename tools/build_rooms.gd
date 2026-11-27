@@ -362,6 +362,11 @@ func _sample_park_rooms() -> Node2D:
 	for c in [Vector2i(10, 16), Vector2i(26, 16), Vector2i(18, 20)]:
 		_spawn(booths, "rooster_spawn", c)
 	root.set(&"ambient", Color(0.42, 0.4, 0.56))           # carnival night
+	for r: Room in [entrance, yard, booths]:                # lamp posts light the blocks
+		var w := r.size_cells.x
+		var h := r.size_cells.y
+		for c in [Vector2i(4, 5), Vector2i(w - 5, 5), Vector2i(4, h - 4), Vector2i(w - 5, h - 4), Vector2i(w / 2 - 5, h / 2), Vector2i(w / 2 + 5, h / 2)]:
+			_prop(r, "res://scenes/park/props/lamp.tscn", Vector2(c * T) + Vector2(T / 2, T))
 	var stage := _prop(boss, "res://scenes/park/props/stage_big.tscn", Vector2(29 * T, 15 * T))
 	var buck: Node2D = load("res://scenes/park/buck.tscn").instantiate()
 	buck.position = stage.position + Vector2(0, 1)

@@ -40,6 +40,11 @@ the park one) or the open maps `scenes/park.tscn` / `scenes/dungeon.tscn`. Save:
 - **Portal:** set `portal_id`, `target_level` (other map), `target_portal`, `label`. Add the matching portal in the other map.
 - **Player start:** drag the `Player` node.
 
+## Light
+- Map darkness: select the map root → **Ambient** colour (white = none). A room can override it (its **Ambient**).
+- Torches, braziers, lamps, stage lights light themselves. String lights: add a **StringLights** node, put
+  **string pole**s under it (Map Kit) — bulbs string between them.
+
 ## Tips
 - Grid snap: magnet icon, step 8 or 16.
 - New piece type: save a scene in its folder (`scenes/park/props/` …) → it shows in Map Kit (↻). Thumbnail: `godot --path . -s tools/map_kit_thumbs.gd`.

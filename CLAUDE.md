@@ -129,6 +129,15 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `dash` clip, afterimages; `tools/test_dash.gd`). Swing shows its hitbox (`scripts/fx/swing_arc.gd`).
   **Spells auto-aim unless a spell says otherwise**: `Targeting.nearest()`; fireballs launch at + home on the nearest
   enemy (`Fireball.homing`). `tools/test_aim.gd`.
+- **Lighting** (2026-11-27): `LightKit` (`scripts/level/light_kit.gd`: stepped-falloff textures, point lights, floor
+  pools, ambient CanvasModulate; `flicker.gd`). `LevelRoot.ambient` / `Room.ambient` (rooms ease to theirs).
+  PropModel lights its `light*` Empties (point) and `spot*` Empties (pool where the -Z beam meets the deck/ground);
+  exports light_radius_px / light_energy / flicker. `StringLights` (`scripts/level/string_lights.gd`): pole children,
+  wires + unshaded bulbs + ground pools, y-sorted chunks. Buck has a stage wash (`spotlit`).
+- **3D world**: tiles are rendered from 3D (`blender/tiles/build_tiles.py` → `tools/bake_tiles.gd` (window) →
+  `tools/wire_tile_normals.gd`), same atlas layouts + normal maps (`*_tiles_lit.tres` CanvasTextures). Doors =
+  `door_<style>_frame/_bars.glb` (Door slides the bars). Lights props: torch_wall, brazier, stage_light, string_pole,
+  stage_big (`blender/park/lights.py`). All drafts pending the user's approval.
 - Map structure: root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from

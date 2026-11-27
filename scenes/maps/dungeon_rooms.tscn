@@ -19,14 +19,14 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="17_4ispu"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="18_pibt0"]
 
-[node name="DungeonRooms" type="Node2D" unique_id=554867328]
+[node name="DungeonRooms" type="Node2D" unique_id=1338755402]
 y_sort_enabled = true
 script = ExtResource("1_gxb33")
 ambient = Color(0.5, 0.47, 0.54, 1)
 
-[node name="Navigation" type="NavigationRegion2D" parent="." unique_id=422328777]
+[node name="Navigation" type="NavigationRegion2D" parent="." unique_id=82338241]
 
-[node name="Rooms" type="Node2D" parent="." unique_id=1246306497]
+[node name="Rooms" type="Node2D" parent="." unique_id=2048200756]
 y_sort_enabled = true
 
 [node name="Start" type="Node2D" parent="Rooms" unique_id=1646509894]
@@ -50,7 +50,7 @@ tile_set = ExtResource("3_5ommh")
 [node name="Props" type="Node2D" parent="Rooms/Start" unique_id=1788675676]
 y_sort_enabled = true
 
-[node name="TorchWall" type="StaticBody2D" parent="Rooms/Start/Props" unique_id=2101927310 instance=ExtResource("4_hewcr")]
+[node name="TorchWall" type="StaticBody2D" parent="Rooms/Start/Props" unique_id=1150698025 instance=ExtResource("4_hewcr")]
 position = Vector2(56, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -59,7 +59,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall2" type="StaticBody2D" parent="Rooms/Start/Props" unique_id=353115965 instance=ExtResource("4_hewcr")]
+[node name="TorchWall2" type="StaticBody2D" parent="Rooms/Start/Props" unique_id=203765221 instance=ExtResource("4_hewcr")]
 position = Vector2(280, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -68,7 +68,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="Portal" type="Area2D" parent="Rooms/Start/Props" unique_id=971366891 groups=["portal"] instance=ExtResource("7_4pr8d")]
+[node name="Portal" type="Area2D" parent="Rooms/Start/Props" unique_id=1445146616 groups=["portal"] instance=ExtResource("7_4pr8d")]
 position = Vector2(96, 144)
 monitorable = false
 script = ExtResource("8_0qakc")
@@ -124,7 +124,7 @@ tile_set = ExtResource("3_5ommh")
 [node name="Props" type="Node2D" parent="Rooms/Hall1" unique_id=1632263984]
 y_sort_enabled = true
 
-[node name="TorchWall" type="StaticBody2D" parent="Rooms/Hall1/Props" unique_id=1749129413 instance=ExtResource("4_hewcr")]
+[node name="TorchWall" type="StaticBody2D" parent="Rooms/Hall1/Props" unique_id=755473938 instance=ExtResource("4_hewcr")]
 position = Vector2(80, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -160,7 +160,7 @@ tile_set = ExtResource("3_5ommh")
 [node name="Props" type="Node2D" parent="Rooms/Guardroom" unique_id=523496947]
 y_sort_enabled = true
 
-[node name="TorchWall" type="StaticBody2D" parent="Rooms/Guardroom/Props" unique_id=329698563 instance=ExtResource("4_hewcr")]
+[node name="TorchWall" type="StaticBody2D" parent="Rooms/Guardroom/Props" unique_id=1751353311 instance=ExtResource("4_hewcr")]
 position = Vector2(56, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -169,7 +169,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall2" type="StaticBody2D" parent="Rooms/Guardroom/Props" unique_id=864064906 instance=ExtResource("4_hewcr")]
+[node name="TorchWall2" type="StaticBody2D" parent="Rooms/Guardroom/Props" unique_id=807735737 instance=ExtResource("4_hewcr")]
 position = Vector2(168, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -178,7 +178,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall3" type="StaticBody2D" parent="Rooms/Guardroom/Props" unique_id=1013266700 instance=ExtResource("4_hewcr")]
+[node name="TorchWall3" type="StaticBody2D" parent="Rooms/Guardroom/Props" unique_id=916391596 instance=ExtResource("4_hewcr")]
 position = Vector2(392, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -189,19 +189,19 @@ flicker = 0.35
 
 [node name="Spawns" type="Node2D" parent="Rooms/Guardroom" unique_id=281256983]
 
-[node name="GremlinSpawn" type="Marker2D" parent="Rooms/Guardroom/Spawns" unique_id=288896001 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn" type="Marker2D" parent="Rooms/Guardroom/Spawns" unique_id=1797975365 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(136, 136)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn2" type="Marker2D" parent="Rooms/Guardroom/Spawns" unique_id=26164537 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn2" type="Marker2D" parent="Rooms/Guardroom/Spawns" unique_id=42174394 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(328, 104)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn3" type="Marker2D" parent="Rooms/Guardroom/Spawns" unique_id=1447303335 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn3" type="Marker2D" parent="Rooms/Guardroom/Spawns" unique_id=1607084169 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(232, 216)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
@@ -210,7 +210,7 @@ label = "GREMLIN"
 [node name="Doors" type="Node2D" parent="Rooms/Guardroom" unique_id=1429179552]
 y_sort_enabled = true
 
-[node name="DoorNorth" type="StaticBody2D" parent="Rooms/Guardroom/Doors" unique_id=2141507399 instance=ExtResource("9_h702q")]
+[node name="DoorNorth" type="StaticBody2D" parent="Rooms/Guardroom/Doors" unique_id=6148013 instance=ExtResource("9_h702q")]
 position = Vector2(248, 72)
 script = ExtResource("10_o1b52")
 
@@ -279,13 +279,13 @@ tile_set = ExtResource("3_5ommh")
 [node name="Props" type="Node2D" parent="Rooms/Crypt" unique_id=1888384128]
 y_sort_enabled = true
 
-[node name="Pillar" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1629831971 instance=ExtResource("14_tmgf2")]
+[node name="Pillar" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1205427506 instance=ExtResource("14_tmgf2")]
 position = Vector2(208, 208)
 
-[node name="Pillar2" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1080302759 instance=ExtResource("14_tmgf2")]
+[node name="Pillar2" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=618798889 instance=ExtResource("14_tmgf2")]
 position = Vector2(432, 208)
 
-[node name="TorchWall" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1900133204 instance=ExtResource("4_hewcr")]
+[node name="TorchWall" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=2135173511 instance=ExtResource("4_hewcr")]
 position = Vector2(56, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -294,7 +294,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall2" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=373500786 instance=ExtResource("4_hewcr")]
+[node name="TorchWall2" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1851320809 instance=ExtResource("4_hewcr")]
 position = Vector2(168, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -303,7 +303,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall3" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1287785869 instance=ExtResource("4_hewcr")]
+[node name="TorchWall3" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=497360241 instance=ExtResource("4_hewcr")]
 position = Vector2(392, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -312,7 +312,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall4" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=90728672 instance=ExtResource("4_hewcr")]
+[node name="TorchWall4" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=420227073 instance=ExtResource("4_hewcr")]
 position = Vector2(504, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -321,7 +321,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="Brazier" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1508599084 instance=ExtResource("15_rq2rt")]
+[node name="Brazier" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=858827798 instance=ExtResource("15_rq2rt")]
 position = Vector2(56, 136)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -330,7 +330,7 @@ light_radius_px = 150.0
 light_energy = 1.25
 flicker = 0.4
 
-[node name="Brazier2" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1199011273 instance=ExtResource("15_rq2rt")]
+[node name="Brazier2" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=770733393 instance=ExtResource("15_rq2rt")]
 position = Vector2(552, 136)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -339,7 +339,7 @@ light_radius_px = 150.0
 light_energy = 1.25
 flicker = 0.4
 
-[node name="Brazier3" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1069653819 instance=ExtResource("15_rq2rt")]
+[node name="Brazier3" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1418832434 instance=ExtResource("15_rq2rt")]
 position = Vector2(56, 344)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -348,7 +348,7 @@ light_radius_px = 150.0
 light_energy = 1.25
 flicker = 0.4
 
-[node name="Brazier4" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=1988623552 instance=ExtResource("15_rq2rt")]
+[node name="Brazier4" type="StaticBody2D" parent="Rooms/Crypt/Props" unique_id=247609579 instance=ExtResource("15_rq2rt")]
 position = Vector2(552, 344)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -359,25 +359,25 @@ flicker = 0.4
 
 [node name="Spawns" type="Node2D" parent="Rooms/Crypt" unique_id=541294318]
 
-[node name="GremlinSpawn" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=2105656850 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=1932799593 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(136, 152)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn2" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=897758388 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn2" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=1930931569 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(472, 152)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn3" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=570854901 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn3" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=2104046124 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(200, 296)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn4" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=133176553 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn4" type="Marker2D" parent="Rooms/Crypt/Spawns" unique_id=797885333 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(424, 296)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
@@ -386,7 +386,7 @@ label = "GREMLIN"
 [node name="Doors" type="Node2D" parent="Rooms/Crypt" unique_id=558862356]
 y_sort_enabled = true
 
-[node name="DoorNorth" type="StaticBody2D" parent="Rooms/Crypt/Doors" unique_id=1230064762 instance=ExtResource("9_h702q")]
+[node name="DoorNorth" type="StaticBody2D" parent="Rooms/Crypt/Doors" unique_id=1447134317 instance=ExtResource("9_h702q")]
 position = Vector2(312, 72)
 script = ExtResource("10_o1b52")
 
@@ -405,30 +405,30 @@ position = Vector2(600, 200)
 script = ExtResource("10_o1b52")
 side = "east"
 
-[node name="Hall3" type="Node2D" parent="Rooms" unique_id=1691503866]
+[node name="Hall3" type="Node2D" parent="Rooms" unique_id=676573540]
 position = Vector2(1056, 512)
 script = ExtResource("2_4mweg")
 size_cells = Vector2i(10, 10)
 kind = "corridor"
 
-[node name="Floor" type="TileMapLayer" parent="Rooms/Hall3" unique_id=666330461]
+[node name="Floor" type="TileMapLayer" parent="Rooms/Hall3" unique_id=1200293673]
 z_index = -1
 tile_map_data = PackedByteArray("AAAAAAUAAAAAAAUAAAABAAUAAAABAAUAAAACAAUAAAACAAUAAAADAAUAAAADAAUAAAAEAAUAAAAAAAUAAAAFAAUAAAABAAUAAAAGAAUAAAACAAUAAAAHAAUAAAADAAUAAAAIAAUAAAAAAAUAAAAJAAUAAAABAAUAAAAAAAYAAAAAAAIAAAABAAYAAAAFAAYAAAACAAYAAAACAAIAAAADAAYAAAADAAIAAAAEAAYAAAAAAAIAAAAFAAYAAAAFAAYAAAAGAAYAAAACAAIAAAAHAAYAAAADAAIAAAAIAAYAAAAEAAIAAAAJAAYAAAAFAAYAAAAAAAcAAAAAAAMAAAABAAcAAAAFAAMAAAACAAcAAAAGAAMAAAADAAcAAAAHAAcAAAAEAAcAAAAAAAMAAAAFAAcAAAABAAMAAAAGAAcAAAACAAMAAAAHAAcAAAADAAMAAAAIAAcAAAAEAAcAAAAJAAcAAAABAAMAAAAAAAgAAAAAAAAAAAABAAgAAAABAAAAAAACAAgAAAACAAAAAAADAAgAAAADAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAFAAQAAAAGAAgAAAACAAAAAAAHAAgAAAADAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAABAAAAAAA=")
 tile_set = ExtResource("3_5ommh")
 
-[node name="Decals" type="TileMapLayer" parent="Rooms/Hall3" unique_id=1967483373]
+[node name="Decals" type="TileMapLayer" parent="Rooms/Hall3" unique_id=1848928360]
 z_index = -1
 tile_set = ExtResource("3_5ommh")
 
-[node name="Walls" type="TileMapLayer" parent="Rooms/Hall3" unique_id=924512699]
+[node name="Walls" type="TileMapLayer" parent="Rooms/Hall3" unique_id=2080249229]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAwAAAAAAAEAAAAAAAgAAAAAAAIAAAAAAAkAAAAAAAMAAAAAAAoAAAAAAAQAAAAAAAsAAAABAAAAAAABAAwAAAABAAEAAAABAAgAAAABAAIAAAABAAkAAAABAAMAAAABAAoAAAABAAQAAAABAAsAAAACAAAAAAACAAwAAAACAAEAAAACAAgAAAACAAIAAAACAAkAAAACAAMAAAACAAoAAAACAAQAAAACAAsAAAADAAAAAAADAAwAAAADAAEAAAADAAgAAAADAAIAAAADAAkAAAADAAMAAAADAAoAAAADAAQAAAADAAsAAAAEAAAAAAAAAAwAAAAEAAEAAAAAAAgAAAAEAAIAAAAAAAkAAAAEAAMAAAAAAAoAAAAEAAQAAAAAAAsAAAAFAAAAAAABAAwAAAAFAAEAAAABAAgAAAAFAAIAAAABAAkAAAAFAAMAAAABAAoAAAAFAAQAAAABAAsAAAAGAAAAAAACAAwAAAAGAAEAAAACAAgAAAAGAAIAAAACAAkAAAAGAAMAAAACAAoAAAAGAAQAAAACAAsAAAAHAAAAAAADAAwAAAAHAAEAAAADAAgAAAAHAAIAAAADAAkAAAAHAAMAAAADAAoAAAAHAAQAAAADAAsAAAAIAAAAAAAAAAwAAAAIAAEAAAAAAAgAAAAIAAIAAAAAAAkAAAAIAAMAAAAAAAoAAAAIAAQAAAAAAAsAAAAJAAAAAAABAAwAAAAJAAEAAAABAAgAAAAJAAIAAAABAAkAAAAJAAMAAAABAAoAAAAJAAQAAAABAAsAAAAAAAgAAAAAAAwAAAABAAgAAAABAAwAAAACAAgAAAACAAwAAAADAAgAAAADAAwAAAAEAAgAAAAAAAwAAAAFAAgAAAABAAwAAAAGAAgAAAACAAwAAAAHAAgAAAADAAwAAAAIAAgAAAAAAAwAAAAJAAgAAAABAAwAAAAAAAkAAAAAAAsAAAABAAkAAAABAAsAAAACAAkAAAACAAsAAAADAAkAAAADAAsAAAAEAAkAAAAAAAsAAAAFAAkAAAABAAsAAAAGAAkAAAACAAsAAAAHAAkAAAADAAsAAAAIAAkAAAAAAAsAAAAJAAkAAAABAAsAAAA=")
 tile_set = ExtResource("3_5ommh")
 
-[node name="Props" type="Node2D" parent="Rooms/Hall3" unique_id=141276311]
+[node name="Props" type="Node2D" parent="Rooms/Hall3" unique_id=796961970]
 y_sort_enabled = true
 
-[node name="TorchWall" type="StaticBody2D" parent="Rooms/Hall3/Props" unique_id=1772248555 instance=ExtResource("4_hewcr")]
+[node name="TorchWall" type="StaticBody2D" parent="Rooms/Hall3/Props" unique_id=1847007085 instance=ExtResource("4_hewcr")]
 position = Vector2(80, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -437,9 +437,9 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="Spawns" type="Node2D" parent="Rooms/Hall3" unique_id=1124654821]
+[node name="Spawns" type="Node2D" parent="Rooms/Hall3" unique_id=1890404700]
 
-[node name="Doors" type="Node2D" parent="Rooms/Hall3" unique_id=1212525211]
+[node name="Doors" type="Node2D" parent="Rooms/Hall3" unique_id=2094991089]
 y_sort_enabled = true
 
 [node name="BossRoom" type="Node2D" parent="Rooms" unique_id=1150077044]
@@ -465,7 +465,7 @@ tile_set = ExtResource("3_5ommh")
 [node name="Props" type="Node2D" parent="Rooms/BossRoom" unique_id=685101289]
 y_sort_enabled = true
 
-[node name="TorchWall" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1546825963 instance=ExtResource("4_hewcr")]
+[node name="TorchWall" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1326600960 instance=ExtResource("4_hewcr")]
 position = Vector2(56, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -474,7 +474,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall2" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1025984983 instance=ExtResource("4_hewcr")]
+[node name="TorchWall2" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=458963751 instance=ExtResource("4_hewcr")]
 position = Vector2(168, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -483,7 +483,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall3" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=176287790 instance=ExtResource("4_hewcr")]
+[node name="TorchWall3" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1530384065 instance=ExtResource("4_hewcr")]
 position = Vector2(280, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -492,7 +492,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall4" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1974349672 instance=ExtResource("4_hewcr")]
+[node name="TorchWall4" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=853583090 instance=ExtResource("4_hewcr")]
 position = Vector2(392, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -501,7 +501,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall5" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=545959523 instance=ExtResource("4_hewcr")]
+[node name="TorchWall5" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1738029461 instance=ExtResource("4_hewcr")]
 position = Vector2(616, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -510,7 +510,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall6" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=93856934 instance=ExtResource("4_hewcr")]
+[node name="TorchWall6" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1008161083 instance=ExtResource("4_hewcr")]
 position = Vector2(728, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -519,7 +519,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="TorchWall7" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=2042149288 instance=ExtResource("4_hewcr")]
+[node name="TorchWall7" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=947333951 instance=ExtResource("4_hewcr")]
 position = Vector2(840, 80)
 script = ExtResource("5_y4t71")
 model = ExtResource("6_c3nt8")
@@ -528,7 +528,7 @@ light_radius_px = 125.0
 light_energy = 1.15
 flicker = 0.35
 
-[node name="Brazier" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=850861689 instance=ExtResource("15_rq2rt")]
+[node name="Brazier" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=348368950 instance=ExtResource("15_rq2rt")]
 position = Vector2(56, 136)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -537,7 +537,7 @@ light_radius_px = 150.0
 light_energy = 1.25
 flicker = 0.4
 
-[node name="Brazier2" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1573934171 instance=ExtResource("15_rq2rt")]
+[node name="Brazier2" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1102340619 instance=ExtResource("15_rq2rt")]
 position = Vector2(872, 136)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -546,7 +546,7 @@ light_radius_px = 150.0
 light_energy = 1.25
 flicker = 0.4
 
-[node name="Brazier3" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1667980975 instance=ExtResource("15_rq2rt")]
+[node name="Brazier3" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1422492332 instance=ExtResource("15_rq2rt")]
 position = Vector2(56, 552)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -555,7 +555,7 @@ light_radius_px = 150.0
 light_energy = 1.25
 flicker = 0.4
 
-[node name="Brazier4" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=952090051 instance=ExtResource("15_rq2rt")]
+[node name="Brazier4" type="StaticBody2D" parent="Rooms/BossRoom/Props" unique_id=1238988906 instance=ExtResource("15_rq2rt")]
 position = Vector2(872, 552)
 script = ExtResource("5_y4t71")
 model = ExtResource("16_h23gw")
@@ -566,31 +566,31 @@ flicker = 0.4
 
 [node name="Spawns" type="Node2D" parent="Rooms/BossRoom" unique_id=600118343]
 
-[node name="GremlinSpawn" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=909244405 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=1975605197 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(328, 232)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn2" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=860753815 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn2" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=1820071446 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(584, 232)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn3" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=62963937 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn3" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=1969925467 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(456, 392)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn4" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=1082500934 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn4" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=525886946 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(328, 488)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
 label = "GREMLIN"
 
-[node name="GremlinSpawn5" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=300807573 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
+[node name="GremlinSpawn5" type="Marker2D" parent="Rooms/BossRoom/Spawns" unique_id=669764885 groups=["enemy_spawn", "gremlin_spawn"] instance=ExtResource("11_73h3j")]
 position = Vector2(584, 488)
 script = ExtResource("12_qteml")
 enemy = ExtResource("13_e5wm3")
@@ -599,7 +599,7 @@ label = "GREMLIN"
 [node name="Doors" type="Node2D" parent="Rooms/BossRoom" unique_id=1411253989]
 y_sort_enabled = true
 
-[node name="DoorNorth" type="StaticBody2D" parent="Rooms/BossRoom/Doors" unique_id=605770146 instance=ExtResource("9_h702q")]
+[node name="DoorNorth" type="StaticBody2D" parent="Rooms/BossRoom/Doors" unique_id=668013471 instance=ExtResource("9_h702q")]
 position = Vector2(472, 72)
 script = ExtResource("10_o1b52")
 
@@ -618,7 +618,7 @@ position = Vector2(920, 312)
 script = ExtResource("10_o1b52")
 side = "east"
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=2137127350 instance=ExtResource("17_4ispu")]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=224352881 instance=ExtResource("17_4ispu")]
 position = Vector2(176, 160)
 motion_mode = 1
 script = ExtResource("18_pibt0")
