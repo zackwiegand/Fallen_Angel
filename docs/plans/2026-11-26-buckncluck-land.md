@@ -109,6 +109,15 @@ rig and the same clips:
 - **Bug fixed in Buck too** (same commit): bucket stripe quads were inside out (recalc_face_normals on loose
   faces), so the game showed the inside of the far wall. Buck's front stripes now really are the front.
 
+- Round 2 (track A): GIANT BUCK (cbf6c8d): modelled at human size, export rig scaled GIANT 2.5 -> bucket top ~8.2 m
+  (3.4x the rocker). BuckRig needs canvas 256 px, cam_target_y 4.0 m (0 cropped, 8 facings, idle + shred). Bucket =
+  upside-down striped helmet (12 stripes, red lid) pulled to the brow; white mask with eye holes / nose / mouth
+  shows under the rim. Guitar G 1.8; hand IK corrects the wrist target until the PALM sits on fret / strum.
+  Stage note: at 8 m he towers over the 128 px-wide stage art; the Godot side may want a bigger stage or none.
+- FATTER CLUCKS (c3d6a77): round breast + rump spheres, deeper belly, short thick neck; contract unchanged.
+- SKY BUCKET LOGO (this commit): flat wrapped emblem (dark badge, white head, red comb/wattle, yellow beak, eye);
+  no 3D beak, no comb over the rim. Contract unchanged.
+
 ## Godot track log
 (main session appends here)
 - EnemyRig (`scripts/enemies/enemy_rig.gd`): subclass sets scene/canvas/looping/events in `_init` (ChickenRig loads
