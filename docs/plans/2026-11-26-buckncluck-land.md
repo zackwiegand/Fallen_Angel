@@ -208,3 +208,10 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   add `dash` as an action (blend in ~0.05, out ~0.1 to idle/run).
 - Rooms round done (Buck LP guitar + spider squat, sprint, dash, swing arc, homing fireballs, rooms + doors + zoom).
   Open: 3D door model (needs approval), carnies, booth games, circus tent + Buck fight.
+
+## Lighting + 3D world round (2026-11-27, user: "every visual asset derives from 3D")
+- Forks: 3D tiles (floors/walls/hedges rendered from 3D into the same atlas layouts + normal maps);
+  3D props (doors frame+bars, torch_wall, brazier, stage_light, string_pole, stage_big with spot_* Empties).
+- Godot (main): [ ] light kit (pixel-stepped light textures, flicker), ambient per map/room (CanvasModulate),
+  PropModel lights at light*/spot* Empties, StringLights (poles + strung bulbs), dungeon torches, Buck's lit stage,
+  normal-mapped tiles (CanvasTexture) once baked, 3D doors in Door.
