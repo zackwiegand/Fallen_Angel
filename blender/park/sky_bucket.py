@@ -6,7 +6,7 @@ Run headless:
 Writes assets/park/sky_bucket/bucket.glb and tower.glb (static) (+ blender/park/sky_bucket.blend).
 
 SKY BUCKET CONTRACT
-- bucket.glb: a striped chicken bucket (cartoon chicken face + comb on its front, -Y Blender / +Z Godot) hanging
+- bucket.glb: a striped chicken bucket (flat painted chicken emblem on its front, -Y Blender / +Z Godot) hanging
   from a yellow yoke and a cable grip. Origin = bucket bottom centre. Empty `cable` = the grip point where the
   cable passes (BUCKET_HANG above the origin): put `cable` on the cable line and the bucket hangs below it.
   Buckets ride facing sideways to the cable or along it, the Godot side's choice.
@@ -69,17 +69,27 @@ def build_bucket():
                     vertices=16))
     objs.append(add("torus", (0, 0, BUCKET_H), (1, 1, 1), mat="CoasterWhite", major_radius=BUCKET_R1,
                     minor_radius=0.04, major_segments=16, minor_segments=4))
-    # cartoon chicken drawn on the white front stripe: angry glowing eyes, big beak, wattle, comb over the rim
-    def front(z):                                   # bucket surface radius at height z (+ a hair)
-        return -(BUCKET_R0 + (BUCKET_R1 - BUCKET_R0) * z / BUCKET_H) - 0.01
-    for s in (-1, 1):
-        objs.append(add("cube", (0.1 * s, front(0.68), 0.68), (0.06, 0.035, 0.09), (0, 0, 0), "ChickenEye"))
-        objs.append(add("cube", (0.1 * s, front(0.82), 0.82), (0.1, 0.04, 0.04), (0, -24 * s, 0), "Ebony"))
-    objs.append(add("cone", (0, front(0.52) - 0.16, 0.52), (0.14, 0.11, 0.22), (95, 0, 0), "ChickenBeak", vertices=4))
-    objs.append(add("uv_sphere", (0, front(0.3) - 0.03, 0.3), (0.07, 0.05, 0.12), mat="ChickenComb", segments=5, ring_count=4))
-    for i, (x, h) in enumerate(((-0.16, 0.2), (0.0, 0.28), (0.16, 0.2))):
-        objs.append(add("cone", (x, -0.42, BUCKET_H + h * 0.45), (0.08, 0.06, h * 0.6), (-8, 0, x * 60), "ChickenComb",
-                        vertices=4))
+    # flat painted chicken emblem on the front (nothing sticks out): shapes drawn in (u = arc length around the
+    # bucket, z = height) and wrapped onto the tapered surface, each layer a hair further out (no z-fighting):
+    # yellow badge, white head, red comb + wattle, orange beak, black eye
+    def wrap(name, pts2d, lift, mat):
+        pts = []
+        for u, z in pts2d:
+            r = BUCKET_R0 + (BUCKET_R1 - BUCKET_R0) * z / BUCKET_H + lift
+            a = u / r
+            pts.append((math.sin(a) * r, -math.cos(a) * r, z))
+        return quads(name, [pts], mat)
+
+    def disc(cu, cz, ru, rz, n=14):
+        return [(cu + math.cos(2 * math.pi * k / n) * ru, cz + math.sin(2 * math.pi * k / n) * rz) for k in range(n)]
+    cz = 0.47
+    objs.append(wrap("LogoBadge", disc(0, cz, 0.3, 0.36), 0.006, "Ebony"))
+    for k, (u, z, r) in enumerate(((-0.1, cz + 0.2, 0.07), (0.0, cz + 0.24, 0.08), (0.09, cz + 0.2, 0.07))):
+        objs.append(wrap(f"LogoComb{k}", disc(u, z, r, r), 0.009, "ChickenComb"))      # behind the head
+    objs.append(wrap("LogoHead", disc(-0.03, cz - 0.02, 0.19, 0.22), 0.012, "CoasterWhite"))
+    objs.append(wrap("LogoBeak", [(0.12, cz + 0.04), (0.29, cz - 0.04), (0.12, cz - 0.12)], 0.018, "ChickenBeak"))
+    objs.append(wrap("LogoWattle", disc(0.1, cz - 0.17, 0.045, 0.07), 0.018, "ChickenComb"))
+    objs.append(wrap("LogoEye", disc(0.03, cz + 0.05, 0.045, 0.05, n=8), 0.018, "Ebony"))
     # yoke: two arms from the rim sides meeting above the centre, a bar up to the cable grip
     top = Vector((0, 0, BUCKET_H + 0.85))
     for s in (-1, 1):
