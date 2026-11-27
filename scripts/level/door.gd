@@ -7,7 +7,8 @@ extends StaticBody2D
 ##   closed   bars drop and block while the room's enemies are alive (Room.lock_doors)
 ##   sealed   no floor lies beyond the gap (no corridor attached): stays shut for good, so unused doors in a
 ##            room template simply act as wall. Attach a corridor and the door works.
-## PLACEHOLDER ART: the bars are drawn here until a 3D door model is approved.
+## Art: 3D models (assets/park/props/door_<style>_frame.glb + _bars.glb, style from the room's tiles) shown as
+## PropModels; the bars slide down to close and up (out of sight) to open. Without the models: drawn bars.
 
 const T := 16
 
@@ -20,7 +21,15 @@ const T := 16
 		width_cells = v
 		_layout()
 
+const MODELS := "res://assets/park/props/door_%s_%s.glb"
+
+## &"" = pick from the room's tiles (dungeon / park).
+@export var style: StringName = &""
+
 var closed := false
+var _frame: PropModel
+var _bars: PropModel
+var _bars_h := 0.0
 var sealed := false
 var _drop := 0.0                 # 0 = bars up (open), 1 = down (closed)
 var _shape: CollisionShape2D
@@ -33,7 +42,39 @@ func _ready() -> void:
 		_shape.disabled = true               # open while the level bakes its navigation
 		add_child(_shape, false, Node.INTERNAL_MODE_FRONT)
 	_layout()
+	_make_models()
 	_apply()
+
+
+func _style() -> String:
+	if style != &"":
+		return String(style)
+	var room := _room()
+	var fl := room.get_node_or_null(^"Floor") as TileMapLayer if room else null
+	return "park" if fl and fl.tile_set and fl.tile_set.resource_path.contains("park") else "dungeon"
+
+
+func _make_models() -> void:
+	if _frame != null:
+		return
+	var st := _style()
+	if not ResourceLoader.exists(MODELS % [st, "frame"]) or not ResourceLoader.exists(MODELS % [st, "bars"]):
+		return
+	var turns := 0 if side == "north" or side == "south" else 1
+	for part in ["frame", "bars"]:
+		var pm := PropModel.new()
+		pm.name = part.capitalize()
+		pm.footprint = 0.0                       # the Door's own shape blocks (only when closed)
+		pm.emit_light = false
+		pm.turns = turns
+		pm.model = load(MODELS % [st, part])
+		add_child(pm, false, Node.INTERNAL_MODE_FRONT)
+		if part == "frame":
+			_frame = pm
+		else:
+			_bars = pm
+	var box := PropModel._bounds(_bars.view.stage.get_child(0) as Node3D)
+	_bars_h = box.size.y * cos(ModelView.PlayerScript.ELEVATION) / ModelView.PlayerScript.METRES_PER_PX
 
 
 func _layout() -> void:
@@ -100,6 +141,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _bars != null:                            # 3D door: slide the bars instead of drawing them
+		_bars.position.y = -round((1.0 - _drop) * _bars_h)
+		_bars.visible = _drop > 0.02
+		return
 	if _drop <= 0.0:
 		return
 	var iron := Color("2a2730")
