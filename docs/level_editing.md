@@ -9,20 +9,22 @@ which rebuilds itself from whatever you placed.
 |---|---|---|
 | `World` (root, `LevelRoot`) | the map | Inspector: **Bake navigation** previews the blue nav mesh |
 | `Floor` | walkable floor tiles | TileMap panel → paint. **The painted cells are the walkable area**, so any room shape works |
-| `Decals` | moss, blood, bones, cracks (no collision) | paint single tiles, or stamp patterns |
-| `Walls` | walls, pillars (y-sorted) | paint, or stamp the pillar patterns. Tiles with collision (wall/pillar base rows) block movement and navigation |
+| `Decals` | moss, blood, bones, cracks (no collision) | paint single tiles |
+| `Walls` | the room's walls (y-sorted) | paint. Tiles with collision (wall base rows) block movement and navigation |
 | `Navigation` | the nav mesh enemies path on | don't edit; it's rebuilt every time the map loads |
-| `Props` | placed objects (dummies, ...) | drag them around; Ctrl/Cmd+D duplicates; drop in more from `scenes/props/` |
+| `Props` | placed objects: pillars, broken pillars, dummies | drag them around; Ctrl/Cmd+D duplicates; drop in more from `scenes/props/` |
+| *(decor)* | bone piles, blood pool, puddle, chain, moss, skull | drag from `scenes/decor/` into `Props` (or anywhere); drawn on the floor |
 | `Spawns` | spawn markers (`scenes/level_kit/`) | drag / duplicate; labelled rings in the editor, invisible in game |
 | `Player` | the player start | drag |
 
 ## Common jobs
 - **Move or copy a dummy:** select it in the Scene tree (or click it once the layers are locked, see tips),
-  drag it, Ctrl/Cmd+D to duplicate. Its navigation hole travels with it (its `NavBlock` child).
-- **Add a pillar:** select `Walls`, open the TileMap panel at the bottom → **Patterns** tab → pick the pillar
-  (first) or broken pillar (second) → click to stamp. Stamp the **pillar shadow** pattern on `Decals`, under its base.
-- **Decal set pieces:** select `Decals` → Patterns: bone piles (left/right corner), blood pool, puddle, chain,
-  big moss, pillar shadow.
+  drag it, Ctrl/Cmd+D to duplicate. Its navigation hole travels with it (cut from its collision shape).
+- **Add / move a pillar:** pillars are props. Drag one, Cmd+D to copy, or drag `scenes/props/pillar.tscn` /
+  `pillar_broken.tscn` from the FileSystem dock into `Props`. Its collision, floor shadow and navigation hole
+  come with it.
+- **Decor set pieces:** drag scenes from `scenes/decor/` (bone piles, blood pool, puddle, chain, moss, skull) into
+  the map. Small single-tile details (moss tufts, splats, cracks, loose bones) are painted on `Decals`.
 - **Change the room shape:** paint or erase `Floor` cells (and put walls round the edge on `Walls`).
 - **Add a gremlin spawn:** duplicate a `GremlinSpawn` or drag `scenes/level_kit/gremlin_spawn.tscn` into `Spawns`.
 - **Place a pedal pickup:** duplicate a `PedalSpawn`, pick the pedal in the Inspector (`pedal_id`).
@@ -35,12 +37,15 @@ which rebuilds itself from whatever you placed.
 - Turn on grid snapping (the magnet icon, step 16 px or 8 px) to keep props and markers tidy.
 
 ## Adding new kinds of pieces (for code)
-- **Prop:** a scene in `scenes/props/`. If it should block enemies' paths, give it a `NavigationObstacle2D` with
-  `affect_navigation_mesh` on and `vertices` around its footprint (see `scenes/props/dummy.tscn`). Collision for
-  the player is its own `CollisionShape2D`.
+- **Prop:** a scene in `scenes/props/` whose root is a `StaticBody2D` with `CollisionShape2D`s (circle,
+  rectangle, capsule or convex polygon). That shape blocks the player *and* is cut out of the enemies'
+  navigation automatically (see `scenes/props/dummy.tscn`). Props that shouldn't block (a rug, a sign) use a
+  plain `Node2D` / `Sprite2D` root. Don't put a `NavigationObstacle2D` in a prop: in Godot 4.7.2 it crashes the
+  editor when the map opens.
 - **Marker:** a scene in `scenes/level_kit/` whose root is a `SpawnMarker` (label, colour) in the group the
   gameplay code looks up; add exported fields for its settings (like `PedalSpawn.pedal_id`).
 - **New map:** duplicate `dungeon.tscn` (keep the node names), repaint. A new tile theme = new atlas + TileSet
-  (see `tools/build_dungeon.gd` for how the dungeon one is made, incl. patterns).
+  (see `tools/build_dungeon.gd`). Don't add TileSet *patterns*: any pattern crashes the 4.7.2 editor when the
+  map opens; make multi-tile pieces scenes instead (like `scenes/props/pillar.tscn`).
 - `tools/build_dungeon.gd -- scene` writes a fresh starter map but won't overwrite an existing one without `--force`.
-- Test: `godot --headless --path . -s tools/test_level.gd` (nav follows moved props, erased floor, painted pillars).
+- Test: `godot --headless --path . -s tools/test_level.gd` (nav follows moved props, erased floor, painted walls).

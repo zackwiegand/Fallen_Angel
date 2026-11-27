@@ -1,11 +1,14 @@
 extends SceneTree
-## Generates the dungeon art: pixel art atlases and the TileSet (with stampable patterns), and can
+## Generates the dungeon art: pixel art atlases and the TileSet, and can
 ## write a fresh starter map. The map itself (scenes/dungeon.tscn) is hand-edited in the Godot editor
 ## (docs/level_editing.md), so the scene pass refuses to overwrite it unless forced.
 ##   godot --headless --path . -s tools/build_dungeon.gd -- art        # PNGs
 ##   godot --headless --path . --import
-##   godot --headless --path . -s tools/build_dungeon.gd -- tileset    # TileSet + patterns (keeps the map)
+##   godot --headless --path . -s tools/build_dungeon.gd -- tileset    # TileSet only (keeps the map)
 ##   godot --headless --path . -s tools/build_dungeon.gd -- scene [--force]   # new starter map
+##
+## No TileSet patterns: any pattern crashes the Godot 4.7.2 editor when the map opens. Multi-tile pieces
+## are scenes instead (scenes/props/pillar*.tscn, scenes/decor/*.tscn) that use regions of these atlases.
 ##
 ## Pixel scale is the character's: 1 texel = 1 game pixel = 3/80 m, front 3/4 view at 38 deg.
 ## A 16px tile is 0.6 m wide, 0.97 m deep on the floor, or 0.76 m tall on a wall face.
@@ -787,38 +790,9 @@ func _build_tileset() -> TileSet:
 		for x in 8:
 			if not dimg.get_region(Rect2i(x * T, y * T, T, T)).is_invisible():
 				dec.create_tile(Vector2i(x, y))
-	_add_patterns(ts)
 	ResourceSaver.save(ts, TILESET)
 	return load(TILESET)
 
-
-## Multi-tile pieces as TileSet patterns, so the editor can stamp them (TileMap panel > Patterns tab).
-## Order matters only for the editor list: pillar, broken pillar (Walls layer); bone piles, blood pool,
-## puddle, chain, big moss, pillar contact shadow (Decals layer).
-func _add_patterns(ts: TileSet) -> void:
-	var pillar := TileMapPattern.new()
-	for dx in 2:
-		pillar.set_cell(Vector2i(dx, 0), 0, Vector2i(4 + dx, 12))
-		for r in WALL_ROWS:
-			pillar.set_cell(Vector2i(dx, 1 + r), 0, Vector2i(4 + dx, 8 + r))
-	ts.add_pattern(pillar)
-	var broken := TileMapPattern.new()
-	for dx in 2:
-		for r in 3:
-			broken.set_cell(Vector2i(dx, r), 0, Vector2i(6 + dx, 9 + r))
-	ts.add_pattern(broken)
-	for piece: Array in [[Vector2i(0, 4), Vector2i(3, 2)], [Vector2i(3, 4), Vector2i(3, 2)],   # bone piles
-			[Vector2i(6, 1), Vector2i(2, 1)], [Vector2i(4, 2), Vector2i(2, 1)],                    # blood pool, puddle
-			[Vector2i(2, 3), Vector2i(2, 1)], [Vector2i(4, 0), Vector2i(2, 2)],                    # chain, big moss
-			[Vector2i(6, 2), Vector2i(2, 1)]]:                                                     # pillar shadow
-		var pat := TileMapPattern.new()
-		for y in piece[1].y:
-			for x in piece[1].x:
-				var atlas: Vector2i = piece[0] + Vector2i(x, y)
-				if piece[0] == Vector2i(6, 2):                     # the shadow is one tile used twice
-					atlas = piece[0]
-				pat.set_cell(Vector2i(x, y), 1, atlas)
-		ts.add_pattern(pat)
 
 
 # ------------------------------------------------------------------ scene
@@ -868,18 +842,14 @@ func _build_scene() -> void:
 	for y in H:
 		_walls.set_cell(Vector2i(0, y), 0, Vector2i(y % 4, 13))                 # side walls (caps only:
 		_walls.set_cell(Vector2i(W - 1, y), 0, Vector2i(y % 4, 14))             # their faces are edge-on)
-	for p: Vector2i in PILLARS:
+	for p: Vector2i in PILLARS:                       # pillars are props (scenes/props/); keep decals off them
 		for dx in 2:
-			_walls.set_cell(p + Vector2i(dx, -WALL_ROWS), 0, Vector2i(4 + dx, 12))
-			for r in WALL_ROWS:
-				_walls.set_cell(p + Vector2i(dx, r - WALL_ROWS + 1), 0, Vector2i(4 + dx, 8 + r))
-			for r in WALL_ROWS + 1:
-				_covered[p + Vector2i(dx, -r)] = true
+			for r in WALL_ROWS + 2:
+				_covered[p + Vector2i(dx, 1 - r)] = true
 	for p: Vector2i in BROKEN_PILLARS:
 		for dx in 2:
-			for r in 3:
-				_walls.set_cell(p + Vector2i(dx, r - 2), 0, Vector2i(6 + dx, 9 + r))
-				_covered[p + Vector2i(dx, r - 2)] = true
+			for r in 4:
+				_covered[p + Vector2i(dx, 1 - r)] = true
 	_place_decals()
 
 	var owned: Array[Node] = [_floor_layer, _decals_layer, _walls]
@@ -898,6 +868,13 @@ func _build_scene() -> void:
 		d.position = DUMMY_SPOTS[i]
 		props.add_child(d)
 		owned.append(d)
+	for p: Vector2i in PILLARS + BROKEN_PILLARS:                               # origin = base line centre
+		var broken := p in BROKEN_PILLARS
+		var pillar: Node2D = load("res://scenes/props/pillar_broken.tscn" if broken else "res://scenes/props/pillar.tscn").instantiate()
+		pillar.name = "PillarBroken" if broken else "Pillar"
+		pillar.position = Vector2(p * T) + Vector2(T, T)
+		props.add_child(pillar, true)
+		owned.append(pillar)
 	var spawns := Node2D.new()
 	spawns.name = "Spawns"
 	world.add_child(spawns)
@@ -956,9 +933,6 @@ func _place_decals() -> void:
 		put.call(p, Vector2i(4, 2), Vector2i(2, 1))                          # puddles
 	for p in [Vector2i(20, 16), Vector2i(40, 26), Vector2i(6, 22), Vector2i(29, 6), Vector2i(53, 22), Vector2i(17, 33)]:
 		put.call(p, Vector2i(4, 0), Vector2i(2, 2))                          # big moss patches
-	for p: Vector2i in PILLARS + BROKEN_PILLARS:                             # contact shadow at the base
-		for dx in 2:
-			put.call(p + Vector2i(dx, 1), Vector2i(6, 2), Vector2i.ONE)
 	for p: Vector2i in BROKEN_PILLARS:                                       # fallen masonry around breaks
 		for c: Vector2i in [p + Vector2i(-1, 0), p + Vector2i(2, 0), p + Vector2i(-1, 1), p + Vector2i(2, 1),
 				p + Vector2i(0, 2), p + Vector2i(1, 2)]:

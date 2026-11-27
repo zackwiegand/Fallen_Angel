@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/env/dungeon_decals.png" id="1_decals"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_decor"]
+atlas = ExtResource("1_decals")
+region = Rect2(112, 32, 16, 16)
+
+[node name="Skull" type="Sprite2D"]
+z_index = -1
+texture = SubResource("AtlasTexture_decor")

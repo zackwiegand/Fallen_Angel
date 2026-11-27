@@ -79,12 +79,12 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `gait_phase()` adds it back. Tests `tools/test_run.gd`, visuals + crop check `tools/run_shots.gd -- <dir>`.
 - Maps are hand-edited scenes (`scenes/dungeon.tscn`): read `docs/level_editing.md`. Root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
-  Inspector button from floor cells − colliding wall cells − props' NavigationObstacle2D), `Props` (scenes from
-  `scenes/props/`, e.g. dummy with a `NavBlock`), `Spawns` (level-kit markers `scenes/level_kit/`:
-  `gremlin_spawn`, `pedal_spawn` with `pedal_id`), `Player`. Wall/pillar tiles sort by their base line
-  (y_sort_origin); only base rows collide. `tools/build_dungeon.gd` makes the atlases (`art`), the TileSet with
-  stampable patterns (`tileset`: pillar, broken pillar, bone piles, pool, puddle, chain, moss, pillar shadow) and
-  a starter map (`scene`, refuses to overwrite without `--force`). Tests `tools/test_level.gd`, `test_floor.gd`;
+  Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
+  `scenes/props/`: dummy, pillar, pillar_broken; StaticBody2D roots), decor scenes (`scenes/decor/`), `Spawns` (level-kit markers `scenes/level_kit/`:
+  `gremlin_spawn`, `pedal_spawn` with `pedal_id`), `Player`. Wall tiles sort by their base line
+  (y_sort_origin); only base rows collide. `tools/build_dungeon.gd` makes the atlases (`art`), the TileSet
+  (`tileset`) and a starter map (`scene`, refuses to overwrite without `--force`). **No TileSet patterns** (any
+  pattern crashes the 4.7.2 editor on opening the map); multi-tile pieces are scenes. Tests `tools/test_level.gd`, `test_floor.gd`;
   `tools/floor_shots.gd` (overview + 4x crops, needs a window).
 - Tools: `tools/capture.gd` (contact sheet poses × 8 facings, optional gear indices),
   `tools/screenshot.gd`, `tools/test_logic.gd` (headless state machine + gear smoke test), `tools/inspect.gd`.
