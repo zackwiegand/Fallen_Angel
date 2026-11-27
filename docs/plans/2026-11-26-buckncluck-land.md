@@ -20,7 +20,7 @@ Blender track (fork agent):
 - [x] visual check tool (`tools/chicken_shots.gd`)
 - [x] Buck model + idle (`blender/enemies/buck.py`)
 - [x] roller coaster pieces (`blender/park/coaster.py`)
-- [ ] sky bucket (chicken bucket) + cable tower (`blender/park/sky_bucket.py`)
+- [x] sky bucket (chicken bucket) + cable tower (`blender/park/sky_bucket.py`)
 
 Godot track (main session):
 - [x] `EnemyRig` base (generalise `GremlinRig`), gremlin unchanged
@@ -98,6 +98,16 @@ rig and the same clips:
   No Godot gameplay side written (placement scenes / ride are the main session's).
 - `tools/coaster_shots.gd -- <dir>` (window): 12-piece closed circuit with supports + cars, 0.0000 m gap; per-piece
   sheet × 4 rotations.
+- Sky buckets done (commit 9c36ecc): `blender/park/sky_bucket.py` → assets/park/sky_bucket/bucket.glb, tower.glb
+  (+ sky_bucket.blend). **SKY BUCKET CONTRACT** (header of the script): bucket origin = bucket bottom centre, Empty
+  `cable` at the grip 2.3 m above it (hang the bucket so `cable` sits on the cable line); chicken face on its front
+  (Godot +Z). Tower origin = base centre; Empties `cable` (+X wheel) and `cable_return` (-X wheel), 6.2 m up, 2.0 m
+  apart (deviation: the contract had one `cable` on the tower; `cable_return` added for a looping ride).
+  Tower is ~131 px tall on screen → render in a >= 192 px canvas (checked at 224 px, cam target 3.3 m: no crop);
+  bucket fits 96 px (cam target 1.2 m). Materials: Coaster*, Chicken*, Ebony, Chrome (all in Toon already).
+  No Godot side written (cable line / ride = main session).
+- **Bug fixed in Buck too** (same commit): bucket stripe quads were inside out (recalc_face_normals on loose
+  faces), so the game showed the inside of the far wall. Buck's front stripes now really are the front.
 
 ## Godot track log
 (main session appends here)
