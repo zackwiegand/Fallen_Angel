@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/park/booths/booth_fishbowl.tscn" id="31_booth"]
 [ext_resource type="PackedScene" path="res://scenes/park/booths/booth_basketball.tscn" id="32_booth"]
 [ext_resource type="PackedScene" path="res://scenes/park/booths/booth_pins.tscn" id="33_booth"]
+[ext_resource type="PackedScene" path="res://scenes/level_kit/portal.tscn" id="40_portal"]
 
 [node name="World" type="Node2D" unique_id=132540999]
 y_sort_enabled = true
@@ -143,6 +144,13 @@ position = Vector2(1024, 800)
 
 [node name="BoothPins" parent="Props" instance=ExtResource("33_booth")]
 position = Vector2(1250, 792)
+
+[node name="Portal" parent="Props" instance=ExtResource("40_portal")]
+position = Vector2(768, 768)
+portal_id = &"to_dungeon"
+target_level = "res://scenes/dungeon.tscn"
+target_portal = &"to_park"
+label = "DUNGEON"
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1585957272]
 

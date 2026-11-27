@@ -16,7 +16,7 @@ which rebuilds itself from whatever you placed.
 | `Props` | placed objects: pillars, broken pillars, dummies | drag them around; Ctrl/Cmd+D duplicates; drop in more from `scenes/props/` |
 | *(decor)* | bone piles, blood pool, puddle, chain, moss, skull | drag from `scenes/decor/` into `Props` (or anywhere); drawn on the floor |
 | `Spawns` | spawn markers (`scenes/level_kit/`) | drag / duplicate; labelled rings in the editor, invisible in game |
-| `Player` | the player start | drag |
+| `Player` | the player start (when the game starts on this map; portals arrive at their own spot) | drag |
 
 ## Common jobs
 - **Move or copy a dummy:** select it in the Scene tree (or click it once the layers are locked, see tips),
@@ -36,6 +36,11 @@ which rebuilds itself from whatever you placed.
 - **Spawn any other enemy:** drag `scenes/level_kit/enemy_spawn.tscn` into `Spawns`, then drag the enemy's scene
   (from `scenes/enemies/`) onto its **Enemy** field in the Inspector. The ring's label shows which enemy it is
   (`ENEMY?` = none picked, it spawns nothing).
+- **Add a portal to another map:** drag `scenes/level_kit/portal.tscn` into `Props`. In the Inspector set
+  `portal_id` (its name, e.g. `to_dungeon`), `target_level` (the other map's .tscn), `target_portal` (the
+  `portal_id` of the portal to arrive at over there; empty = that map's `Player` start) and `label` (text above
+  the ring). Its origin is the base on the floor; walking into the base travels. Put a matching portal in the
+  other map so you can come back. The arrival spot is `arrive_offset` (default 18 px in front of the base).
 - **Place a pedal pickup:** duplicate a `PedalSpawn`, pick the pedal in the Inspector (`pedal_id`).
 - **See the navigation:** select `World`, press **Bake navigation** in the Inspector. Toggle the eye on
   `Navigation` to hide it. (The game always rebakes on load, so a stale preview doesn't matter.)

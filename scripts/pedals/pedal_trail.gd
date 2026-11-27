@@ -41,6 +41,16 @@ func floater(id: StringName) -> Floater:
 	return _floaters.get(id)
 
 
+## Jump the pedals to the player and re-hang the cables (after a teleport, e.g. portal travel).
+func snap() -> void:
+	_still = IDLE_AFTER
+	var slots := _idle_slots(player.pedalboard.chain.size())
+	for i in player.pedalboard.chain.size():
+		_floaters[player.pedalboard.chain[i]].position = player.position + slots[i]
+	for c in _cables:
+		c.reset()
+
+
 func _on_pedal_added(id: StringName, from_position: Vector2) -> void:
 	_rebuild()
 	var f: Floater = _floaters[id]
@@ -152,6 +162,10 @@ class Cable extends Node2D:
 
 	var _p := PackedVector2Array()     # global positions
 	var _prev := PackedVector2Array()
+
+	func reset() -> void:
+		_p.clear()
+		_prev.clear()
 
 	func step(a: Vector2, b: Vector2, delta: float) -> void:
 		if _p.is_empty():

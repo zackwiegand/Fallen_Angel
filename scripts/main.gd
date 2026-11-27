@@ -19,32 +19,37 @@ const BINDINGS := {
 	"note_4": [KEY_A], "note_5": [KEY_S], "note_6": [KEY_D], "note_7": [KEY_F],
 }
 
-## Tests / tools: load this map instead of the scene's World (e.g. the dungeon, whose layout they rely on).
+## The map the game starts on. Maps are separate scenes loaded by path (main.tscn doesn't instance one),
+## and only one is ever in memory: travel() frees the current map before loading the next.
+const START_LEVEL := "res://scenes/park.tscn"
+const FADE_S := 0.25
+
+## Tests / tools: start on this map instead of START_LEVEL (e.g. the dungeon, whose layout they rely on).
 static var level_path := ""
 
-@onready var player := $Game/GameViewport/World/Player
+## Emitted after travel() freed the old map (before the next one loads) and after the new one is in.
+signal level_unloaded(path: String)
+signal level_loaded(path: String)
+
+@onready var viewport: SubViewport = $Game/GameViewport
+@onready var player: CharacterBody2D = $Game/GameViewport/World/Player
 @onready var hud: Label = $HUD
 var music: Music
 var sequencer: Sequencer
+var pedal_menu: PedalboardMenu
+var travelling := false
+var _fade: ColorRect
 
 
+## The first map loads synchronously, so World/Player exist by the time anything asks for them.
 func _enter_tree() -> void:
-	if level_path.is_empty():
-		return
-	var vp := $Game/GameViewport
-	var old := vp.get_node(^"World")
-	vp.remove_child(old)
-	old.free()
-	var level: Node = load(level_path).instantiate()
+	var level: Node = load(level_path if not level_path.is_empty() else START_LEVEL).instantiate()
 	level.name = "World"
-	vp.add_child(level)
+	$Game/GameViewport.add_child(level)
 
 
 func _ready() -> void:
 	_setup_input()
-	var enemies := EnemySpawner.new()        # enemies at the level's enemy_spawn markers
-	enemies.name = "Enemies"
-	player.get_parent().add_child(enemies)
 	music = Music.new()
 	music.name = "Music"
 	add_child(music)
@@ -69,17 +74,105 @@ func _ready() -> void:
 	view.anchor_bottom = 1.0
 	view.offset_top = -view.custom_minimum_size.y - 10
 	view.offset_bottom = -10
-	# effect pedals: pickups on the floor + the pedalboard screen (Tab)
-	PedalPickup.spawn_all(player.get_parent(), player)
-	var pedal_menu := PedalboardMenu.new()
+	# the pedalboard screen (Tab); pickups are per map (_populate_level)
+	pedal_menu = PedalboardMenu.new()
 	pedal_menu.name = "PedalboardMenu"
 	pedal_menu.pedalboard = player.pedalboard
 	pedal_menu.pixel_scale = PIXEL_SCALE
 	add_child(pedal_menu)
+	_fade = ColorRect.new()
+	_fade.name = "Fade"
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fade)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_populate_level()
 	$Game.stretch_shrink = PIXEL_SCALE
 	player.get_node("Camera2D").scrolled.connect(_on_camera_scrolled)
 	_on_camera_scrolled(Vector2.ZERO)
 	_fit_window()
+
+
+## Per-map runtime content: enemies at the spawn markers, pedal pickups not collected yet, portal hooks.
+func _populate_level() -> void:
+	var world := viewport.get_node(^"World")
+	var enemies := EnemySpawner.new()        # enemies at the level's enemy_spawn markers
+	enemies.name = "Enemies"
+	world.add_child(enemies)
+	PedalPickup.spawn_all(world, player)
+	for p: Portal in world.find_children("*", "Portal", true, false):
+		p.entered.connect(_on_portal_entered)
+
+
+func _on_portal_entered(portal: Portal) -> void:
+	travel(portal.target_level, portal.target_portal)
+
+
+## Moves the player (same node: gear, pedals, spells, sequencer all carry over) to another map, arriving at
+## its portal `arrive_at` (or its Player start). Fade out -> free the old map -> load the new one on a
+## worker thread -> swap the player into the new map's Player slot -> fade in. The two maps are never in
+## memory together.
+func travel(path: String, arrive_at: StringName = &"") -> void:
+	if travelling or path.is_empty():
+		return
+	if not ResourceLoader.exists(path):
+		push_error("Portal target %s doesn't exist" % path)
+		return
+	travelling = true
+	pedal_menu.set_process_unhandled_input(false)
+	var world := viewport.get_node(^"World")
+	world.process_mode = Node.PROCESS_MODE_DISABLED      # freeze the room (and the player) while fading
+	await _fade_to(1.0)
+	# unload: keep the player + its pedal trail, free everything else of the old map
+	var old_path := world.scene_file_path
+	for n: Node in [player, player.trail]:
+		if n:
+			n.get_parent().remove_child(n)
+	viewport.remove_child(world)
+	world.free()
+	level_unloaded.emit(old_path)
+	# load the next map off the main thread
+	var err := ResourceLoader.load_threaded_request(path, "PackedScene")
+	while err == OK and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	var scene := ResourceLoader.load_threaded_get(path) as PackedScene if err == OK else null
+	if scene == null:                                    # shouldn't happen (exists() passed): go back
+		push_error("Couldn't load %s" % path)
+		scene = load(old_path)
+		arrive_at = &""
+	var level := scene.instantiate()
+	scene = null
+	level.name = "World"
+	# the map's own Player is just its start point: put ours in its place (same index, for draw order)
+	var start := level.get_node_or_null(^"Player") as Node2D
+	var at := Vector2.ZERO
+	var index := level.get_child_count()
+	if start:
+		at = start.position
+		index = start.get_index()
+		level.remove_child(start)
+		start.free()
+	level.add_child(player)
+	level.move_child(player, index)
+	if player.trail:
+		level.add_child(player.trail)
+	for p: Portal in level.find_children("*", "Portal", true, false):
+		if p.portal_id == arrive_at and not arrive_at.is_empty():
+			at = p.arrive_point()
+	player.arrive(at)
+	viewport.add_child(level)            # LevelRoot._ready bakes navigation and fits the camera
+	_populate_level()
+	level_loaded.emit(level.scene_file_path)
+	await get_tree().process_frame       # one frame for the camera to settle on the new room
+	await _fade_to(0.0)
+	pedal_menu.set_process_unhandled_input(true)
+	travelling = false
+
+
+func _fade_to(alpha: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, ^"color:a", alpha, FADE_S)
+	await tw.finished
 
 
 func _fit_window() -> void:

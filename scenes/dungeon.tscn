@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://scenes/props/pillar.tscn" id="7_pillar"]
 [ext_resource type="PackedScene" path="res://scenes/props/pillar_broken.tscn" id="8_pillar_broken"]
+[ext_resource type="PackedScene" path="res://scenes/level_kit/portal.tscn" id="30_portal"]
 
 [node name="World" type="Node2D"]
 y_sort_enabled = true
@@ -95,6 +96,13 @@ position = Vector2(624, 512)
 
 [node name="PillarBroken4" parent="Props" instance=ExtResource("8_pillar_broken")]
 position = Vector2(848, 176)
+
+[node name="Portal" parent="Props" instance=ExtResource("30_portal")]
+position = Vector2(248, 464)
+portal_id = &"to_park"
+target_level = "res://scenes/park.tscn"
+target_portal = &"to_dungeon"
+label = "PARK"
 
 [node name="Spawns" type="Node2D" parent="."]
 
