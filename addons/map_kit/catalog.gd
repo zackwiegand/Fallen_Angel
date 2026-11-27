@@ -9,7 +9,7 @@ const CATEGORIES := [
 	["Booths", ["res://scenes/park/booths/"]],
 	["Rides", ["res://scenes/park/coaster/", "res://scenes/park/sky/"]],
 	["Characters", ["res://scenes/park/buck.tscn"]],
-	["Dungeon props", ["res://scenes/props/"]],
+	["Dungeon props", ["res://scenes/props/", "res://scenes/dungeon/props/"]],
 	["Decor", ["res://scenes/decor/"]],
 	["Spawns & portals", ["res://scenes/level_kit/"]],
 ]
@@ -22,6 +22,8 @@ static func scan(sources: Array) -> PackedStringArray:
 		if src.ends_with(".tscn"):
 			if ResourceLoader.exists(src):
 				out.append(src)
+			continue
+		if not DirAccess.dir_exists_absolute(src):
 			continue
 		for f in DirAccess.get_files_at(src):
 			if f.ends_with(".tscn"):
