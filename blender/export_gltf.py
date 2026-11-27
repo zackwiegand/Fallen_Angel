@@ -11,7 +11,7 @@ What it does
      slot into one mesh, rigidly skinned (weight 1) to the bone the part was parented to.
   3. Builds the export rig: the sprite-poc bones + "root" (carries the vertical lift / foot
      planting) + "guitar" (carries the prop placement, so any guitar follows it).
-  4. Bakes idle / walk / strum / swing by running the procedural animation (IK hands on the
+  4. Bakes idle / walk / strum / swing (+ Godot-only cast / run / dash) by running the procedural animation (IK hands on the
      guitar sockets, foot planting, foot roll) per sample and copying the resulting bone
      matrices into keyframes on the export rig.
   5. Writes, into assets/:
@@ -114,23 +114,27 @@ def anim_cast(p):
 ANIMS["cast"] = (lambda p, socks: anim_cast(p), 12, 14, 128)
 
 
-# ---------------------------------------------------------------- run: heavy charge (new, Godot only)
-# The walk's old warrior breaking into a charge: same hunch, rigid boots and toe-out, but leaning into
-# it with a longer stride and a short flight phase. Running mechanics applied:
-#  - each leg: contact -> compression ("down", knee loads) -> push-off at ~35% -> flight -> swing
-#    with a high heel tuck -> reach for the next contact. Stance is shorter than swing, so the
+# ---------------------------------------------------------------- run: heavy sprint (new, Godot only)
+# The walk's old warrior breaking into an all-out charge: same hunch, rigid boots and toe-out, but leaning
+# hard into it with a long stride and a real flight phase. Running mechanics applied:
+#  - each leg: contact -> compression ("down", knee loads) -> push-off at ~32% -> flight -> swing
+#    with a heel tuck -> reach for the next contact. Stance is shorter than swing, so the
 #    thigh curve is time-warped (back extreme at toe-off, not at 50%).
-#  - the body is lowest just after contact and highest mid-flight; flight is short (heavy man).
-#  - older runner: limited hip extension, knees never straight, a ponderous cadence.
-# The guitar stays in the playing hold (hands on the sockets) and bounces a beat behind the body,
-# rocking with the stride, so the arms pump with it. Contacts at phase 0 (L) and 0.5 (R), the same
-# leg phases as the walk, so rocker_rig.gd can cross-fade walk <-> run in step.
-RUN_STRIDE = (38, 22)            # thigh forward / backward swing (deg): weak hip extension
-RUN_TUCK = 58                    # swing knee fold (deg); a sprinter's high heel tuck reads as kneeling at sprite size
-RUN_TOE_OFF = 0.36               # stance share of the leg cycle
-RUN_LEAN = 12                    # forward lean on top of the hunch (walk: 2)
-RUN_FOOT_PITCH = [(0, -12), (0.08, 0), (0.24, 0), (0.4, 34), (0.55, 30), (0.78, 4), (0.92, -10), (1.0, -12)]
-RUN_LIFT = [(0, 0.0), (0.12, -0.055), (0.36, 0.0, linear), (0.68, 0.065), (1.0, 0.0)]   # per step
+#  - the body is lowest just after contact and highest mid-flight.
+#  - older runner: limited hip extension, knees never straight, heavy landings.
+# The guitar stays in the playing hold (hands on the sockets) and pumps with the stride, bouncing a
+# beat behind the body. Contacts at phase 0 (L) and 0.5 (R), the same leg phases as the walk, so
+# rocker_rig.gd can cross-fade walk <-> run in step.
+# Sized for RUN_SPEED m/s in the game (the stance sweep of the planted foot matches it; measured with
+# build/measure_run.py against the old 3.1 m/s clip: ankle sweep 3.82 <-> 3.1, so 4.5 <-> ~5.5).
+RUN_SPEED = 4.5
+RUN_STRIDE = (39, 23)            # thigh forward / backward swing (deg): weak hip extension
+RUN_TUCK = 60                    # swing knee fold (deg); a sprinter's high heel tuck reads as kneeling at sprite size
+RUN_TOE_OFF = 0.32               # stance share of the leg cycle (sprint: shorter contact)
+RUN_LEAN = 20                    # forward lean on top of the hunch (walk: 2)
+RUN_FOOT_PITCH = [(0, -12), (0.08, 0), (0.22, 0), (0.36, 34), (0.52, 30), (0.78, 4), (0.92, -10), (1.0, -12)]
+RUN_LIFT = [(0, 0.0), (0.1, -0.06), (0.32, 0.0, linear), (0.62, 0.11), (1.0, 0.0)]   # per step: real flight
+RUN_CYCLE = (12, 20)             # frames, fps -> 0.6 s per stride (two steps)
 
 
 def _run_warp(q):
@@ -161,21 +165,58 @@ def anim_run(p):
     c = math.cos(2 * math.pi * p)
     s2 = (2 * p) % 1.0                                    # step phase (both steps alike)
     lift = track(RUN_LIFT, s2)
-    dip = -lift / 0.055 if lift < 0 else 0.0              # 0..1 compression
-    lean = RUN_LEAN + 4 * dip
-    twist = 9 * c
-    yaw = -8 * c
+    dip = -lift / 0.06 if lift < 0 else 0.0               # 0..1 compression
+    lean = RUN_LEAN + 5 * dip
+    twist = 12 * c                                        # shoulders drive against the hips
+    yaw = -9 * c
     rots = HUNCH + [
         ("pelvis", 'Z', yaw), ("pelvis", 'Y', 3 * math.sin(2 * math.pi * p)),
         ("spine", 'X', lean), ("chest", 'Z', twist + 6 * c),
         ("head", 'X', -0.7 * lean + 3 * dip), ("head", 'Z', -5 * c),   # eyes stay on the road ahead
     ] + leg_run("L", p, yaw) + leg_run("R", p + 0.5, yaw)
     lag = track(RUN_LIFT, (s2 - 0.1) % 1.0)              # strap-hung guitar bounces a beat late
-    guitar = hold_placement(lean, twist, dz=0.5 * lag, pitch=5 * math.sin(2 * math.pi * p), roll=3 * dip)
+    guitar = hold_placement(lean, twist, dz=0.5 * lag, pitch=9 * math.sin(2 * math.pi * p), roll=4 * dip)   # pumps
     return dict(rots=rots, plant=True, lift=lift, guitar=guitar, hands=PLAY_GRIP, body=(lean + 16, twist))
 
 
-ANIMS["run"] = (lambda p, socks: anim_run(p), 12, 16, 128)    # 0.75 s cycle
+ANIMS["run"] = (lambda p, socks: anim_run(p), RUN_CYCLE[0], RUN_CYCLE[1], 128)    # 0.6 s cycle
+
+
+# ---------------------------------------------------------------- dash (new, Godot only; Hades-style, Shift)
+# Explosive low lunge: a short crouch, then the body drives forward nearly horizontal, front knee
+# punching forward, trailing leg extended straight back, guitar tucked up against the chest (hands stay
+# on it), then a quick recover to an upright, slightly crouched pose that blends into idle / run.
+# In place: the game moves the body (~3.5 m over ~0.2 s). One-shot, DASH_CYCLE long.
+DASH_CYCLE = (5, 20)             # frames, fps -> 0.25 s
+DASH_LEAN = [(0, 4), (0.18, 22, ease_out), (0.45, 46), (0.7, 40), (1.0, 12, ease_in)]          # spine forward
+DASH_FRONT = [(0, -8), (0.18, -30), (0.45, -58, ease_out), (0.7, -46), (1.0, -10, ease_in)]   # thigh.L (- = forward)
+DASH_FRONT_KNEE = [(0, 18), (0.18, 62), (0.45, 78), (0.7, 64), (1.0, 22)]
+DASH_BACK = [(0, -6), (0.18, -20), (0.45, 38, ease_out), (0.7, 32), (1.0, 4, ease_in)]        # thigh.R (+ = back)
+DASH_BACK_KNEE = [(0, 18), (0.18, 58), (0.45, 12, ease_out), (0.7, 18), (1.0, 22)]
+DASH_LIFT = [(0, 0.0), (0.18, -0.02), (0.45, 0.06, ease_out), (0.7, 0.03), (1.0, 0.0)]       # skims the ground
+DASH_TUCK = [(0, 0.0), (0.2, 1.0, ease_out), (0.7, 1.0), (1.0, 0.2, ease_in)]                 # guitar to the chest
+
+
+def anim_dash(p):
+    lean = track(DASH_LEAN, p)
+    tuck = track(DASH_TUCK, p)
+    fk, bk = track(DASH_FRONT_KNEE, p), track(DASH_BACK_KNEE, p)
+    ft, bt = track(DASH_FRONT, p), track(DASH_BACK, p)
+    rots = HUNCH + [
+        ("spine", 'X', lean), ("chest", 'X', 6 * tuck),
+        ("head", 'X', -0.85 * lean),                                     # eyes stay on where he's going
+        ("thigh.L", 'X', ft), ("thigh.L", 'Y', -4), ("shin.L", 'X', fk), ("foot.L", 'X', -(ft + fk)),
+        ("foot.L", 'Z', TOE_OUT),
+        ("thigh.R", 'X', bt), ("thigh.R", 'Y', 4), ("shin.R", 'X', bk),
+        ("foot.R", 'X', -(bt + bk) + 28 * min(tuck, 1.0)),               # trailing toe points back
+        ("foot.R", 'Z', -TOE_OUT),
+    ]
+    guitar = hold_placement(lean, 0, dz=0.14 * tuck, pitch=-22 * tuck, roll=0)
+    return dict(rots=rots, plant=True, lift=track(DASH_LIFT, p), guitar=guitar, hands=PLAY_GRIP,
+                body=(lean + 16, 0))
+
+
+ANIMS["dash"] = (lambda p, socks: anim_dash(p), DASH_CYCLE[0], DASH_CYCLE[1], 128)
 
 
 # ---------------------------------------------------------------- gear slots

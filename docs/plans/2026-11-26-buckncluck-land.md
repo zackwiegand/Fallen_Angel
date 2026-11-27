@@ -199,3 +199,10 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   torso hunched 26-32 deg, head tilted back up. Idle = slow bob + sway; shred = deeper, rocking, tremolo.
 - BuckRig: canvas_px 256, cam_target_y 3.5 (was 4.0): 0 cropped frames (idle + shred x 8 facings) at
   METRES_PER_PX 3/68.
+- (Blender, rocker anims, 2026-11-27) `run` replaced by a heavy sprint sized for RUN_SPEED **4.5 m/s** (export_gltf.py
+  RUN_SPEED; ankle-sweep measure 5.48 vs the old clip's 3.82 at 3.1 m/s, build/measure_run.py): 0.6 s cycle, stance 32%,
+  stride (39, 23) deg, lean 20, real flight (+0.11 m), guitar pumps (pitch 9). Contacts still L 0 / R 0.5.
+  New one-shot `dash` (0.267 s baked): crouch launch -> low near-horizontal lunge (spine 46, front knee driving, trailing
+  leg straight back, guitar tucked to the chest) -> recover upright by the end. No events. Nothing crops (128 px canvas).
+  Godot follow-ups: player.run_speed 4.5; rocker_rig.gd ANIM_EVENTS "run" second step 0.385 -> 0.30 (cycle 0.6 s);
+  add `dash` as an action (blend in ~0.05, out ~0.1 to idle/run).
