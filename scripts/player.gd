@@ -35,6 +35,7 @@ signal note_played(index: int, instrument: int, octave: int)
 var sfx: Sfx
 var spellbook: Spellbook
 var pedalboard: Pedalboard             # collected effect pedals (scripts/pedals/)
+var trail: PedalTrail                  # the floating pedals, a sibling in the world (moves maps with us)
 var aura_back: ChargeAura
 var aura_front: ChargeAura
 var instrument := 0                    # Sfx.INSTRUMENTS index for the note keys
@@ -64,7 +65,7 @@ func _ready() -> void:
 	sfx.name = "Sfx"
 	sfx.instrument_bus = Pedalboard.BUS   # only the guitar (notes, strum) goes through the pedals; sfx stay dry
 	add_child(sfx)
-	var trail := PedalTrail.new()       # the pedals float after the player, y-sorted in the world
+	trail = PedalTrail.new()            # the pedals float after the player, y-sorted in the world
 	trail.player = self
 	get_parent().add_child.call_deferred(trail)
 	spellbook = Spellbook.new()
@@ -117,6 +118,19 @@ func leave_ride(at: Vector2) -> void:
 	global_position = at
 	set_ride_lift(0.0)
 	$Feet.set_deferred("disabled", false)
+
+
+## Stand at `at` (parent space) as if just arrived (portal travel): still, facing the camera.
+func arrive(at: Vector2) -> void:
+	position = at
+	velocity = Vector2.ZERO
+	_knockback = Vector2.ZERO
+	running = false
+	facing = Vector2(0, -1)
+	rig.face(0.0)
+	rig.set_gait(&"idle")
+	if trail:
+		trail.snap()
 
 
 ## Raise the sprite (and the aura around it) by px above this node, e.g. onto a coaster car.
