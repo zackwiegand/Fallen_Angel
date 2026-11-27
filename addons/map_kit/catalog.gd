@@ -4,6 +4,7 @@ class_name MapKitCatalog
 ## itself) + where each piece's thumbnail lives (made by tools/map_kit_thumbs.gd).
 
 const CATEGORIES := [
+	["Rooms", ["res://scenes/rooms/"]],
 	["Park props", ["res://scenes/park/props/"]],
 	["Booths", ["res://scenes/park/booths/"]],
 	["Rides", ["res://scenes/park/coaster/", "res://scenes/park/sky/"]],

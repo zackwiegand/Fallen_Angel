@@ -134,6 +134,21 @@ func _call_level(method: StringName) -> void:
 		_status.text = "Done: %s." % method.replace("_", " ")
 
 
+## Owner = the map for the node and (for local rooms) everything inside it that isn't part of another instance.
+func _own_all(node: Node, root: Node) -> void:
+	node.owner = root
+	if node.scene_file_path.is_empty():
+		for c in node.get_children():
+			_own_all(c, root)
+
+
+func _room_at(root: Node, p: Vector2) -> Room:
+	for r in root.find_children("*", "Room", true, false):
+		if (r as Room).contains(p):
+			return r as Room
+	return null
+
+
 func _ancestor(n: Node, cls: String, root: Node) -> Node:
 	while n != null and n != root:
 		var sc: Script = n.get_script()
@@ -169,21 +184,33 @@ func _add_piece(path: String) -> void:
 			return
 		if sel != parent and sel.get_parent() == parent:
 			index = sel.get_index() + 1               # right after the selected part
-	elif node is Marker2D:
-		parent = root.get_node_or_null(^"Spawns")
-	if parent == null:
-		parent = root.get_node_or_null(^"Props")
+	elif node is Room:                              # rooms: under Rooms, snapped to whole tiles
+		parent = root.get_node_or_null(^"Rooms")
+	else:                                           # inside the room under the view centre, if any
+		var host := _room_at(root, root.to_global(_view_centre(root)))
+		var group := "Doors" if node is Door else ("Spawns" if node is Marker2D else "Props")
+		if host:
+			parent = host.get_node_or_null(group)
+			if parent == null:
+				parent = host
+		else:
+			parent = root.get_node_or_null(group if group != "Doors" else "Props")
 	if parent == null:
 		parent = root
 	node.name = path.get_file().get_basename().to_pascal_case()
-	if not (node is CoasterPiece):                   # the track places its pieces itself
+	if node is Room:
+		node.scene_file_path = ""                     # a local copy: paint it, copy-paste it, no "editable children"
+		var at := (parent as Node2D).to_local(root.to_global(_view_centre(root))) if parent is Node2D else _view_centre(root)
+		var half := Vector2((node as Room).size_cells * Room.T) * 0.5
+		(node as Node2D).position = (at - half).snapped(Vector2(Room.T, Room.T))
+	elif not (node is CoasterPiece):                 # the track places its pieces itself
 		var at := (parent as Node2D).to_local(root.to_global(_view_centre(root))) if parent is Node2D else _view_centre(root)
 		(node as Node2D).position = at.snapped(Vector2(SNAP, SNAP))
 	undo_redo.create_action("Map Kit: add %s" % node.name)
 	undo_redo.add_do_method(parent, &"add_child", node, true)
 	if index >= 0:
 		undo_redo.add_do_method(parent, &"move_child", node, index)
-	undo_redo.add_do_method(node, &"set_owner", root)
+	undo_redo.add_do_method(self, &"_own_all", node, root)
 	undo_redo.add_do_reference(node)
 	undo_redo.add_undo_method(parent, &"remove_child", node)
 	undo_redo.commit_action()
