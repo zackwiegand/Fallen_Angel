@@ -173,3 +173,17 @@ rig and the same clips:
 3. [x] Easier map editing: textures / props / decor palette + short user guide
 - Overnight run done: portals merged (worktree removed), maps 160x100 / 104x70, Map Kit dock + TileTidy + shared
   atlases + `docs/map_building.md`. All tests pass. Next: the user builds the maps; new props only after approval.
+
+## Rooms round (2026-11-27, user decisions)
+Decisions: whole-pixel zoom (normal rooms 3x, boss 2x; auto-fit integer scale) + rocker render ~15% smaller
+(METRES_PER_PX 3/80 -> ~0.0441, all 3D renders); rooms always fit the screen; doors + corridors; doors lock
+until the room is cleared (boss too).
+Godot (main session):
+- [ ] METRES_PER_PX smaller + dynamic integer zoom in main.gd
+- [ ] Room node (own Floor/Decals/Walls + Props + Spawns + doors), room templates (dungeon S/M/L/boss, corridors,
+      park blocks), camera locks to the room (fade + zoom on boss rooms), enemies inside wake on entry and don't
+      respawn, doors lock until cleared (placeholder doors until a 3D door is approved), Map Kit "Rooms"
+- [ ] Sample room dungeon + park block map
+- [ ] Faster run (4.5 m/s), Shift dash (Hades: i-frames, afterimages)
+- [ ] Swing arc FX showing the hitbox; fireballs home on the nearest enemy (spells auto-aim by default)
+Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint run + dash clips.
