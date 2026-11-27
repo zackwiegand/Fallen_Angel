@@ -118,6 +118,24 @@ rig and the same clips:
 - SKY BUCKET LOGO (this commit): flat wrapped emblem (dark badge, white head, red comb/wattle, yellow beak, eye);
   no 3D beak, no comb over the rim. Contract unchanged.
 
+- Track B, round 2 (booths + 3D props): `blender/park/park_common.py` (shared park materials/helpers + STATIC PARK
+  MODEL CONTRACT: origin = footprint centre on the ground, front = Blender -Y = glTF +Z, collision = ground AABB),
+  `blender/park/booths.py` -> `assets/park/booths/booth_{water_gun,fishbowl,basketball,pins}.glb` (c8f7fd0),
+  `blender/park/props.py` -> `assets/park/props/{lamp,bench,bin,coop,cart,sign,stage}.glb` (f417f28). New materials in
+  Toon.PALETTE (BoothWood/Dark/Wall, Awning*, Iron, Gold, Plush*, Bowl*, Goldfish, Basketball, Shingle, BarnRed,
+  Straw, Popcorn, Glass) + EMISSIVE LampGlow, BulbGlow.
+  Views (canvas px, cam target m; all 0 cropped over 8 facings): booths 160 / 1.7; lamp 96 / 1.8; bench 64 / 0.5;
+  bin 48 / 0.5; coop 112 / 1.2; cart 80 / 1.1; sign 64 / 1.2; stage 320 / 2.4.
+  Footprints (Blender x / y, m; y- = front): booths x +-1.85, y -1.32..1.32 (awning edge included), top 4.0 m;
+  bench +-0.88 / -0.31..0.29; bin r 0.33; coop +-1.27 / -1.56..0.95 (ramp sticks out 0.6 m in front: use
+  -0.95..0.95 for collision so chickens can walk up it); cart -0.70..0.96 (handle) / +-0.48; sign -0.56..0.95 (arrow
+  board overhangs; collide only the post, ~0.15 m); lamp r 0.26 (only the base matters); stage +-4.55 / -3.0..2.0
+  (front-left steps stick out to -3.0; the deck is +-4.5 / +-2.0), top 5.6 m.
+  Empties: lamp `light` (0, 3.3, 0 in Godot = globe centre); stage `stand` (0, 0.8, 0 = deck top centre, Buck's feet).
+  Booth layout: counter y -1.25..-0.85 (1.05 m), aisle behind it for the carnie zombie (y -0.85..~0), game at the
+  back; awning hangs off the BACK wall (a front canopy would hide the back wall from the 38 deg camera); the
+  back wall shows ~1.15-2.2 m.
+
 ## Godot track log
 (main session appends here)
 - EnemyRig (`scripts/enemies/enemy_rig.gd`): subclass sets scene/canvas/looping/events in `_init` (ChickenRig loads
