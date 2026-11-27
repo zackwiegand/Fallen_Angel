@@ -187,3 +187,15 @@ Godot (main session):
 - [ ] Faster run (4.5 m/s), Shift dash (Hades: i-frames, afterimages)
 - [ ] Swing arc FX showing the hitbox; fireballs home on the nearest enemy (spells auto-aim by default)
 Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint run + dash clips.
+
+### Blender log: Buck rework (2026-11-27)
+- Guitar = his white signature Les Paul at real size x G 2.1: single cut + blunt treble horn, carved top, black binding
+  band inside the white edge, black board with white edge binding, oversized open-book headstock (black face, white
+  binding, 3+3 chrome tuners), 2 black humbuckers in chrome rings, tune-o-matic + stop bar, 4 black knobs (lower
+  treble bout) + toggle (upper bass bout), 2 chunky red arcade kill switches with black bezels (lower bass bout, under
+  the picking hand). No logo. IK palms still land on fret / strum points.
+- Spider squat in both clips: limbs much longer (arm segments ~0.72 m, leg ~0.92 m human scale, torso raised UP 0.45),
+  root dropped SQUAT 0.78, feet planted wide (FEET x +-0.5), knee poles out to the sides, elbow poles out/low,
+  torso hunched 26-32 deg, head tilted back up. Idle = slow bob + sway; shred = deeper, rocking, tremolo.
+- BuckRig: canvas_px 256, cam_target_y 3.5 (was 4.0): 0 cropped frames (idle + shred x 8 facings) at
+  METRES_PER_PX 3/68.
