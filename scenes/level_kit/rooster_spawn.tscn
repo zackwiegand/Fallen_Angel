@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/enemy_spawn.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/rooster.tscn" id="2_scene"]
+
+[node name="RoosterSpawn" type="Marker2D" groups=["enemy_spawn"]]
+script = ExtResource("1_enemy")
+enemy = ExtResource("2_scene")
+label = "ROOSTER"
+color = Color(1, 0.85, 0.3, 1)

@@ -401,6 +401,76 @@ static func music_loop(bpm := MUSIC_BPM) -> AudioStreamWAV:
 	return w
 
 
+## Hen cluck "bok": a pitch-dropping buzzy pulse through an "o" formant, with a beaky click on top.
+static func cluck(seed: int) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var dur := rng.randf_range(0.07, 0.1)
+	var f0 := rng.randf_range(380.0, 470.0)
+	var n := int(dur * RATE)
+	var src := PackedFloat32Array()
+	src.resize(n)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		ph += f0 * lerpf(1.25, 0.8, t / dur) / RATE
+		var env := minf(t / 0.006, 1.0) * exp(-t / (dur * 0.45))
+		src[i] = (2.0 * (ph - floorf(ph + 0.5))) * env
+		if t < 0.004:
+			src[i] += rng.randf_range(-1.0, 1.0) * 0.8            # beak click
+	return _finish(_formants(src, [[550.0, 1.0], [1000.0, 0.6], [2600.0, 0.25]]), 5, 2, 0.8)
+
+
+## The flying-kick shout "baa caaawk": a nasal "baa", a hard "k", then a long screechy "caaaw" that
+## rises and cracks, ending in a clipped "k". Bit-crushed like everything else.
+const CROW_LENGTH := 0.95
+
+static func crow() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var n := int(CROW_LENGTH * RATE)
+	var src := PackedFloat32Array()
+	src.resize(n)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := 0.0
+		var amp := 0.0
+		if t < 0.2:                                   # "baa"
+			f = lerpf(520.0, 470.0, t / 0.2)
+			amp = minf(t / 0.015, 1.0) * (1.0 if t < 0.16 else (0.2 - t) / 0.04)
+		elif t > 0.26 and t < 0.88:                   # "caaaw": up, wobble, crack down
+			var u := (t - 0.26) / 0.62
+			f = 620.0 + 520.0 * sin(PI * minf(u * 1.4, 1.0)) - 200.0 * maxf(u - 0.7, 0.0) / 0.3
+			f *= 1.0 + 0.04 * sin(TAU * 28.0 * t)       # throaty vibrato
+			amp = minf((t - 0.26) / 0.02, 1.0) * (1.0 if u < 0.85 else (1.0 - u) / 0.15)
+		ph += f / RATE
+		var x := 2.0 * (ph - floorf(ph + 0.5)) * amp
+		x += rng.randf_range(-1.0, 1.0) * amp * 0.25  # rasp
+		if (t > 0.215 and t < 0.245) or (t > 0.885 and t < 0.905):
+			x += rng.randf_range(-1.0, 1.0) * 0.9     # the "k"s
+		src[i] = x
+	return _finish(_formants(src, [[800.0, 1.0], [1250.0, 0.8], [2800.0, 0.35]]), 5, 2, 0.95)
+
+
+## Sum of resonant band-passes (formants): [[centre Hz, gain], ...] over a buzzy source.
+static func _formants(src: PackedFloat32Array, bands: Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(src.size())
+	for b: Array in bands:
+		var f := 2.0 * sin(PI * b[0] / RATE)
+		var low := 0.0
+		var band := 0.0
+		for i in src.size():
+			low += f * band
+			var high := src[i] - low - 0.25 * band
+			band += f * high
+			out[i] += band * b[1]
+	for i in src.size():
+		out[i] += src[i] * 0.15
+	return out
+
+
 static func _finish(s: PackedFloat32Array, bits: int, hold: int, peak: float) -> AudioStreamWAV:
 	var m := 0.0
 	for v in s:
