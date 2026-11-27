@@ -36,11 +36,18 @@ const PALETTE := {
 	# enemies: devil-gremlin (blender/enemies/gremlin.py)
 	"GremlinSkin": [Vector3(0.035, 0.002, 0.003), Vector3(0.17, 0.012, 0.01), Vector3(0.45, 0.045, 0.028), false],
 	"GremlinHorn": [Vector3(0.1, 0.075, 0.045), Vector3(0.42, 0.35, 0.22), Vector3(0.82, 0.74, 0.54), false],
+	# enemies: Buck's Clucks, hen + rooster (blender/enemies/chicken.py); also uses Ebony
+	"HenFeather": [Vector3(0.25, 0.22, 0.17), Vector3(0.62, 0.58, 0.48), Vector3(0.95, 0.92, 0.82), false],
+	"RoosterFeather": [Vector3(0.06, 0.015, 0.004), Vector3(0.32, 0.09, 0.02), Vector3(0.75, 0.32, 0.07), false],
+	"RoosterTail": [Vector3(0.003, 0.01, 0.008), Vector3(0.012, 0.05, 0.035), Vector3(0.05, 0.17, 0.11), true],
+	"ChickenBeak": [Vector3(0.2, 0.07, 0.0), Vector3(0.7, 0.33, 0.02), Vector3(1.0, 0.66, 0.1), false],
+	"ChickenComb": [Vector3(0.12, 0.0, 0.0), Vector3(0.55, 0.01, 0.01), Vector3(0.95, 0.08, 0.05), false],
 }
 const EMISSIVE := {
 	"Eye": Vector3(1.0, 0.05, 0.0),
 	"LedRed": Vector3(1.0, 0.06, 0.03), "LedViolet": Vector3(1.0, 0.62, 1.0),
 	"GremlinEye": Vector3(1.0, 0.82, 0.1), "GremlinMaw": Vector3(1.0, 0.32, 0.02), "GremlinFire": Vector3(1.0, 0.6, 0.12),
+	"ChickenEye": Vector3(1.0, 0.06, 0.02),
 }
 
 static var _cache := {}
