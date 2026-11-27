@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/door.gd" id="1_rm77w"]
+
+[node name="Door" type="StaticBody2D" unique_id=2103962032]
+script = ExtResource("1_rm77w")

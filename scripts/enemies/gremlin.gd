@@ -55,6 +55,8 @@ const DAMAGE_COLORS := {&"fire": Color("ff9a2a"), &"lightning": Color("9fe0ff"),
 @onready var perception: Perception = $Perception
 
 var spawn_point := Vector2.ZERO
+## Comes back RESPAWN_S after dying (open maps). Rooms turn it off: a cleared room stays cleared.
+var respawns := true
 var hp := MAX_HP
 var target: Node2D
 var brain: StateMachine

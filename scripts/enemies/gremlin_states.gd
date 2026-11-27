@@ -424,6 +424,6 @@ class Dead extends GState:
 		if not _gone and t >= g.rig.anim_length(&"death") + Gremlin.CORPSE_S:
 			_gone = true
 			g.visible = false
-		if t >= Gremlin.RESPAWN_S:
+		if t >= Gremlin.RESPAWN_S and g.respawns:
 			g.respawn()
 		return &""

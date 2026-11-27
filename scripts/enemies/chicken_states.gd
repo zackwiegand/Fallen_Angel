@@ -337,6 +337,6 @@ class Dead extends CState:
 		if not _gone and t >= c.rig.anim_length(&"death") + Chicken.CORPSE_S:
 			_gone = true
 			c.visible = false
-		if t >= Chicken.RESPAWN_S:
+		if t >= Chicken.RESPAWN_S and c.respawns:
 			c.respawn()
 		return &""

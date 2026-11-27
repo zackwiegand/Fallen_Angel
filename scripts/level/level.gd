@@ -11,6 +11,9 @@ extends Node2D
 ##               collision shapes cut out of the navigation (no extra nodes needed)
 ##   Spawns      markers from scenes/level_kit/ (gremlin_spawn / enemy_spawn, pedal_spawn, ...)
 ##   Player      the player start
+##   Rooms       optional Room nodes (Gungeon-style): each owns its own Floor / Decals / Walls / Props / Spawns /
+##               Doors; the camera frames the room you're in, its enemies wake when you enter, doors lock till
+##               they're dead. A map may be all rooms (its own Floor can then stay empty).
 ## Navigation is rebaked every time the level loads, so it always matches the map; in the editor press
 ## "Bake navigation" in the Inspector to preview it (the blue mesh).
 
@@ -33,6 +36,91 @@ func _ready() -> void:
 		return
 	bake_navigation()
 	_fit_camera()
+	_rooms.assign(find_children("*", "Room", true, false))
+	for r in _rooms:
+		for d in r.doors():
+			d.check_sealed(self)
+
+
+# ------------------------------------------------------------------ rooms (runtime)
+## The player walked into another room (main.gd frames it: camera limits + zoom).
+signal room_entered(room: Room)
+
+const LOCK_INSET_PX := 24.0          # doors lock once the player is this far inside (never in the doorway)
+
+var current_room: Room
+var _rooms: Array[Room] = []
+var _rooms_ready := false
+
+
+func rooms() -> Array[Room]:
+	return _rooms
+
+
+func room_at(p: Vector2) -> Room:
+	if current_room and current_room.contains(p):
+		return current_room
+	for r in _rooms:
+		if r.contains(p):
+			return r
+	return null
+
+
+## Enemies whose spawn point lies in `room` (alive or not).
+func room_enemies(room: Room) -> Array[Node]:
+	var out: Array[Node] = []
+	for e in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"dead_enemies"):
+		if e.get(&"spawn_point") != null and room.contains(e.spawn_point) and not out.has(e):
+			out.append(e)
+	return out
+
+
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or _rooms.is_empty():
+		return
+	if not _rooms_ready:                 # enemies spawn deferred: set them up on the first frame they exist
+		_rooms_ready = _setup_room_enemies()
+	var player := get_tree().get_first_node_in_group(&"player") as Node2D
+	if player == null:
+		return
+	var r := room_at(player.global_position)
+	if r and r != current_room:
+		_enter(r)
+	if current_room == null:
+		return
+	var alive := 0
+	for e in room_enemies(current_room):
+		if e.has_method(&"is_dead") and not e.is_dead():
+			alive += 1
+	var inside := current_room.rect().grow(-LOCK_INSET_PX).has_point(player.global_position)
+	var lock := current_room.kind == "room" and current_room.lock_doors and alive > 0
+	for d in current_room.doors():
+		if lock and inside and not d.closed:
+			d.set_closed(true)
+		elif not lock and d.closed:
+			d.set_closed(false)
+
+
+func _setup_room_enemies() -> bool:
+	var spawner := get_node_or_null(^"Enemies")
+	if spawner == null or spawner.get_child_count() == 0 and not get_tree().get_nodes_in_group(&"enemy_spawn").is_empty():
+		return false
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		if e.get(&"spawn_point") == null:
+			continue
+		for r in _rooms:
+			if r.contains(e.spawn_point):
+				e.respawns = false           # a cleared room stays cleared
+				e.process_mode = Node.PROCESS_MODE_INHERIT if r == current_room else Node.PROCESS_MODE_DISABLED
+	return true
+
+
+func _enter(r: Room) -> void:
+	current_room = r
+	for room in _rooms:                      # enemies sleep outside the room you're in
+		for e in room_enemies(room):
+			e.process_mode = Node.PROCESS_MODE_INHERIT if room == r else Node.PROCESS_MODE_DISABLED
+	room_entered.emit(r)
 
 
 func _on_tiles_changed() -> void:
@@ -52,22 +140,22 @@ func tidy_tiles() -> void:
 ## Rebuilds the Navigation region: floor cells minus colliding wall cells minus static props' shapes.
 ## (Props don't use NavigationObstacle2D: one inside an instanced prop crashed the 4.7.2 editor.)
 func bake_navigation() -> void:
-	var floor_layer := get_node_or_null(^"Floor") as TileMapLayer
-	var walls := get_node_or_null(^"Walls") as TileMapLayer
 	var region := get_node_or_null(^"Navigation") as NavigationRegion2D
-	if floor_layer == null or region == null:
-		push_warning("Level needs Floor and Navigation nodes to bake navigation")
+	if region == null:
+		push_warning("Level needs a Navigation node to bake navigation")
 		return
 	var geo := NavigationMeshSourceGeometryData2D.new()
-	for outline in _cell_runs(floor_layer, func(_c: Vector2i) -> bool: return true):
-		geo.add_traversable_outline(outline)
-	if walls:
+	for floor_layer: TileMapLayer in _layers(&"Floor"):        # the map's own + every room's
+		for outline in _cell_runs(floor_layer, func(_c: Vector2i) -> bool: return true):
+			geo.add_traversable_outline(outline)
+	for walls: TileMapLayer in _layers(&"Walls"):
 		for outline in _cell_runs(walls, func(c: Vector2i) -> bool:
 				var td := walls.get_cell_tile_data(c)
 				return td != null and td.get_collision_polygons_count(0) > 0):
 			geo.add_obstruction_outline(outline)
-	var props := get_node_or_null(^"Props")
-	if props:
+	var prop_groups: Array[Node] = []
+	prop_groups.assign(find_children("Props", "", true, false))
+	for props in prop_groups:
 		for body: StaticBody2D in props.find_children("*", "StaticBody2D", true, false):
 			for shape: CollisionShape2D in body.find_children("*", "CollisionShape2D", false, false):
 				if shape.disabled:
@@ -81,6 +169,14 @@ func bake_navigation() -> void:
 	poly.agent_radius = NAV_AGENT_RADIUS
 	NavigationServer2D.bake_from_source_geometry_data(poly, geo)
 	region.navigation_polygon = poly
+
+
+## Every TileMapLayer called `layer_name` in the map (its own and the rooms').
+func _layers(layer_name: StringName) -> Array[TileMapLayer]:
+	var out: Array[TileMapLayer] = []
+	for n in find_children(String(layer_name), "TileMapLayer", true, false):
+		out.append(n as TileMapLayer)
+	return out
 
 
 ## A collision shape's outline in its own local space (circles / capsules as 12-gons).

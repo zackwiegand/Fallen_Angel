@@ -33,8 +33,17 @@ func _run() -> void:
 	var map: String = a[2] if a.size() > 2 else "res://scenes/dungeon.tscn"
 	var crops: Dictionary = PARK_CROPS if map.ends_with("park.tscn") else CROPS
 	var world: Node2D = load(map).instantiate()
-	var walls: TileMapLayer = world.get_node("Walls")
-	var room := Rect2i(walls.get_used_rect().position * 16, walls.get_used_rect().size * 16)
+	var room := Rect2i()                                   # bounds of every tile layer (map + rooms)
+	var first := true
+	for l: TileMapLayer in world.find_children("*", "TileMapLayer", true, false):
+		var u := l.get_used_rect()
+		if u.size == Vector2i.ZERO:
+			continue
+		var r := Rect2i(Vector2i(l.position + (l.get_parent() as Node2D).position) + u.position * 16, u.size * 16) if l.get_parent() != world else Rect2i(u.position * 16, u.size * 16)
+		room = r if first else room.merge(r)
+		first = false
+	world.position = -Vector2(room.position)
+	room.position = Vector2i.ZERO
 	var vp := SubViewport.new()
 	vp.size = room.size
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
@@ -65,6 +74,8 @@ func _run() -> void:
 	var img := vp.get_texture().get_image()
 	img.save_png(out.path_join("floor_overview.png"))
 	for name: String in crops:
+		if not Rect2i(Vector2i.ZERO, img.get_size()).encloses(crops[name]) or not (map.ends_with("park.tscn") or map.ends_with("dungeon.tscn")):
+			continue
 		var c: Image = img.get_region(crops[name])
 		c.resize(c.get_width() * ZOOM, c.get_height() * ZOOM, Image.INTERPOLATE_NEAREST)
 		c.save_png(out.path_join("floor_crop_%s.png" % name))

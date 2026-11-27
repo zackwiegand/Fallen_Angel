@@ -16,6 +16,9 @@ signal scrolled(subpixel: Vector2)
 const MARGIN_PX := 1
 
 var subpixel := Vector2.ZERO
+var _glide_from := Vector2.ZERO
+var _glide_t := 1.0
+var _glide_len := 0.0
 
 
 func _ready() -> void:
@@ -31,11 +34,21 @@ func _process(_delta: float) -> void:
 	var c := target.global_position
 	c.x = _clamp_axis(c.x, limit_left, limit_right, visible.x)
 	c.y = _clamp_axis(c.y, limit_top, limit_bottom, visible.y)
+	if _glide_t < 1.0:                       # easing from where we were to the new room's framing
+		_glide_t = minf(_glide_t + _delta / _glide_len, 1.0)
+		c = _glide_from.lerp(c, smoothstep(0.0, 1.0, _glide_t))
 	var snapped := c.round()
 	subpixel = c - snapped
 	global_position = snapped
 	force_update_scroll()
 	scrolled.emit(subpixel)
+
+
+## Ease from the current view to wherever the limits put it next, over `seconds` (room changes).
+func glide(seconds: float) -> void:
+	_glide_from = global_position
+	_glide_len = maxf(seconds, 0.01)
+	_glide_t = 0.0
 
 
 ## Keeps a `view`-wide window inside lo..hi (centred when the room is smaller than the view).

@@ -9,7 +9,7 @@ const SHADOW_RADIUS := 30.0
 func _init() -> void:
 	scene = preload("res://assets/enemies/buck/buck.glb")
 	canvas_px = 256
-	cam_target_y = 4.0
+	cam_target_y = 3.5
 	looping = [&"idle", &"shred"]
 	holds = []
 

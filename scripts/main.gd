@@ -122,6 +122,35 @@ func _populate_level() -> void:
 	PedalPickup.spawn_all(world, player)
 	for p: Portal in world.find_children("*", "Portal", true, false):
 		p.entered.connect(_on_portal_entered)
+	if world.has_signal(&"room_entered"):
+		world.room_entered.connect(_on_room_entered)
+
+
+const ROOM_GLIDE_S := 0.35
+const BOSS_MAX_SCALE := 2
+var _framed_once := false
+
+
+## Frame the room: the camera's limits = the room (it always fits: the zoom is the largest whole-pixel scale
+## at which it does; boss rooms zoom out to at most 2x). A zoom change fades through black; same zoom glides.
+func _on_room_entered(room: Room) -> void:
+	var cam: PixelCamera = player.get_node(^"Camera2D")
+	var r := room.rect()
+	var s := scale_to_fit(r.size, BOSS_MAX_SCALE if room.boss else DEFAULT_SCALE)
+	var rezoom := s != pixel_scale
+	if rezoom and _framed_once and not travelling:
+		await _fade_to(0.8, 0.12)
+	cam.limit_left = int(r.position.x)
+	cam.limit_top = int(r.position.y)
+	cam.limit_right = int(r.end.x)
+	cam.limit_bottom = int(r.end.y)
+	if rezoom:
+		set_pixel_scale(s)
+	elif _framed_once:
+		cam.glide(ROOM_GLIDE_S)
+	if rezoom and _framed_once and not travelling:
+		await _fade_to(0.0, 0.12)
+	_framed_once = true
 
 
 func _on_portal_entered(portal: Portal) -> void:
@@ -181,6 +210,9 @@ func travel(path: String, arrive_at: StringName = &"") -> void:
 			at = p.arrive_point()
 	player.arrive(at)
 	viewport.add_child(level)            # LevelRoot._ready bakes navigation and fits the camera
+	_framed_once = false                 # the first room of the new map is framed without a glide
+	if level.find_children("*", "Room", true, false).is_empty():
+		set_pixel_scale(DEFAULT_SCALE)
 	_populate_level()
 	level_loaded.emit(level.scene_file_path)
 	await get_tree().process_frame       # one frame for the camera to settle on the new room
@@ -189,9 +221,9 @@ func travel(path: String, arrive_at: StringName = &"") -> void:
 	travelling = false
 
 
-func _fade_to(alpha: float) -> void:
+func _fade_to(alpha: float, seconds := FADE_S) -> void:
 	var tw := create_tween()
-	tw.tween_property(_fade, ^"color:a", alpha, FADE_S)
+	tw.tween_property(_fade, ^"color:a", alpha, seconds)
 	await tw.finished
 
 

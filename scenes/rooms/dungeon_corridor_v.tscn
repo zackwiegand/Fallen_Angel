@@ -1,0 +1,31 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/level/room.gd" id="1_3jvqj"]
+[ext_resource type="TileSet" path="res://assets/env/dungeon_tileset.tres" id="2_w2mr3"]
+
+[node name="DungeonCorridorV" type="Node2D" unique_id=1696532729]
+script = ExtResource("1_3jvqj")
+size_cells = Vector2i(5, 8)
+kind = "corridor"
+
+[node name="Floor" type="TileMapLayer" parent="." unique_id=1856451422]
+z_index = -1
+tile_map_data = PackedByteArray("AAABAAAAAAABAAAAAAACAAAAAAACAAAAAAADAAAAAAADAAAAAAABAAEAAAABAAEAAAACAAEAAAACAAEAAAADAAEAAAAHAAUAAAABAAIAAAAFAAIAAAACAAIAAAAGAAYAAAADAAIAAAADAAIAAAABAAMAAAAFAAMAAAACAAMAAAACAAMAAAADAAMAAAADAAMAAAABAAQAAAABAAAAAAACAAQAAAAGAAAAAAADAAQAAAADAAAAAAABAAUAAAABAAEAAAACAAUAAAACAAEAAAADAAUAAAAHAAEAAAABAAYAAAABAAIAAAACAAYAAAACAAIAAAADAAYAAAADAAIAAAABAAcAAAAFAAMAAAACAAcAAAACAAMAAAADAAcAAAADAAMAAAA=")
+tile_set = ExtResource("2_w2mr3")
+
+[node name="Decals" type="TileMapLayer" parent="." unique_id=2087482761]
+z_index = -1
+tile_set = ExtResource("2_w2mr3")
+
+[node name="Walls" type="TileMapLayer" parent="." unique_id=1091560821]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAA0AAAAEAAAAAAAAAA4AAAAAAAEAAAABAA0AAAAEAAEAAAABAA4AAAAAAAIAAAACAA0AAAAEAAIAAAACAA4AAAAAAAMAAAADAA0AAAAEAAMAAAADAA4AAAAAAAQAAAAAAA0AAAAEAAQAAAAAAA4AAAAAAAUAAAABAA0AAAAEAAUAAAABAA4AAAAAAAYAAAACAA0AAAAEAAYAAAACAA4AAAAAAAcAAAADAA0AAAAEAAcAAAADAA4AAAA=")
+tile_set = ExtResource("2_w2mr3")
+
+[node name="Props" type="Node2D" parent="." unique_id=1808705054]
+y_sort_enabled = true
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1599785351]
+
+[node name="Doors" type="Node2D" parent="." unique_id=1091927342]
+y_sort_enabled = true

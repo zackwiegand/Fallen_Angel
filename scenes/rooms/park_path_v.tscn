@@ -1,0 +1,31 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/level/room.gd" id="1_l18tb"]
+[ext_resource type="TileSet" path="res://assets/env/park_tileset.tres" id="2_dg3ta"]
+
+[node name="ParkPathV" type="Node2D" unique_id=93940875]
+script = ExtResource("1_l18tb")
+size_cells = Vector2i(5, 8)
+kind = "corridor"
+
+[node name="Floor" type="TileMapLayer" parent="." unique_id=966527141]
+z_index = -1
+tile_map_data = PackedByteArray("AAABAAAAAAAHAAIAAAACAAAAAAAHAAIAAAADAAAAAAAHAAIAAAABAAEAAAAHAAIAAAACAAEAAAAHAAIAAAADAAEAAAAHAAIAAAABAAIAAAAHAAIAAAACAAIAAAAHAAIAAAADAAIAAAAHAAIAAAABAAMAAAAHAAIAAAACAAMAAAAHAAIAAAADAAMAAAAHAAIAAAABAAQAAAAHAAIAAAACAAQAAAAHAAIAAAADAAQAAAAHAAIAAAABAAUAAAAHAAIAAAACAAUAAAAHAAIAAAADAAUAAAAHAAIAAAABAAYAAAAHAAIAAAACAAYAAAAHAAIAAAADAAYAAAAHAAIAAAABAAcAAAAHAAIAAAACAAcAAAAHAAIAAAADAAcAAAAHAAIAAAA=")
+tile_set = ExtResource("2_dg3ta")
+
+[node name="Decals" type="TileMapLayer" parent="." unique_id=1879124475]
+z_index = -1
+tile_set = ExtResource("2_dg3ta")
+
+[node name="Walls" type="TileMapLayer" parent="." unique_id=383979889]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAUAAAAEAAAAAAAAAAUAAAAAAAEAAAABAAUAAAAEAAEAAAABAAUAAAAAAAIAAAACAAUAAAAEAAIAAAACAAUAAAAAAAMAAAADAAUAAAAEAAMAAAADAAUAAAAAAAQAAAAAAAUAAAAEAAQAAAAAAAUAAAAAAAUAAAABAAUAAAAEAAUAAAABAAUAAAAAAAYAAAACAAUAAAAEAAYAAAACAAUAAAAAAAcAAAADAAUAAAAEAAcAAAADAAUAAAA=")
+tile_set = ExtResource("2_dg3ta")
+
+[node name="Props" type="Node2D" parent="." unique_id=1722347116]
+y_sort_enabled = true
+
+[node name="Spawns" type="Node2D" parent="." unique_id=675483673]
+
+[node name="Doors" type="Node2D" parent="." unique_id=858829746]
+y_sort_enabled = true
