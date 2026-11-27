@@ -59,7 +59,7 @@ func _run() -> void:
 	var stage := world.get_node("Props/Stage") as Node2D
 	var front := Marker2D.new()
 	front.name = "StageFront"
-	front.position = stage.position + Vector2(0, 20)
+	front.position = stage.position + Vector2(0, 70)
 	world.add_child(front)
 	targets.append(front)
 	for m in targets:

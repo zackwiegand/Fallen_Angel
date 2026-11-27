@@ -1,46 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/env/park_props.png" id="1_props"]
-[ext_resource type="Texture2D" path="res://assets/env/park_decals.png" id="2_decals"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_art"]
-atlas = ExtResource("1_props")
-region = Rect2(0, 0, 16, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_shadow"]
-atlas = ExtResource("2_decals")
-region = Rect2(112, 32, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_glow"]
-atlas = ExtResource("1_props")
-region = Rect2(220, 0, 32, 32)
-
-[sub_resource type="CanvasItemMaterial" id="Mat_add"]
-blend_mode = 1
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
-size = Vector2(6, 4)
+[ext_resource type="Script" path="res://scripts/park/prop_model.gd" id="1_prop"]
+[ext_resource type="PackedScene" path="res://assets/park/props/lamp.glb" id="2_model"]
 
 [node name="LampPost" type="StaticBody2D"]
-
-[node name="Base" type="CollisionShape2D" parent="."]
-position = Vector2(0, -2.0)
-shape = SubResource("RectangleShape2D_base")
-
-[node name="Shadow" type="Sprite2D" parent="."]
-z_index = -1
-z_as_relative = false
-texture = SubResource("AtlasTexture_shadow")
-position = Vector2(0, -2)
-scale = Vector2(1, 1)
-
-[node name="Art" type="Sprite2D" parent="."]
-texture = SubResource("AtlasTexture_art")
-centered = false
-offset = Vector2(-8, -64)
-
-[node name="Glow" type="Sprite2D" parent="."]
-material = SubResource("Mat_add")
-texture = SubResource("AtlasTexture_glow")
-position = Vector2(0, -57)
-scale = Vector2(2, 2)
+script = ExtResource("1_prop")
+model = ExtResource("2_model")
+footprint = 0.9
