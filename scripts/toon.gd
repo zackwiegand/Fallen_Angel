@@ -54,12 +54,35 @@ const PALETTE := {
 	"CoasterWhite": [Vector3(0.3, 0.28, 0.25), Vector3(0.78, 0.75, 0.7), Vector3(1.0, 0.98, 0.93), false],
 	"CoasterYellow": [Vector3(0.25, 0.12, 0.0), Vector3(0.8, 0.5, 0.03), Vector3(1.0, 0.85, 0.2), false],
 	"CoasterWood": [Vector3(0.06, 0.03, 0.012), Vector3(0.22, 0.12, 0.05), Vector3(0.45, 0.28, 0.13), false],
+	# park booths + props (blender/park/park_common.py)
+	"BoothWood": [Vector3(0.08, 0.035, 0.012), Vector3(0.3, 0.15, 0.06), Vector3(0.58, 0.34, 0.15), false],
+	"BoothDark": [Vector3(0.012, 0.006, 0.004), Vector3(0.05, 0.025, 0.014), Vector3(0.14, 0.075, 0.04), false],
+	"BoothWall": [Vector3(0.012, 0.003, 0.016), Vector3(0.055, 0.014, 0.07), Vector3(0.16, 0.05, 0.2), false],
+	"AwningBlue": [Vector3(0.0, 0.02, 0.1), Vector3(0.02, 0.13, 0.5), Vector3(0.12, 0.38, 0.95), false],
+	"AwningGreen": [Vector3(0.0, 0.05, 0.01), Vector3(0.02, 0.3, 0.06), Vector3(0.15, 0.7, 0.2), false],
+	"AwningPurple": [Vector3(0.025, 0.0, 0.05), Vector3(0.16, 0.02, 0.32), Vector3(0.45, 0.12, 0.75), false],
+	"AwningOrange": [Vector3(0.2, 0.04, 0.0), Vector3(0.75, 0.22, 0.01), Vector3(1.0, 0.55, 0.1), false],
+	"Iron": [Vector3(0.006, 0.006, 0.01), Vector3(0.03, 0.03, 0.045), Vector3(0.12, 0.12, 0.16), true],
+	"Gold": [Vector3(0.2, 0.09, 0.0), Vector3(0.6, 0.36, 0.03), Vector3(1.0, 0.8, 0.25), true],
+	"PlushPink": [Vector3(0.25, 0.04, 0.1), Vector3(0.75, 0.25, 0.45), Vector3(1.0, 0.6, 0.78), false],
+	"PlushTeal": [Vector3(0.0, 0.1, 0.1), Vector3(0.05, 0.45, 0.42), Vector3(0.35, 0.85, 0.78), false],
+	"PlushLilac": [Vector3(0.1, 0.06, 0.2), Vector3(0.35, 0.25, 0.65), Vector3(0.7, 0.6, 0.95), false],
+	"BowlWater": [Vector3(0.0, 0.05, 0.12), Vector3(0.05, 0.3, 0.6), Vector3(0.4, 0.75, 1.0), false],
+	"BowlGreen": [Vector3(0.0, 0.08, 0.04), Vector3(0.06, 0.45, 0.25), Vector3(0.4, 0.9, 0.6), false],
+	"Goldfish": [Vector3(0.3, 0.06, 0.0), Vector3(0.9, 0.3, 0.0), Vector3(1.0, 0.6, 0.15), false],
+	"Basketball": [Vector3(0.18, 0.04, 0.0), Vector3(0.72, 0.24, 0.02), Vector3(1.0, 0.5, 0.15), false],
+	"Shingle": [Vector3(0.01, 0.008, 0.014), Vector3(0.05, 0.04, 0.06), Vector3(0.15, 0.12, 0.17), false],
+	"BarnRed": [Vector3(0.08, 0.0, 0.0), Vector3(0.38, 0.02, 0.02), Vector3(0.7, 0.08, 0.05), false],
+	"Straw": [Vector3(0.25, 0.15, 0.01), Vector3(0.7, 0.5, 0.1), Vector3(1.0, 0.85, 0.35), false],
+	"Popcorn": [Vector3(0.4, 0.33, 0.15), Vector3(0.85, 0.78, 0.45), Vector3(1.0, 0.97, 0.78), false],
+	"Glass": [Vector3(0.12, 0.18, 0.22), Vector3(0.35, 0.48, 0.55), Vector3(0.75, 0.9, 0.95), true],
 }
 const EMISSIVE := {
 	"Eye": Vector3(1.0, 0.05, 0.0),
 	"LedRed": Vector3(1.0, 0.06, 0.03), "LedViolet": Vector3(1.0, 0.62, 1.0),
 	"GremlinEye": Vector3(1.0, 0.82, 0.1), "GremlinMaw": Vector3(1.0, 0.32, 0.02), "GremlinFire": Vector3(1.0, 0.6, 0.12),
 	"ChickenEye": Vector3(1.0, 0.06, 0.02), "BuckButton": Vector3(1.0, 0.05, 0.04),
+	"LampGlow": Vector3(1.0, 0.78, 0.38), "BulbGlow": Vector3(1.0, 0.9, 0.55),
 }
 
 static var _cache := {}
