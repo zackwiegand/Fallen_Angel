@@ -42,7 +42,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - **Front 3/4 view, camera never rotates.** Rig camera looks straight "north" (-Z) tilted 38° down; it is NOT
   the diagonal iso of the sprite-poc renders. The character still turns to 8 facings; environment art is
   drawn from this single view only.
-- **One pixel scale everywhere (no mixels):** 1 game px = 4×4 window px (nearest). Stretch is off, so the game
+- **One pixel scale everywhere (no mixels):** 1 game px = N×N window px (nearest), N a whole number: `main.gd`
+  `pixel_scale` (DEFAULT_SCALE 3; rooms pick the largest N they fit at, boss rooms ≤ 2). (Was 4×.) Stretch is off, so the game
   buffer = window / 4 (bigger window = more view, same sizes); window opens at a 480×320 game-px view
   (`main.gd` VIEW_PX → 1920×1280, capped to the screen) and the player's Camera2D follows, clamped to the room. 1 texel = 1 game px
   = 3/80 m. Ground depth foreshortens by sin 38°, wall height by cos 38°. A 16px tile = 0.6 m wide,
@@ -116,6 +117,18 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   builds face + cap from its base row (erasing the base removes them), hedge faces grow, plaza re-checkers.
   `tools/test_tidy.gd`. Both TileSets hold both kits' atlases (sources 2/3 = the other map's tiles/decals, added by
   `tools/share_tiles.gd`; rerun after a TileSet rebuild); tidy rules apply per source kit. Maps resized by `tools/resize_map.gd` (park 160x100, dungeon 104x70; dungeon shifts ×4).
+- **Rooms** (2026-11-27): `Room` (`scripts/level/room.gd`, @tool) owns Floor/Decals/Walls/Props/Spawns/Doors; `Door`
+  (`scripts/level/door.gd`, placeholder bars until a 3D door is approved) sealed unless floor lies past the room edge,
+  closed while the room's enemies live. `LevelRoot` = room director (`room_entered`, enemies in other rooms
+  PROCESS_MODE_DISABLED, `respawns = false` in rooms); `main._on_room_entered` sets camera limits + glide
+  (`PixelCamera.glide`) + whole-pixel zoom (`scale_to_fit`, fade on change). Navigation bakes every Floor/Walls/Props
+  in the map. Templates + samples: `tools/build_rooms.gd` → `scenes/rooms/`, `scenes/maps/{dungeon,park}_rooms.tscn`
+  (START_LEVEL = park_rooms). `tools/test_rooms.gd`.
+- Rendering scale: METRES_PER_PX = 3/68 (rocker ~68 px; was 3/80) in player.gd + ground.gd.
+- Movement: run 4.5 m/s (sprint clip), **dash** on Shift (`player.dash()`: 3.5 m / 0.2 s, i-frames, 0.35 s cooldown,
+  `dash` clip, afterimages; `tools/test_dash.gd`). Swing shows its hitbox (`scripts/fx/swing_arc.gd`).
+  **Spells auto-aim unless a spell says otherwise**: `Targeting.nearest()`; fireballs launch at + home on the nearest
+  enemy (`Fireball.homing`). `tools/test_aim.gd`.
 - Map structure: root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from

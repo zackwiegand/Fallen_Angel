@@ -179,13 +179,13 @@ Decisions: whole-pixel zoom (normal rooms 3x, boss 2x; auto-fit integer scale) +
 (METRES_PER_PX 3/80 -> ~0.0441, all 3D renders); rooms always fit the screen; doors + corridors; doors lock
 until the room is cleared (boss too).
 Godot (main session):
-- [ ] METRES_PER_PX smaller + dynamic integer zoom in main.gd
-- [ ] Room node (own Floor/Decals/Walls + Props + Spawns + doors), room templates (dungeon S/M/L/boss, corridors,
+- [x] METRES_PER_PX smaller + dynamic integer zoom in main.gd
+- [x] Room node (own Floor/Decals/Walls + Props + Spawns + doors), room templates (dungeon S/M/L/boss, corridors,
       park blocks), camera locks to the room (fade + zoom on boss rooms), enemies inside wake on entry and don't
       respawn, doors lock until cleared (placeholder doors until a 3D door is approved), Map Kit "Rooms"
-- [ ] Sample room dungeon + park block map
-- [ ] Faster run (4.5 m/s), Shift dash (Hades: i-frames, afterimages)
-- [ ] Swing arc FX showing the hitbox; fireballs home on the nearest enemy (spells auto-aim by default)
+- [x] Sample room dungeon + park block map
+- [x] Faster run (4.5 m/s), Shift dash (Hades: i-frames, afterimages)
+- [x] Swing arc FX showing the hitbox; fireballs home on the nearest enemy (spells auto-aim by default)
 Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint run + dash clips.
 
 ### Blender log: Buck rework (2026-11-27)
@@ -206,3 +206,5 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   leg straight back, guitar tucked to the chest) -> recover upright by the end. No events. Nothing crops (128 px canvas).
   Godot follow-ups: player.run_speed 4.5; rocker_rig.gd ANIM_EVENTS "run" second step 0.385 -> 0.30 (cycle 0.6 s);
   add `dash` as an action (blend in ~0.05, out ~0.1 to idle/run).
+- Rooms round done (Buck LP guitar + spider squat, sprint, dash, swing arc, homing fireballs, rooms + doors + zoom).
+  Open: 3D door model (needs approval), carnies, booth games, circus tent + Buck fight.

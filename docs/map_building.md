@@ -1,6 +1,17 @@
 # Building maps — quick guide
 
-**Open a map:** FileSystem → `scenes/park.tscn` (carnival) or `scenes/dungeon.tscn`. Save: Cmd+S. Play: F5.
+**Open a map:** FileSystem → `scenes/maps/park_rooms.tscn` / `dungeon_rooms.tscn` (room maps; the game starts in
+the park one) or the open maps `scenes/park.tscn` / `scenes/dungeon.tscn`. Save: Cmd+S. Play: F5.
+
+## Rooms (Gungeon-style)
+- Map Kit → **Rooms**: click a room / corridor → it drops in at the view centre (snapped to tiles). Drag it.
+- **Cmd+D** a room = a full copy (tiles, props, enemies, doors).
+- Each room shows whole on screen; **boss** rooms (red outline) zoom out further.
+- **Doors** sit in the gaps on every side. A door with no floor beyond it stays shut (acts as wall) —
+  put a **corridor** against it and it opens. Doors lock while the room's enemies live.
+- Line corridors up with the door gaps (3 tiles wide, centred on each side).
+- Paint inside a room: select it, then use its own Floor / Walls (Map Kit's Paint buttons are for open maps).
+- Enemies in a room wake when you enter and don't come back once dead.
 
 ## Map Kit (right dock)
 | Button | Does |
@@ -22,7 +33,7 @@
 - **All textures in both maps:** the TileMap panel's atlas list has the park *and* dungeon sheets (stone walls in the park, grass in the dungeon…). They tidy the same way.
 
 ## Pieces
-- **Props / booths / decor:** click in Map Kit, drag.
+- **Props / booths / decor / spawns:** click in Map Kit, drag. With the view centred on a room they go into that room.
 - **Coaster:** select the coaster → click **coaster piece** → set its **Kind** in the Inspector. Order in the Scene tree = track order. First station = where you board.
 - **Sky ride:** select the sky line → click **sky tower** → drag towers anywhere.
 - **Enemies:** **hen / rooster / gremlin spawn** (in Spawns). Any other enemy: **enemy spawn**, drag its scene onto **Enemy**.
