@@ -69,10 +69,10 @@ func _run() -> void:
 
 	# the hedge border and the yard fence block movement
 	var space := world.get_world_2d().direct_space_state
-	var q := PhysicsRayQueryParameters2D.create(player.global_position, player.global_position + Vector2(0, 400))
+	var q := PhysicsRayQueryParameters2D.create(player.global_position, player.global_position + Vector2(0, 2000))
 	var hit := space.intersect_ray(q)
 	check("front hedge / gate blocks the way out", not hit.is_empty() and hit.collider == walls)
-	var yard_fence := Vector2(10 * 16 + 8, 8 * 16 + 8)
+	var yard_fence := Vector2((10 + 35) * 16 + 8, (8 + 22) * 16 + 8)   # map grew by (35, 22) cells
 	q = PhysicsRayQueryParameters2D.create(yard_fence + Vector2(0, -40), yard_fence + Vector2(0, 40))
 	hit = space.intersect_ray(q)
 	check("yard fence collides", not hit.is_empty() and hit.collider == walls)

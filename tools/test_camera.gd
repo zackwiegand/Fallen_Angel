@@ -52,10 +52,10 @@ func _run() -> void:
 		var vp_px := (vp.canvas_transform.origin + p).round()
 		return (vp_px - Vector2.ONE * margin) * scale + Vector2(game.offset_left + margin * scale,
 				game.offset_top + margin * scale)
-	var landmark := Vector2(300, 200)                  # any fixed point on the floor
+	var landmark := Vector2(684, 456)                  # any fixed point on the floor
 	for dirs: Array in DIRS:
 		for running in [false, true]:
-			player.global_position = Vector2(470, 460)     # open floor, away from pillars and the room edges
+			player.global_position = Vector2(854, 716)     # open floor, away from pillars and the room edges
 			await physics_frame
 			await process_frame
 			player._last_tap.clear()                       # re-pressing an arrow mustn't count as a double-tap
