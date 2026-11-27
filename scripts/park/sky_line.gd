@@ -14,7 +14,8 @@ const AIR_Z := 10
 @export_range(0, 24) var buckets := 8
 @export var speed_mps := 1.0
 @export var running := true
-@export var cable_color := Color("15121a")
+@export var cable_color := Color("8d8a96")          # lit top of the cable
+@export var cable_shade := Color("1c1a22")          # its underside
 
 var loop := PackedVector3Array()          # cable loop in this node's ground space (m)
 var loop_dist := PackedFloat32Array()
@@ -149,10 +150,20 @@ func _to_screen(p: Vector3) -> Vector2:
 	return ModelView.project(p)
 
 
+## The cable, rasterized pixel by pixel (a continuous 2 px steel line: lit top, dark underside), so it never
+## breaks into dashes and reads on grass and paths alike.
 func _draw_cables() -> void:
 	if loop.size() < 2:
 		return
-	var pts := PackedVector2Array()
-	for p in loop:
-		pts.append(_to_screen(p).round())
-	_cables.draw_polyline(pts, cable_color, 1.0)
+	var pixels := {}
+	for i in loop.size() - 1:
+		var a := _to_screen(loop[i])
+		var b := _to_screen(loop[i + 1])
+		var n := maxi(int(ceil(maxf(absf(b.x - a.x), absf(b.y - a.y)))), 1)
+		for k in n + 1:
+			pixels[Vector2i(a.lerp(b, float(k) / n).round())] = true
+	for p: Vector2i in pixels:
+		if not pixels.has(p + Vector2i(0, 1)):
+			_cables.draw_rect(Rect2(Vector2(p) + Vector2(0, 1), Vector2.ONE), cable_shade)
+	for p: Vector2i in pixels:
+		_cables.draw_rect(Rect2(Vector2(p), Vector2.ONE), cable_color)
