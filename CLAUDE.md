@@ -90,7 +90,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `cable_return` 6.2 m up, 2 m apart). Visual tools: `tools/coaster_shots.gd`, `tools/model_shots.gd -- <dir> <name>
   <glb> <canvas> <cam_y> [clip:phase...]` (any GLB), `tools/chicken_shots.gd`.
 - Blender gotcha: never `recalc_face_normals` on loose-quad meshes (it flipped Buck's / the sky bucket's stripes
-  inside out). Root = `LevelRoot`
+  inside out).
+- Map structure: root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
   `scenes/props/`: dummy, pillar, pillar_broken; StaticBody2D roots), decor scenes (`scenes/decor/`), `Spawns` (level-kit markers `scenes/level_kit/`:
