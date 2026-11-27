@@ -280,6 +280,17 @@ func _finish(root: Node2D, player_at: Vector2) -> Node2D:
 	return root
 
 
+## Wall torches along a dungeon room's back wall (every `every` tiles, skipping the door gap), on its base line.
+func _torches(room: Room, every := 7) -> void:
+	var w := room.size_cells.x
+	var cx := w / 2
+	var x := 3
+	while x < w - 2:
+		if absi(x - cx) > 2:
+			_prop(room, "res://scenes/park/props/torch_wall.tscn", Vector2(x * T + T / 2, 5 * T))
+		x += every
+
+
 func _spawn(room: Room, marker: String, cell: Vector2i) -> void:
 	var m: Node2D = load("res://scenes/level_kit/%s.tscn" % marker).instantiate()
 	m.position = Vector2(cell * T) + Vector2(T, T) * 0.5
@@ -311,6 +322,16 @@ func _sample_dungeon_rooms() -> Node2D:
 		_prop(big, "res://scenes/props/pillar.tscn", Vector2(c * T) + Vector2(T, T))
 	for c in [Vector2i(20, 14), Vector2i(36, 14), Vector2i(28, 24), Vector2i(20, 30), Vector2i(36, 30)]:
 		_spawn(boss, "gremlin_spawn", c)
+	root.set(&"ambient", Color(0.5, 0.47, 0.54))          # lit, darker between the torches
+	for r: Room in [start, mid, big, boss]:
+		_torches(r)
+	for r: Room in [big, boss]:
+		for c in [Vector2i(3, 8), Vector2i(r.size_cells.x - 4, 8), Vector2i(3, r.size_cells.y - 4), Vector2i(r.size_cells.x - 4, r.size_cells.y - 4)]:
+			_prop(r, "res://scenes/park/props/brazier.tscn", Vector2(c * T) + Vector2(T, T) * 0.5)
+	for n in ["Hall1", "Hall2", "Hall3"]:
+		var hall: Room = root.get_node("Rooms/" + n)
+		if hall.size_cells.y >= 10:
+			_prop(hall, "res://scenes/park/props/torch_wall.tscn", Vector2(hall.size_cells.x * T / 2, 5 * T))
 	var portal: Node2D = _prop(start, "res://scenes/level_kit/portal.tscn", Vector2(6 * T, 9 * T))
 	portal.set(&"portal_id", &"to_park")
 	portal.set(&"target_level", "res://scenes/maps/park_rooms.tscn")
@@ -340,11 +361,26 @@ func _sample_park_rooms() -> Node2D:
 		bx += 9
 	for c in [Vector2i(10, 16), Vector2i(26, 16), Vector2i(18, 20)]:
 		_spawn(booths, "rooster_spawn", c)
-	var stage := _prop(boss, "res://scenes/park/props/stage.tscn", Vector2(29 * T, 14 * T))
+	root.set(&"ambient", Color(0.42, 0.4, 0.56))           # carnival night
+	var stage := _prop(boss, "res://scenes/park/props/stage_big.tscn", Vector2(29 * T, 15 * T))
 	var buck: Node2D = load("res://scenes/park/buck.tscn").instantiate()
 	buck.position = stage.position + Vector2(0, 1)
-	buck.set(&"lift_px", 15.0)
+	buck.set(&"lift_px", 18.0)                              # the deck is 1 m up
 	boss.get_node("Props").add_child(buck, true)
+	boss.ambient = Color(0.36, 0.34, 0.48)                   # darker: the stage lights and the strings carry it
+	var strings := StringLights.new()                        # circus lights round the block
+	strings.name = "StringLights"
+	boss.get_node("Props").add_child(strings)
+	var w := boss.size_cells.x
+	var h := boss.size_cells.y
+	for c in [Vector2i(3, 5), Vector2i(w / 4, 5), Vector2i(w * 3 / 4, 5), Vector2i(w - 4, 5),
+			Vector2i(w - 4, h / 2), Vector2i(w - 4, h - 4), Vector2i(w * 3 / 4, h - 4), Vector2i(w / 4, h - 4),
+			Vector2i(3, h - 4), Vector2i(3, h / 2)]:
+		var pole: Node2D = load("res://scenes/park/props/string_pole.tscn").instantiate()
+		pole.position = Vector2(c * T) + Vector2(T, T) * 0.5
+		strings.add_child(pole, true)
+	for c in [Vector2i(w / 2 - 12, 25), Vector2i(w / 2 + 12, 25)]:  # floor spots aimed at the stage
+		_prop(boss, "res://scenes/park/props/stage_light.tscn", Vector2(c * T)).set(&"turns", 2)   # facing the stage
 	var portal: Node2D = _prop(entrance, "res://scenes/level_kit/portal.tscn", Vector2(5 * T, 9 * T))
 	portal.set(&"portal_id", &"to_dungeon")
 	portal.set(&"target_level", "res://scenes/maps/dungeon_rooms.tscn")

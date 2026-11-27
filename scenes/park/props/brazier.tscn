@@ -7,3 +7,6 @@
 script = ExtResource("1_prop")
 model = ExtResource("2_model")
 footprint = 0.8
+light_radius_px = 150.0
+light_energy = 1.25
+flicker = 0.4

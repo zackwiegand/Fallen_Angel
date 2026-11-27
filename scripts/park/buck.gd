@@ -11,6 +11,9 @@ const SHRED_M := 5.0              # ... and shreds within this one
 ## uses the node position (put it just in front of the stage's base line).
 @export var lift_px := 14.0
 
+## A warm stage wash on his body (the truss spots hit the performer, not just the deck).
+@export var spotlit := true
+
 var rig: BuckRig
 var _player: Node2D
 
@@ -20,6 +23,11 @@ func _ready() -> void:
 	rig.name = "Rig"
 	rig.position = Vector2(0, -lift_px)
 	add_child(rig)
+	if spotlit and not Engine.is_editor_hint():
+		var wash := LightKit.pool(Color(1.0, 0.9, 0.75), 70.0, 1.1)
+		wash.texture = LightKit.texture(2.6)            # tall ellipse: head to feet
+		wash.position = Vector2(0, -lift_px - 95)
+		add_child(wash)
 
 
 func _process(_delta: float) -> void:
