@@ -19,7 +19,7 @@ Blender track (fork agent):
 - [x] chicken + rooster model, clips, GLBs (`blender/enemies/chicken.py`)
 - [x] visual check tool (`tools/chicken_shots.gd`)
 - [x] Buck model + idle (`blender/enemies/buck.py`)
-- [ ] roller coaster pieces (`blender/park/coaster.py`)
+- [x] roller coaster pieces (`blender/park/coaster.py`)
 - [ ] sky bucket (chicken bucket) + cable tower (`blender/park/sky_bucket.py`)
 
 Godot track (main session):
@@ -84,6 +84,20 @@ rig and the same clips:
   with a matching canvas (~384 px, cam target ~4.5 m) — or add a BUCK_SCALE to buck.py. Needs the camera zoom-out.
 - `tools/model_shots.gd -- <dir> <name> <res://x.glb> <canvas> <cam_y> [clip:phase ...]` (window): any GLB, 8
   facings, crop check, scale shot. Note: model rotation 0 = facing the camera.
+- Coaster done (commit fc6ce46): `blender/park/coaster.py` → assets/park/coaster/{straight, curve_left, curve_right,
+  slope_up, slope_down, station, support, car_chicken, car}.glb (+ blender/park/coaster.blend). **COASTER CONTRACT**
+  (header of coaster.py): square ground cell 1.9492 m = 52 x 32 game px (2 tiles deep, 3.25 across; editor grid
+  52 x 32); piece origin = cell centre on its ground; entered at the +Y (Blender) / -Z (Godot) edge travelling
+  toward the camera when unrotated; Empties `in` / `out` at rail top, their Godot +Z = travel direction; H0 0.55 m
+  rail top; LEVEL 0.9 m per level (slope_up exits +1, slope_down enters +1); `post0`, `post1`.. Empties at the
+  feet (y = 0) of the piece's own posts → stack k `support.glb` (one LEVEL tall, origin at its foot) under them
+  for a piece at level k. Cars: origin = car centre at rail top on the centre line, facing travel (+Z Godot),
+  CAR_GAP 1.15 m between car origins. Chaining (see tools/coaster_shots.gd): `rot.y = atan2(h.x, h.z)` -
+  `atan2(in.basis.z.x, in.basis.z.z)`, `pos = prev_out - basis * in.position`; first `in` at y = H0.
+  A curve_left turns toward +X for a rider travelling +Z (screen right when coming toward the camera).
+  No Godot gameplay side written (placement scenes / ride are the main session's).
+- `tools/coaster_shots.gd -- <dir>` (window): 12-piece closed circuit with supports + cars, 0.0000 m gap; per-piece
+  sheet × 4 rotations.
 
 ## Godot track log
 (main session appends here)
