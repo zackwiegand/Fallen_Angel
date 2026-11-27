@@ -99,8 +99,40 @@ var _last_tap := {}                    # move action -> time (s) of its last pre
 var _released_for := 0.0               # seconds with no direction held while running
 
 
+## A ride we're on (a coaster car): it places this node on the ground under the seat each frame and lifts
+## the sprite (set_ride_lift). Any direction asks the ride to let us off (it decides when: at the station).
+var ride: Node = null
+
+
+func board(r: Node) -> void:
+	ride = r
+	running = false
+	velocity = Vector2.ZERO
+	_knockback = Vector2.ZERO
+	$Feet.set_deferred("disabled", true)
+
+
+func leave_ride(at: Vector2) -> void:
+	ride = null
+	global_position = at
+	set_ride_lift(0.0)
+	$Feet.set_deferred("disabled", false)
+
+
+## Raise the sprite (and the aura around it) by px above this node, e.g. onto a coaster car.
+func set_ride_lift(px: float) -> void:
+	for n: Node2D in [sprite, aura_back, aura_front]:
+		n.position.y = -round(px)
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if ride != null:
+		rig.set_gait(&"idle")
+		if input != Vector2.ZERO and ride.has_method(&"request_exit"):
+			ride.request_exit(self)
+		return
 	_update_run(input != Vector2.ZERO, delta)   # raw input: holding through an action resumes the run
 	if rig.is_busy():
 		input = Vector2.ZERO
@@ -267,6 +299,8 @@ func gear_summary() -> String:
 
 
 func _draw() -> void:
+	if ride != null:                   # the car casts the shadow
+		return
 	# soft contact shadow, an ellipse foreshortened like the ground
 	var pts := PackedVector2Array()
 	for i in 24:

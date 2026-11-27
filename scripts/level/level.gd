@@ -47,6 +47,8 @@ func bake_navigation() -> void:
 	if props:
 		for body: StaticBody2D in props.find_children("*", "StaticBody2D", true, false):
 			for shape: CollisionShape2D in body.find_children("*", "CollisionShape2D", false, false):
+				if shape.disabled:
+					continue
 				var outline := _shape_outline(shape)
 				if outline.size() >= 3:
 					for k in outline.size():

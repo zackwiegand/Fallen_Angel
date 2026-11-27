@@ -5,7 +5,8 @@ extends StaticBody2D
 ## Put pieces under a CoasterTrack, in ride order: the track snaps each one onto the previous piece's exit,
 ## so you only pick the kind here (and reorder / duplicate pieces in the Scene tree). Don't move pieces by
 ## hand: the track places them. A raised piece gets its support posts automatically.
-## The cell blocks the player and is cut out of the enemies' navigation (StaticBody2D under Props).
+## The cell blocks the player and is cut out of the enemies' navigation (StaticBody2D under Props), except the
+## station, whose platform you walk onto to board the train.
 
 const DIR := "res://assets/park/coaster/"
 const KINDS := ["straight", "curve_left", "curve_right", "slope_up", "slope_down", "station"]
@@ -73,6 +74,7 @@ func _ready() -> void:
 func rebuild() -> void:
 	if view == null:
 		return
+	_shape.disabled = kind == "station"          # the platform is walkable: board the train here
 	view.clear()
 	var e: float = ModelView.PlayerScript.ELEVATION
 	var mpp: float = ModelView.PlayerScript.METRES_PER_PX

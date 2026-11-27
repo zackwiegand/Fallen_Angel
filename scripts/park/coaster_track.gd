@@ -7,13 +7,20 @@ extends Node2D
 ##   drag scenes/park/coaster/coaster_piece.tscn onto the track (or Cmd+D a piece), pick its kind.
 ## Move the whole coaster by moving this node. When the last exit meets the first entry the circuit is
 ## closed and the train loops; otherwise it runs to the end and starts over at the first piece.
-## In the game a chicken train rides it (speed from height: slow over the top, fast at the bottom).
+## In the game a chicken train rides it (speed from height: slow over the top, fast at the bottom). It brakes
+## into the first station piece and waits DWELL_S: walk into a car to get in, ride, and press a direction while
+## it waits at the station to step off onto the platform.
 
 const CAR_GAP := 1.15                    # coaster.py CAR_GAP (m between car origins)
 const SAMPLES_PER_PIECE := 16
 const CLOSED_GAP_M := 0.05
 const GRAVITY := 9.8
 const SORT_PAD := 18.0                   # cars sort just after the piece cell they're on
+const DWELL_S := 4.0                     # the train waits this long at the station
+const BRAKE_MPS2 := 2.2                  # braking into the station
+const BOARD_M := 0.75                    # walk this close to a waiting car to get in
+const EXIT_SIDE_M := 1.3                 # stepping off: onto the platform beside the car
+const RIDER_SINK_M := 0.0                # feet on the car floor (rail top); the car sides hide the shins
 
 ## Direction the first piece is entered, travelling: 0 toward the camera (down the screen), 1 left,
 ## 2 away (up the screen), 3 right.
@@ -33,6 +40,13 @@ var length := 0.0
 var train_s := 0.0                       # distance of the front car along the path
 var train: Array[ModelView] = []
 
+## Where the front car stops (path distance, inside the first station piece); -1 = no station.
+var station_s := -1.0
+var dwell := 0.0                         # > 0 while waiting at the station
+var rider: Node2D                        # the player, while riding
+var rider_car := 0
+var _exit_requested := false
+
 var _layout_queued := false
 var _top_y := 0.0
 
@@ -43,6 +57,9 @@ func _ready() -> void:
 	_layout()
 	if not Engine.is_editor_hint():
 		_build_train()
+		if station_s >= 0.0:                          # start at the station, doors open
+			train_s = station_s
+			dwell = DWELL_S
 
 
 func _queue_layout() -> void:
@@ -67,6 +84,7 @@ func _layout() -> void:
 	var ps := pieces()
 	path_points.clear()
 	path_dist.clear()
+	station_s = -1.0
 	var pos := Vector3.ZERO
 	var first := true
 	for p in ps:
@@ -89,6 +107,8 @@ func _layout() -> void:
 		var ta := (basis * sin_.basis.z).normalized()
 		var tb := (basis * sout.basis.z).normalized()
 		_add_segment(a, ta, b, tb)
+		if p.kind == "station" and station_s < 0.0:
+			station_s = path_dist[path_dist.size() - 1] - 0.25
 		pos = b
 		heading = tb
 	length = path_dist[path_dist.size() - 1] if path_dist.size() > 0 else 0.0
@@ -148,12 +168,59 @@ func _build_train() -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not running or length <= 0.0:
 		return
+	if dwell > 0.0:                                   # waiting at the station: get on / get off
+		dwell -= delta
+		_station_boarding()
+		if dwell <= 0.0:
+			train_s += 0.02                           # pull out: the stop is behind us now
+		_place_train()
+		return
 	var h: float = (sample(train_s)[0] as Vector3).y
 	var v := sqrt(top_speed_mps * top_speed_mps + 2.0 * GRAVITY * maxf(_top_y - h, 0.0))
+	if station_s >= 0.0 and closed:
+		var ahead := fposmod(station_s - train_s, length)
+		v = minf(v, sqrt(2.0 * BRAKE_MPS2 * ahead) + 0.25)
+		if ahead <= v * delta:
+			train_s += ahead
+			dwell = DWELL_S
+			_place_train()
+			return
 	train_s += v * delta
 	if not closed and train_s - (cars - 1) * CAR_GAP > length:
 		train_s = 0.0
 	_place_train()
+
+
+## The player asks to get off (any direction key): granted while the train waits at the station.
+func request_exit(who: Node2D) -> void:
+	if who == rider:
+		_exit_requested = true
+
+
+func _station_boarding() -> void:
+	if rider != null:
+		if _exit_requested:
+			var smp := sample(train_s - rider_car * CAR_GAP)
+			var p: Vector3 = smp[0]
+			var dir: Vector3 = smp[1]
+			var side := Vector3(-dir.z, 0, dir.x).normalized() * EXIT_SIDE_M
+			var spot := Vector3(p.x, 0, p.z) + side
+			rider.leave_ride(to_global(ModelView.project_ground(spot)))
+			rider = null
+		_exit_requested = false
+		return
+	_exit_requested = false
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null or player.get(&"ride") != null or not player.has_method(&"board"):
+		return
+	for i in train.size():
+		var p: Vector3 = sample(train_s - i * CAR_GAP)[0]
+		var at := to_global(ModelView.project_ground(Vector3(p.x, 0, p.z)))
+		if Ground.dist_m(at, player.global_position) <= BOARD_M:
+			rider = player
+			rider_car = i
+			player.board(self)
+			return
 
 
 func _place_train() -> void:
@@ -169,3 +236,8 @@ func _place_train() -> void:
 		var m: Node3D = car.stage.get_child(0)
 		m.basis = Basis.looking_at(-dir, Vector3.UP) if absf(dir.y) < 0.99 else m.basis
 		car.visible = closed or (train_s - i * CAR_GAP >= 0.0 and train_s - i * CAR_GAP <= length)
+		if rider != null and i == rider_car:             # just before the car in the sort: its sides hide the legs
+			rider.global_position = to_global(ModelView.project_ground(Vector3(p.x, 0, p.z))) + Vector2(0, SORT_PAD - 1)
+			rider.set_ride_lift(SORT_PAD - 1 + (p.y - RIDER_SINK_M) * cos(e) / mpp)
+			rider.facing = Vector2(dir.x, -dir.z).normalized()
+			rider.rig.face(atan2(dir.x, dir.z))

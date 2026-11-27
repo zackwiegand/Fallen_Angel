@@ -27,6 +27,8 @@ func _run() -> void:
 	check("raised pieces get level 1", ps.filter(func(p: CoasterPiece) -> bool: return p.level == 1).size() >= 3)
 	check("first piece sits at the track origin", ps[0].position.length() < 0.5)
 	check("train built (%d cars)" % track.train.size(), track.train.size() == track.cars)
+	for i in int((CoasterTrack.DWELL_S + 0.5) * 60):    # starts waiting at the station
+		await physics_frame
 	var s0 := track.train_s
 	var speeds := []
 	for i in 300:
@@ -36,6 +38,8 @@ func _run() -> void:
 	check("train moves (%.1f m in 5 s)" % (track.train_s - s0), track.train_s - s0 > 5.0)
 	check("speed varies with height (%.2f..%.2f m/s)" % [speeds.min(), speeds.max()], speeds.max() > speeds.min() * 1.5)
 	track.queue_free()
+
+	await _ride_test()
 
 	var line: SkyLine = load("res://scenes/park/sky/sky_line.tscn").instantiate()
 	root.add_child(line)
@@ -51,3 +55,67 @@ func _run() -> void:
 	check("sky line: buckets move", line.bucket_views[0].position.distance_to(b0) > 5.0)
 	print("ALL PASS" if fails.is_empty() else "FAILURES: %d" % fails.size())
 	quit(fails.size())
+
+
+## Stand-in for the player (no input map here): the ride API the coaster uses.
+class FakeRig:
+	var angle := 0.0
+	func face(a: float) -> void:
+		angle = a
+
+
+class FakePlayer extends Node2D:
+	var ride: Node = null
+	var facing := Vector2(0, -1)
+	var lift := 0.0
+	var rig := FakeRig.new()
+	func board(r: Node) -> void:
+		ride = r
+	func leave_ride(at: Vector2) -> void:
+		ride = null
+		global_position = at
+		lift = 0.0
+	func set_ride_lift(px: float) -> void:
+		lift = px
+
+
+func _ride_test() -> void:
+	var track: CoasterTrack = load("res://scenes/park/coaster/coaster.tscn").instantiate()
+	root.add_child(track)
+	var fake := FakePlayer.new()
+	fake.add_to_group("player")
+	fake.global_position = Vector2(400, 400)
+	root.add_child(fake)
+	for i in 3:
+		await physics_frame
+	check("ride: starts waiting at the station", track.dwell > 0.0 and track.station_s >= 0.0)
+	var front: Vector3 = track.sample(track.train_s)[0]
+	fake.global_position = track.to_global(ModelView.project_ground(Vector3(front.x, 0, front.z)))
+	await physics_frame
+	await physics_frame
+	check("ride: walking into a car boards it", fake.ride == track and track.rider == fake)
+	for i in int((CoasterTrack.DWELL_S + 1.0) * 60):
+		await physics_frame
+	var moved := fake.global_position
+	await physics_frame
+	check("ride: the rider moves with the train", fake.global_position.distance_to(moved) > 0.5)
+	var max_lift := 0.0
+	var waited := false
+	for i in 60 * 40:
+		await physics_frame
+		max_lift = maxf(max_lift, fake.lift)
+		if track.dwell > 0.0:
+			waited = true
+			break
+	check("ride: lifted on the raised stretch (%.0f px)" % max_lift, max_lift > 30.0)
+	check("ride: comes back and waits at the station", waited)
+	track.request_exit(fake)
+	await physics_frame
+	await physics_frame
+	check("ride: steps off at the station", fake.ride == null and track.rider == null)
+	track.request_exit(fake)
+	for i in 60 * 6:
+		await physics_frame
+	check("ride: doesn't re-board right away (stood beside the car)", fake.ride == null)
+	track.queue_free()
+	fake.queue_free()
