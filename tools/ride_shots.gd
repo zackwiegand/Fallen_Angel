@@ -8,7 +8,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out)
-	load("res://scripts/main.gd").level_path = ""
+	load("res://scripts/main.gd").level_path = "res://scenes/park.tscn"   # the open park map
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10:

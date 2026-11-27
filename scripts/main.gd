@@ -23,7 +23,7 @@ const BINDINGS := {
 
 ## The map the game starts on. Maps are separate scenes loaded by path (main.tscn doesn't instance one),
 ## and only one is ever in memory: travel() frees the current map before loading the next.
-const START_LEVEL := "res://scenes/park.tscn"
+const START_LEVEL := "res://scenes/maps/park_rooms.tscn"
 const FADE_S := 0.25
 
 ## Tests / tools: start on this map instead of START_LEVEL (e.g. the dungeon, whose layout they rely on).

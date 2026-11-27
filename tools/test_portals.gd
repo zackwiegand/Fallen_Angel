@@ -32,7 +32,7 @@ func _maps_in_tree() -> int:
 
 
 func _run() -> void:
-	load("res://scripts/main.gd").level_path = ""
+	load("res://scripts/main.gd").level_path = "res://scenes/park.tscn"   # the open park map
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var world: Node2D = main.get_node("Game/GameViewport/World")

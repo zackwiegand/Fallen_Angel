@@ -17,7 +17,7 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var dir := a[0] if a.size() > 0 else "user://portal_shots"
 	DirAccess.make_dir_recursive_absolute(dir)
-	load("res://scripts/main.gd").level_path = ""
+	load("res://scripts/main.gd").level_path = "res://scenes/park.tscn"   # the open park map
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var vp: SubViewport = main.get_node("Game/GameViewport")
