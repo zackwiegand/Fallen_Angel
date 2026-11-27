@@ -853,7 +853,8 @@ func _build_scene() -> void:
 		owned.append(m)
 	if ResourceLoader.exists("res://scenes/park/buck.tscn"):
 		var buck: Node2D = load("res://scenes/park/buck.tscn").instantiate()
-		buck.position = STAGE_POS + Vector2(0, -14)
+		buck.position = STAGE_POS + Vector2(0, 1)        # just in front of the stage base: sorts on top
+		buck.lift_px = 21.0                              # stands on the deck
 		props.add_child(buck)
 		owned.append(buck)
 

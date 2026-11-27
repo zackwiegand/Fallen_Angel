@@ -55,7 +55,7 @@ var spawn_point := Vector2.ZERO
 var hp := MAX_HP
 var target: Node2D
 var brain: StateMachine
-var facing := Vector2(0, 1)
+var facing := Vector2(0, -1)      # ground direction (toward the camera)
 var clock := 0.0
 var kick_ready_at := 0.0
 var rng := RandomNumberGenerator.new()
@@ -239,7 +239,7 @@ func die() -> void:
 func respawn() -> void:
 	global_position = spawn_point
 	hp = MAX_HP
-	facing = Vector2(0, 1)
+	facing = Vector2(0, -1)
 	visible = true
 	_puff = 1.0
 	add_to_group("enemies")

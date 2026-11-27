@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/level/pedal_spawn.gd" id="16_maybg"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="17_rwr36"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="18_3jown"]
+[ext_resource type="PackedScene" path="res://scenes/park/buck.tscn" id="20_buck"]
 
 [node name="World" type="Node2D" unique_id=132540999]
 y_sort_enabled = true
@@ -114,6 +115,10 @@ position = Vector2(304, 176)
 
 [node name="Stage" type="StaticBody2D" parent="Props" unique_id=939412228 instance=ExtResource("9_oei6m")]
 position = Vector2(720, 144)
+
+[node name="Buck" parent="Props" instance=ExtResource("20_buck")]
+position = Vector2(720, 145)
+lift_px = 21.0
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1585957272]
 
