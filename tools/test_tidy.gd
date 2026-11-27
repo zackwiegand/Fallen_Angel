@@ -53,6 +53,17 @@ func _initialize() -> void:
 	fl.set_cell(q + Vector2i(1, 0), 0, Vector2i(0, 4))
 	TileTidy.tidy(fl, w)
 	check("park: plaza boards checker", fl.get_cell_atlas_coords(q).x != fl.get_cell_atlas_coords(q + Vector2i(1, 0)).x)
+	# shared atlases: a dungeon stone wall painted in the park (source 2) builds itself too
+	check("park: has the dungeon atlas", TileTidy.source_kit(w.tile_set, 2) == "dungeon")
+	var sw := Vector2i(40, 80)
+	w.set_cell(sw, 2, Vector2i(1, 11))
+	TileTidy.tidy(fl, w)
+	check("park: dungeon wall from the shared atlas builds its face + cap", w.get_cell_source_id(sw + Vector2i(0, -2)) == 2
+			and w.get_cell_atlas_coords(sw + Vector2i(0, -4)).y == 12)
 	p.free()
+	var dg: Node = load("res://scenes/dungeon.tscn").instantiate()
+	check("dungeon: has the park atlas + its terrains", TileTidy.source_kit((dg.get_node("Floor") as TileMapLayer).tile_set, 2) == "park"
+			and (dg.get_node("Floor") as TileMapLayer).tile_set.get_terrain_sets_count() == 1)
+	dg.free()
 	print("ALL PASS" if fails.is_empty() else "FAILURES: %d" % fails.size())
 	quit(fails.size())

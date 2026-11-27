@@ -9,6 +9,7 @@ extends SceneTree
 ## Same pixel scale as the dungeon (1 texel = 1 game px = 3/80 m, 38 deg front view; a 16 px tile is 0.6 m
 ## wide, 0.97 m deep on the ground, 0.76 m tall on a wall face). Grass and dirt are fine speckle with no
 ## structure crossing tile edges, so any tile sits next to any other without seams.
+## After a `tileset` rebuild run tools/share_tiles.gd (both maps share each other's atlases).
 ## No TileSet patterns (they crash the 4.7.2 editor). Paths are a corner-matching terrain: in the TileMap
 ## panel pick the Terrains tab -> "Path" and paint; the grass edges are chosen for you.
 ##

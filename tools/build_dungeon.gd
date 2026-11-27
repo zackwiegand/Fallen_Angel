@@ -7,6 +7,7 @@ extends SceneTree
 ##   godot --headless --path . -s tools/build_dungeon.gd -- tileset    # TileSet only (keeps the map)
 ##   godot --headless --path . -s tools/build_dungeon.gd -- scene [--force]   # new starter map
 ##
+## After a `tileset` rebuild run tools/share_tiles.gd (both maps share each other's atlases).
 ## No TileSet patterns: any pattern crashes the Godot 4.7.2 editor when the map opens. Multi-tile pieces
 ## are scenes instead (scenes/props/pillar*.tscn, scenes/decor/*.tscn) that use regions of these atlases.
 ##

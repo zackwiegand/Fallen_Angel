@@ -19,6 +19,7 @@
 - **Park paths:** TileMap → **Terrains** tab → **Path**, paint. Edges blend. **Grass** erases paths.
 - **Park hedges:** paint the bottom row; the face grows. **Plaza** tiles checker themselves.
 - **Decals** (moss, blood, flowers, popcorn…): no collision, paint freely.
+- **All textures in both maps:** the TileMap panel's atlas list has the park *and* dungeon sheets (stone walls in the park, grass in the dungeon…). They tidy the same way.
 
 ## Pieces
 - **Props / booths / decor:** click in Map Kit, drag.

@@ -6,31 +6,41 @@ class_name TileTidy
 ##   park     plaza boards re-checker; hedges and the fence re-align; paint a hedge base and its face appears.
 ## Pillars, decals, path terrain and grass are left alone. Idempotent: running it twice changes nothing.
 
-const SRC := 0                               # the tile atlas source in both TileSets
+static var _src := 0                         # atlas source the current rules apply to
 
 
-## Which kit a map uses, from its TileSet file ("dungeon" / "park" / "").
-static func kit(layer: TileMapLayer) -> String:
-	if layer == null or layer.tile_set == null:
+## The kit of a TileSet source ("dungeon" / "park" / ""), from its atlas texture (decal sheets don't count).
+static func source_kit(ts: TileSet, source_id: int) -> String:
+	var src := ts.get_source(source_id) as TileSetAtlasSource
+	if src == null or src.texture == null:
 		return ""
-	var p := layer.tile_set.resource_path
-	return "park" if p.contains("park") else ("dungeon" if p.contains("dungeon") else "")
+	var p := src.texture.resource_path
+	return "park" if p.ends_with("park_tiles.png") else ("dungeon" if p.ends_with("dungeon_tiles.png") else "")
 
 
-## Tidies the floor and walls of a map; returns the number of cells changed.
+## Tidies the floor and walls of a map, for every tile atlas in its TileSet (a map may use both kits);
+## returns the number of cells changed.
 static func tidy(floor_layer: TileMapLayer, walls: TileMapLayer) -> int:
-	match kit(floor_layer if floor_layer else walls):
-		"dungeon":
-			return _dungeon_floor(floor_layer) + _dungeon_walls(walls)
-		"park":
-			return _park_floor(floor_layer) + _park_walls(walls)
-	return 0
+	var any := floor_layer if floor_layer else walls
+	if any == null or any.tile_set == null:
+		return 0
+	var ts := any.tile_set
+	var n := 0
+	for i in ts.get_source_count():
+		var id := ts.get_source_id(i)
+		_src = id
+		match source_kit(ts, id):
+			"dungeon":
+				n += _dungeon_floor(floor_layer) + _dungeon_walls(walls)
+			"park":
+				n += _park_floor(floor_layer) + _park_walls(walls)
+	return n
 
 
 static func _put(layer: TileMapLayer, c: Vector2i, atlas: Vector2i) -> int:
-	if layer.get_cell_source_id(c) == SRC and layer.get_cell_atlas_coords(c) == atlas:
+	if layer.get_cell_source_id(c) == _src and layer.get_cell_atlas_coords(c) == atlas:
 		return 0
-	layer.set_cell(c, SRC, atlas)
+	layer.set_cell(c, _src, atlas)
 	return 1
 
 
@@ -50,7 +60,7 @@ static func _dungeon_floor(layer: TileMapLayer) -> int:
 		return 0
 	var n := 0
 	for c: Vector2i in layer.get_used_cells():
-		if layer.get_cell_source_id(c) != SRC:
+		if layer.get_cell_source_id(c) != _src:
 			continue
 		var a := layer.get_cell_atlas_coords(c)
 		if a.x < 8 and a.y < 8:                          # one of the four 4x4 cobble blocks
@@ -59,7 +69,7 @@ static func _dungeon_floor(layer: TileMapLayer) -> int:
 
 
 static func _is_wall(layer: TileMapLayer, c: Vector2i) -> bool:
-	return layer.get_cell_source_id(c) == SRC and layer.get_cell_atlas_coords(c).x < 4 \
+	return layer.get_cell_source_id(c) == _src and layer.get_cell_atlas_coords(c).x < 4 \
 			and layer.get_cell_atlas_coords(c).y >= D_FACE_TOP
 
 
@@ -140,7 +150,7 @@ static func _park_floor(layer: TileMapLayer) -> int:
 		return 0
 	var n := 0
 	for c: Vector2i in layer.get_used_cells():
-		if layer.get_cell_source_id(c) != SRC:
+		if layer.get_cell_source_id(c) != _src:
 			continue
 		var a := layer.get_cell_atlas_coords(c)
 		if a.y == P_PLAZA_ROW and a.x < 4:                  # checker boards: red / cream by (x + y), keep worn
@@ -153,16 +163,16 @@ static func _park_walls(layer: TileMapLayer) -> int:
 		return 0
 	var n := 0
 	for c: Vector2i in layer.get_used_cells():               # a hedge base grows its face above it
-		if layer.get_cell_source_id(c) == SRC and layer.get_cell_atlas_coords(c).y == P_HEDGE_BASE \
+		if layer.get_cell_source_id(c) == _src and layer.get_cell_atlas_coords(c).y == P_HEDGE_BASE \
 				and layer.get_cell_atlas_coords(c).x < 4 and layer.get_cell_source_id(c + Vector2i(0, -1)) == -1:
 			n += _put(layer, c + Vector2i(0, -1), Vector2i(_m4(c.x), P_HEDGE_FACE))
 	for c: Vector2i in layer.get_used_cells():
-		if layer.get_cell_source_id(c) != SRC:
+		if layer.get_cell_source_id(c) != _src:
 			continue
 		var a := layer.get_cell_atlas_coords(c)
 		if a.y == P_HEDGE_FACE and a.x < 4:
 			var below := c + Vector2i(0, 1)
-			var has_base := layer.get_cell_source_id(below) == SRC and layer.get_cell_atlas_coords(below).y == P_HEDGE_BASE \
+			var has_base := layer.get_cell_source_id(below) == _src and layer.get_cell_atlas_coords(below).y == P_HEDGE_BASE \
 					and layer.get_cell_atlas_coords(below).x < 4
 			if not has_base:                                 # face without its base: erased with it
 				layer.erase_cell(c)

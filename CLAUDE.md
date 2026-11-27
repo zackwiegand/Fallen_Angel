@@ -114,7 +114,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   thumbnails `tools/map_kit_thumbs.gd` (window). `TileTidy` (`scripts/level/tile_tidy.gd`) runs after every paint
   stroke in the editor (`LevelRoot.auto_tidy`): cobble blocks / wall / hedge / fence patterns align, a dungeon wall
   builds face + cap from its base row (erasing the base removes them), hedge faces grow, plaza re-checkers.
-  `tools/test_tidy.gd`. Maps resized by `tools/resize_map.gd` (park 160x100, dungeon 104x70; dungeon shifts ×4).
+  `tools/test_tidy.gd`. Both TileSets hold both kits' atlases (sources 2/3 = the other map's tiles/decals, added by
+  `tools/share_tiles.gd`; rerun after a TileSet rebuild); tidy rules apply per source kit. Maps resized by `tools/resize_map.gd` (park 160x100, dungeon 104x70; dungeon shifts ×4).
 - Map structure: root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
