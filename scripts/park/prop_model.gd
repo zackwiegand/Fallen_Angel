@@ -4,8 +4,9 @@ extends StaticBody2D
 ## A static 3D prop (a GLB from blender/park/props.py or booths.py) shown as one outlined pixel sprite at the
 ## game's pixel scale, with collision from its ground footprint, so the level bakes it out of the navigation.
 ## Contract (see those scripts): origin = centre of the ground footprint, front faces the camera.
-## The canvas is sized from the model's bounds; Empties named `light*` get a warm additive glow; any other
-## Empty can be looked up with point() (e.g. the stage's `stand`, where Buck's feet go).
+## The canvas is sized from the model's bounds. Light sources come from the model's Empties: `light*` = a
+## point light (+ a small glow halo), `spot*` = a stage spot whose beam (the Empty's -Z axis) pools on the floor.
+## Any other Empty can be looked up with point() (e.g. the stage's `stand`, where Buck's feet go).
 
 @export var model: PackedScene:
 	set(v):
@@ -26,11 +27,27 @@ extends StaticBody2D
 			_build()
 @export var glow_color := Color(1.0, 0.75, 0.35, 0.22)
 @export var glow_radius_px := 22.0
+@export_group("Lights")
+## Make real 2D lights at the model's light* / spot* Empties.
+@export var emit_light := true:
+	set(v):
+		emit_light = v
+		if is_inside_tree():
+			_build()
+@export var light_color := Color(1.0, 0.72, 0.42)
+@export var light_radius_px := 80.0
+@export var light_energy := 1.0
+## 0 = steady (lamps), ~0.35 = fire (torches, braziers).
+@export_range(0.0, 1.0) var flicker := 0.0
+@export var spot_color := Color(1.0, 0.93, 0.8)
+@export var spot_pool_px := 34.0
 
 var view: ModelView
 var _shape: CollisionShape2D
 var _glows: Node2D
 var _points := {}                 # Empty name -> 3D position (m, model space after the turn)
+var _xforms := {}                 # Empty name -> Transform3D (model space after the turn)
+var _lights: Array[Node] = []
 
 
 func _ready() -> void:
@@ -54,6 +71,10 @@ func _build() -> void:
 		add_child(_glows, false, Node.INTERNAL_MODE_BACK)
 	view.clear()
 	_points.clear()
+	_xforms.clear()
+	for l in _lights:
+		l.queue_free()
+	_lights.clear()
 	if model == null:
 		_shape.disabled = true
 		return
@@ -62,7 +83,8 @@ func _build() -> void:
 	var box := _bounds(m)
 	for n: Node in m.find_children("*", "Node3D", true, false):
 		if n.get_class() == "Node3D":                   # Empties import as plain Node3D
-			_points[String(n.name)] = _rel(n as Node3D, m)
+			_xforms[String(n.name)] = _rel_xform(n as Node3D, m)
+			_points[String(n.name)] = _xforms[String(n.name)].origin
 	# canvas: everything from the front edge of the footprint up to the top of the back edge
 	var e: float = ModelView.PlayerScript.ELEVATION
 	var mpp: float = ModelView.PlayerScript.METRES_PER_PX
@@ -77,6 +99,35 @@ func _build() -> void:
 	_shape.position = Vector2(box.get_center().x, box.get_center().z * sin(e)) / mpp
 	_shape.disabled = footprint <= 0.0
 	_glows.queue_redraw()
+	if emit_light:
+		_make_lights()
+
+
+## Point lights at light* (a little toward the floor under them, so the ground pool sits right) and floor
+## pools where each spot*'s beam lands (on the deck if the model has a `stand`, else the ground).
+func _make_lights() -> void:
+	var floor_y: float = (_points["stand"] as Vector3).y if _points.has("stand") else 0.0
+	for k: String in _xforms:
+		var t: Transform3D = _xforms[k]
+		var l: PointLight2D = null
+		if k.begins_with("light"):
+			var col := light_color
+			if k.contains("cool"):
+				col = Color(0.6, 0.75, 1.0)
+			l = LightKit.point(col, light_radius_px, light_energy, flicker)
+			var ground := Vector3(t.origin.x, 0.0, t.origin.z)
+			l.position = ModelView.project(ground.lerp(t.origin, 0.35)).round()
+		elif k.begins_with("spot"):
+			var dir := -t.basis.z.normalized()
+			if dir.y > -0.05:
+				continue
+			var hit := t.origin + dir * ((floor_y - t.origin.y) / dir.y)
+			l = LightKit.pool(spot_color, spot_pool_px, 1.3)
+			l.position = ModelView.project(hit).round()
+		if l:
+			l.name = "Light_" + k
+			add_child(l, false, Node.INTERNAL_MODE_BACK)
+			_lights.append(l)
 
 
 ## A named Empty of the model (e.g. &"stand"), relative to this node, in screen px (height included).
@@ -95,6 +146,15 @@ func _draw_glows() -> void:
 			for i in 4:                                  # stepped rings: no smooth gradient (pixel look)
 				var rr := glow_radius_px * (1.0 - i * 0.22)
 				_glows.draw_circle(c.round(), round(rr), Color(glow_color, glow_color.a * (0.35 + i * 0.22)))
+
+
+static func _rel_xform(n: Node3D, root: Node3D) -> Transform3D:
+	var t := n.transform
+	var p := n.get_parent()
+	while p != root and p is Node3D:
+		t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return root.transform * t
 
 
 static func _rel(n: Node3D, root: Node3D) -> Vector3:

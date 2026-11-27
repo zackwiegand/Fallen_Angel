@@ -27,6 +27,8 @@ const GROUP := &"rooms"
 	set(v):
 		kind = v
 		queue_redraw()
+## Darkness inside this room (alpha 0 = use the map's LevelRoot.ambient).
+@export var ambient := Color(0, 0, 0, 0)
 ## Close the doors while enemies inside are alive.
 @export var lock_doors := true
 ## Editor: line tiles up after each paint stroke (see TileTidy).

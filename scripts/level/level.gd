@@ -20,6 +20,8 @@ extends Node2D
 const NAV_AGENT_RADIUS := 6.0        # px: paths keep enemies this far off walls and props
 
 @export_tool_button("Bake navigation", "NavigationRegion2D") var bake_button := bake_navigation
+## How dark the map is outside its lights (white = no darkening). Rooms can override it (Room.ambient).
+@export var ambient := Color(1, 1, 1)
 ## Editor: after every paint stroke, line tiles up and build walls from their base row (see TileTidy).
 @export var auto_tidy := true
 @export_tool_button("Tidy tiles", "TileMapLayer") var tidy_button := tidy_tiles
@@ -36,6 +38,8 @@ func _ready() -> void:
 		return
 	bake_navigation()
 	_fit_camera()
+	if ambient != Color(1, 1, 1):
+		LightKit.ambient(self, ambient)
 	_rooms.assign(find_children("*", "Room", true, false))
 	for r in _rooms:
 		for d in r.doors():
@@ -117,6 +121,12 @@ func _setup_room_enemies() -> bool:
 
 func _enter(r: Room) -> void:
 	current_room = r
+	var want := r.ambient if r.ambient.a > 0.0 else ambient
+	var cm := get_node_or_null(^"Ambient") as CanvasModulate
+	if cm == null and want != Color(1, 1, 1):
+		cm = LightKit.ambient(self, Color(1, 1, 1))
+	if cm:
+		create_tween().tween_property(cm, ^"color", Color(want, 1.0), 0.3)
 	for room in _rooms:                      # enemies sleep outside the room you're in
 		for e in room_enemies(room):
 			e.process_mode = Node.PROCESS_MODE_INHERIT if room == r else Node.PROCESS_MODE_DISABLED
