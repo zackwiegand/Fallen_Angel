@@ -1,15 +1,15 @@
 class_name BuckRig
 extends EnemyRig
-## Buck's sprite: assets/enemies/buck/buck.glb (blender/enemies/buck.py; bucket top ~3.05 m, 1.3x the rocker)
-## rendered by EnemyRig on a 128 px canvas like the rocker's.
+## Buck's sprite: assets/enemies/buck/buck.glb (blender/enemies/buck.py; a giant: bucket top ~8.2 m, 3.4x the
+## rocker, built big in 3D) rendered by EnemyRig on a 256 px canvas at the same pixel scale (no mixels).
 
-const SHADOW_RADIUS := 12.0
+const SHADOW_RADIUS := 30.0
 
 
 func _init() -> void:
 	scene = preload("res://assets/enemies/buck/buck.glb")
-	canvas_px = 128
-	cam_target_y = 1.5
+	canvas_px = 256
+	cam_target_y = 4.0
 	looping = [&"idle", &"shred"]
 	holds = []
 

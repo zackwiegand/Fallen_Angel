@@ -3,13 +3,13 @@ class_name SkyLine
 extends Node2D
 ## The sky ride: SkyTower children in order (drag them anywhere; add more with Cmd+D). The cable runs out
 ## along every tower's `cable` wheel, crosses at the last tower, comes back along the `cable_return` wheels
-## and crosses again at the first, a closed loop. Chicken buckets ride it, hanging from the cable; cables and
-## buckets draw above the ground (z_index), they are up in the air.
+## and crosses again at the first, a closed loop. Chicken buckets ride it, hanging from the cable. Buckets and
+## short cable chunks y-sort by the ground point under them, so a cable or bucket behind you passes behind you.
 
 const BUCKET := preload("res://assets/park/sky_bucket/bucket.glb")
 const BUCKET_HANG := 2.3                 # sky_bucket.py BUCKET_HANG: grip above the bucket's bottom (m)
 const SAG := 0.25                        # cable sag at mid-span (m)
-const AIR_Z := 10
+const CHUNK_PX := 12                    # cable pixels per y-sorted chunk
 
 @export_range(0, 24) var buckets := 8
 @export var speed_mps := 1.0
@@ -23,16 +23,11 @@ var length := 0.0
 var ride_s := 0.0
 var bucket_views: Array[ModelView] = []
 
-var _cables: Node2D
+var _chunks: Array[Node2D] = []
 var _last_key := ""
 
 
 func _ready() -> void:
-	_cables = Node2D.new()
-	_cables.name = "Cables"
-	_cables.z_index = AIR_Z
-	_cables.draw.connect(_draw_cables)
-	add_child(_cables, false, Node.INTERNAL_MODE_BACK)
 	_rebuild()
 	if not Engine.is_editor_hint():
 		for i in buckets:
@@ -40,7 +35,6 @@ func _ready() -> void:
 			v.name = "Bucket%d" % i
 			v.canvas = Vector2i(96, 96)
 			v.cam_target_y = 1.2
-			v.z_index = AIR_Z + 1
 			add_child(v, false, Node.INTERNAL_MODE_BACK)
 			v.add_model(BUCKET)
 			bucket_views.append(v)
@@ -77,7 +71,7 @@ func _rebuild() -> void:
 	loop_dist.clear()
 	length = 0.0
 	if ts.size() < 2:
-		_cables.queue_redraw()
+		_build_cable()
 		return
 	for i in ts.size():
 		var a := ts[maxi(i - 1, 0)].ground_m()
@@ -106,7 +100,7 @@ func _rebuild() -> void:
 				p.y -= SAG * 4.0 * u * (1.0 - u)
 			_append(p)
 	_append(pts[pts.size() - 1])
-	_cables.queue_redraw()
+	_build_cable()
 
 
 func _append(p: Vector3) -> void:
@@ -138,7 +132,9 @@ func _place_buckets() -> void:
 		var grip: Vector3 = smp[0]
 		var dir: Vector3 = smp[1]
 		var v := bucket_views[i]
-		v.position = _to_screen(grip - Vector3(0, BUCKET_HANG, 0))
+		var base := grip - Vector3(0, BUCKET_HANG, 0)
+		v.position = ModelView.project_ground(grip).round()          # sorts by the ground under it
+		v.sprite.position = (_to_screen(base) - v.position).round()
 		var m: Node3D = v.stage.get_child(0)
 		var yaw := snappedf(atan2(dir.x, dir.z) + PI * 0.5, PI / 4.0)    # face sideways to the cable
 		if absf(dir.y) < 0.9 and not is_equal_approx(m.rotation.y, yaw):
@@ -150,20 +146,57 @@ func _to_screen(p: Vector3) -> Vector2:
 	return ModelView.project(p)
 
 
-## The cable, rasterized pixel by pixel (a continuous 2 px steel line: lit top, dark underside), so it never
-## breaks into dashes and reads on grass and paths alike.
-func _draw_cables() -> void:
+## The cable, rasterized pixel by pixel (a continuous 2 px steel line: lit top, dark underside) so it never
+## breaks into dashes, cut into short chunks that each y-sort by the ground under them.
+func _build_cable() -> void:
+	for c in _chunks:
+		c.queue_free()
+	_chunks.clear()
 	if loop.size() < 2:
 		return
-	var pixels := {}
+	var seen := {}
+	var run: Array[Vector2i] = []
+	var run_ground := 0.0
 	for i in loop.size() - 1:
 		var a := _to_screen(loop[i])
 		var b := _to_screen(loop[i + 1])
+		var ga := ModelView.project_ground(loop[i]).y
+		var gb := ModelView.project_ground(loop[i + 1]).y
 		var n := maxi(int(ceil(maxf(absf(b.x - a.x), absf(b.y - a.y)))), 1)
 		for k in n + 1:
-			pixels[Vector2i(a.lerp(b, float(k) / n).round())] = true
-	for p: Vector2i in pixels:
-		if not pixels.has(p + Vector2i(0, 1)):
-			_cables.draw_rect(Rect2(Vector2(p) + Vector2(0, 1), Vector2.ONE), cable_shade)
-	for p: Vector2i in pixels:
-		_cables.draw_rect(Rect2(Vector2(p), Vector2.ONE), cable_color)
+			var u := float(k) / n
+			var px := Vector2i(a.lerp(b, u).round())
+			if seen.has(px):
+				continue
+			seen[px] = true
+			run.append(px)
+			run_ground += lerpf(ga, gb, u)
+			if run.size() >= CHUNK_PX:
+				_add_chunk(run, run_ground / run.size())
+				run = []
+				run_ground = 0.0
+	if not run.is_empty():
+		_add_chunk(run, run_ground / run.size())
+
+
+func _add_chunk(pixels: Array[Vector2i], ground_y: float) -> void:
+	var c := CableChunk.new()
+	c.position = Vector2(0, round(ground_y) + 1)
+	for p in pixels:
+		c.pixels.append(Vector2(p) - c.position)
+	c.top = cable_color
+	c.shade = cable_shade
+	add_child(c, false, Node.INTERNAL_MODE_BACK)
+	_chunks.append(c)
+
+
+class CableChunk extends Node2D:
+	var pixels := PackedVector2Array()
+	var top := Color.WHITE
+	var shade := Color.BLACK
+
+	func _draw() -> void:
+		for p in pixels:
+			draw_rect(Rect2(p + Vector2(0, 1), Vector2.ONE), shade)
+		for p in pixels:
+			draw_rect(Rect2(p, Vector2.ONE), top)
