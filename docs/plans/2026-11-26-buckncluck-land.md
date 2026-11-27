@@ -16,16 +16,16 @@ out, continue from the **Status** checkboxes; each track also logs details in it
 
 ## Status
 Blender track (fork agent):
-- [ ] chicken + rooster model, clips, GLBs (`blender/enemies/chicken.py`)
-- [ ] visual check tool (`tools/chicken_shots.gd`)
+- [x] chicken + rooster model, clips, GLBs (`blender/enemies/chicken.py`)
+- [x] visual check tool (`tools/chicken_shots.gd`)
 - [ ] Buck model + idle (`blender/enemies/buck.py`)
 - [ ] roller coaster pieces (`blender/park/coaster.py`)
 - [ ] sky bucket (chicken bucket) + cable tower (`blender/park/sky_bucket.py`)
 
 Godot track (main session):
-- [ ] `EnemyRig` base (generalise `GremlinRig`), gremlin unchanged
-- [ ] chicken body + brain + kick + sounds (`scripts/enemies/chicken*.gd`), scenes hen / rooster
-- [ ] tests `tools/test_chicken.gd`
+- [x] `EnemyRig` base (generalise `GremlinRig`), gremlin unchanged
+- [x] chicken body + brain + kick + sounds (`scripts/enemies/chicken*.gd`), scenes hen / rooster (+ `hen_spawn` / `rooster_spawn` markers)
+- [x] tests `tools/test_chicken.gd` (all pass)
 - [ ] Buck NPC scene placed in the map
 - [ ] park map `scenes/park.tscn` (tileset: grass, dirt paths, plaza, fences) + main loads it
 - [ ] coaster pieces as editor scenes + cart ride; sky bucket line
@@ -67,6 +67,19 @@ rig and the same clips:
 
 ## Blender track log
 (fork agent appends here: what was built, numbers like WALK_SPEED, problems, what's next)
+- Chicken done (commit dfff308): `blender/enemies/chicken.py` → hen.glb / rooster.glb (+ chicken.blend = rooster).
+  Contract followed exactly (clips, durations, events). WALK_SPEED 0.444 m/s, RUN_SPEED 2.083 m/s. Extra bone
+  `beak_lo` (opens on crow / peck / hit / death). Head top ~0.73 m, rooster comb to ~0.86 m. Hen uses `Ebony`
+  (brows) too. Rooster hackle ruff uses `ChickenBeak` (golden). 64 px canvas: 0 cropped frames (all clips × 8
+  facings × 13 samples). Death = keels over onto its side with stiff legs sticking out.
+- `tools/chicken_shots.gd -- <dir>` (window): has its own tiny renderer (doesn't need ChickenRig): sheet, motion,
+  crop check, scale shot (frees World/Enemies first).
 
 ## Godot track log
 (main session appends here)
+- EnemyRig (`scripts/enemies/enemy_rig.gd`): subclass sets scene/canvas/looping/events in `_init` (ChickenRig loads
+  the GLB in `_ready` from `variant`). GremlinRig keeps its API; test_ai passes.
+- Chicken: HP 14, kick 5 dmg, hit radius 0.55 m, range 1.2–3.4 m, overshoot 0.5 m, flight speed = distance /
+  0.45 s, cooldown 2.2–3.4 s, recover 0.45 s. Melee tokens (2) → at most 2 kick at once. Crow (alert) and the kick
+  shout emit SoundStimulus 7 m → flock wakes up together. Voice = AudioStreamPlayer2D per chicken.
+- WALK_SPEED 0.444, RUN_SPEED 2.083 (from chicken.py's numbers).
