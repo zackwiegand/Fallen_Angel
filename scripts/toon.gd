@@ -76,6 +76,8 @@ const PALETTE := {
 	"Straw": [Vector3(0.25, 0.15, 0.01), Vector3(0.7, 0.5, 0.1), Vector3(1.0, 0.85, 0.35), false],
 	"Popcorn": [Vector3(0.4, 0.33, 0.15), Vector3(0.85, 0.78, 0.45), Vector3(1.0, 0.97, 0.78), false],
 	"Glass": [Vector3(0.12, 0.18, 0.22), Vector3(0.35, 0.48, 0.55), Vector3(0.75, 0.9, 0.95), true],
+	"DoorStone": [Vector3(0.03, 0.028, 0.035), Vector3(0.13, 0.12, 0.15), Vector3(0.32, 0.3, 0.36), false],
+	"DoorStoneDark": [Vector3(0.012, 0.01, 0.016), Vector3(0.05, 0.045, 0.06), Vector3(0.14, 0.13, 0.17), false],
 }
 const EMISSIVE := {
 	"Eye": Vector3(1.0, 0.05, 0.0),
@@ -83,6 +85,7 @@ const EMISSIVE := {
 	"GremlinEye": Vector3(1.0, 0.82, 0.1), "GremlinMaw": Vector3(1.0, 0.32, 0.02), "GremlinFire": Vector3(1.0, 0.6, 0.12),
 	"ChickenEye": Vector3(1.0, 0.06, 0.02), "BuckButton": Vector3(1.0, 0.05, 0.04),
 	"LampGlow": Vector3(1.0, 0.78, 0.38), "BulbGlow": Vector3(1.0, 0.9, 0.55),
+	"Flame": Vector3(1.0, 0.55, 0.12), "FlameCore": Vector3(1.0, 0.9, 0.5), "SpotLens": Vector3(1.0, 0.95, 0.8),
 }
 
 static var _cache := {}

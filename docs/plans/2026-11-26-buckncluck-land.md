@@ -215,3 +215,14 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
 - Godot (main): [ ] light kit (pixel-stepped light textures, flicker), ambient per map/room (CanvasModulate),
   PropModel lights at light*/spot* Empties, StringLights (poles + strung bulbs), dungeon torches, Buck's lit stage,
   normal-mapped tiles (CanvasTexture) once baked, 3D doors in Door.
+- Blender (lights/doors track): `blender/park/lights.py` -> assets/park/props/{door_dungeon_frame, door_dungeon_bars,
+  door_park_frame, door_park_bars, torch_wall, brazier, stage_light, string_pole, stage_big}.glb (+ lights.blend).
+  Doors: origin = gap centre on the ground at the base line, span X (gap 2.12 m = 3 tiles); dungeon arch 3.6 m tall
+  outside pillars at +-(1.06..1.48) m, portcullis 2.9 m tall (slide up 2.9 to open); park posts at +-1.22 m, arch
+  sign top ~3.6 m, gate leaf 2.0 m. Empties: torch_wall `light` (0, -0.34, 2.45) Blender = Godot (0, 2.45, 0.34);
+  brazier `light` (0,0,1.6); stage_light `spot` (lens, aimed forward + 35 deg down); string_pole `string` + `light`
+  at 4.3 m; stage_big `spot_0..5` on the truss bar (9.6 m up, y 0.6) aimed at the deck, `stand` (0,0,1.0).
+  Every spot Empty's Godot -Z = beam direction. New toon names: DoorStone, DoorStoneDark (PALETTE); Flame, FlameCore,
+  SpotLens (EMISSIVE). Views (canvas, cam y): doors 128/1.0-1.8, torch 64/1.4, brazier 64/0.8, stage_light 64/0.7,
+  string_pole 128/2.4, stage_big 480/4.2 (PropModel sizes canvases itself). 0 crops. PropModel scenes:
+  scenes/park/props/{torch_wall (footprint 0: wall-mounted), brazier, stage_light, string_pole, stage_big}.tscn.
