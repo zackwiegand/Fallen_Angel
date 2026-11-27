@@ -49,6 +49,11 @@ const PALETTE := {
 	"BuckRed": [Vector3(0.2, 0.0, 0.005), Vector3(0.75, 0.025, 0.025), Vector3(1.0, 0.13, 0.09), false],
 	"BuckWhite": [Vector3(0.3, 0.27, 0.24), Vector3(0.78, 0.74, 0.68), Vector3(1.0, 0.98, 0.92), false],
 	"GoobsonWhite": [Vector3(0.32, 0.32, 0.35), Vector3(0.8, 0.8, 0.82), Vector3(1.0, 1.0, 1.0), true],
+	# park rides: roller coaster (blender/park/coaster.py), sky buckets (blender/park/sky_bucket.py)
+	"CoasterRed": [Vector3(0.16, 0.0, 0.005), Vector3(0.7, 0.02, 0.025), Vector3(1.0, 0.14, 0.1), true],
+	"CoasterWhite": [Vector3(0.3, 0.28, 0.25), Vector3(0.78, 0.75, 0.7), Vector3(1.0, 0.98, 0.93), false],
+	"CoasterYellow": [Vector3(0.25, 0.12, 0.0), Vector3(0.8, 0.5, 0.03), Vector3(1.0, 0.85, 0.2), false],
+	"CoasterWood": [Vector3(0.06, 0.03, 0.012), Vector3(0.22, 0.12, 0.05), Vector3(0.45, 0.28, 0.13), false],
 }
 const EMISSIVE := {
 	"Eye": Vector3(1.0, 0.05, 0.0),
