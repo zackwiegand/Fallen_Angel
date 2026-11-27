@@ -160,3 +160,9 @@ rig and the same clips:
 - `scripts/park/model_view.gd` (ModelView, @tool): static/live 3D model → outlined pixel sprite; `project()` helpers.
 - Open: giant Buck (see Blender log), riding the coaster (board at the station), a path to the coaster station,
   circus tent + boss fight (2026-11-27), carnie zombies + booths.
+
+## Round 2 (2026-11-26 late, user feedback) — done
+- Giant Buck (helmet bucket, white mask, bigger Goobson, IK hands), fatter chickens, flat sky-bucket emblem (Blender A).
+- Booths (4 samples on the map) + all props as 3D models (Blender B) → PropModel scenes.
+- Coaster: station stop + boarding / riding / stepping off. Sky cables: continuous 2 px, depth-sorted.
+- Open: the zombie carnies behind the booth counters, booth mini-games, stage steps read flat, circus tent + boss fight.

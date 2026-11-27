@@ -89,6 +89,16 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   SKY BUCKET CONTRACT in `blender/park/sky_bucket.py` (bucket `cable` grip 2.3 m up; tower `cable` /
   `cable_return` 6.2 m up, 2 m apart). Visual tools: `tools/coaster_shots.gd`, `tools/model_shots.gd -- <dir> <name>
   <glb> <canvas> <cam_y> [clip:phase...]` (any GLB), `tools/chicken_shots.gd`.
+- Park round 2: props + booths are `PropModel` scenes (`scripts/park/prop_model.gd`: GLB → one outlined sprite,
+  canvas from bounds, collision = ground footprint × `footprint`, glow at `light*` Empties, `point()` for others
+  like the stage's `stand`). Models: `blender/park/props.py` (lamp, bench, bin, coop, cart, sign, stage) and
+  `booths.py` (water_gun, fishbowl, basketball, pins), shared `park_common.py` (contract: origin = footprint
+  centre, front faces the camera). Scenes `scenes/park/props/`, `scenes/park/booths/`.
+- Giant Buck: 8.2 m (buck.py `GIANT` 2.5), BuckRig 256 px canvas / camera 4 m — big in 3D, never scaled in 2D
+  (no mixels). Stands on the stage deck (`lift_px` 17 = deck 0.8 m). His stage must stay ≥ ~240 px from the map top.
+- Coaster ride: the train waits `DWELL_S` at the first station piece; walking into a car boards
+  (`player.board` / `leave_ride` / `set_ride_lift`, `player.ride`), any direction at the station steps off.
+  Sky ride: buckets + 12 px cable chunks y-sort by the ground under them. `tools/ride_shots.gd`.
 - Blender gotcha: never `recalc_face_normals` on loose-quad meshes (it flipped Buck's / the sky bucket's stripes
   inside out).
 - Map structure: root = `LevelRoot`
