@@ -171,3 +171,5 @@ rig and the same clips:
 1. [x] Merge the portals worktree (7a66b87; your editor noise in main.tscn / dungeon_tileset.tres is in `git stash` "editor-noise ...")
 2. [x] Bigger maps (park + dungeon), content kept, new space empty
 3. [x] Easier map editing: textures / props / decor palette + short user guide
+- Overnight run done: portals merged (worktree removed), maps 160x100 / 104x70, Map Kit dock + TileTidy + shared
+  atlases + `docs/map_building.md`. All tests pass. Next: the user builds the maps; new props only after approval.
