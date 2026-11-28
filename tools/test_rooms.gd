@@ -64,6 +64,23 @@ func _run() -> void:
 	await frames(int((Gremlin.RESPAWN_S + 1.0) * 60))
 	check("still clear after the respawn time", guards.all(func(e: Node) -> bool: return e.is_dead()))
 
+	# doorway: the room only counts as entered past its door line, and its doors lock only once you're clear
+	var crypt := room("Crypt")
+	var north := crypt.get_node("Doors/DoorNorth") as Door
+	player.global_position = room("Hall2").rect().get_center()
+	await frames(5)
+	player.global_position = Vector2(north.global_position.x, crypt.rect().position.y + 24)   # in the tall north doorway
+	await frames(5)
+	check("in the doorway: still the corridor's room (%s)" % world.current_room.name, world.current_room == room("Hall2"))
+	check("in the doorway: the crypt's doors stay open", not north.closed)
+	player.global_position = Vector2(north.global_position.x, north.global_position.y + 12)   # on the bars' line
+	await frames(5)
+	check("past the door line: entered the crypt", world.current_room == crypt)
+	check("on the threshold: doors still open", not north.closed)
+	player.global_position = crypt.rect().get_center()
+	await frames(5)
+	check("well inside: doors lock", north.closed)
+
 	# boss room: zooms further out (whole pixels, at most 2x)
 	var boss := room("BossRoom")
 	var before: int = main.pixel_scale

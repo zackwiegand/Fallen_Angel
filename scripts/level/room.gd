@@ -67,6 +67,21 @@ func contains(p: Vector2) -> bool:
 	return rect().has_point(p)
 
 
+## The room inside its doorways: rect() minus the wall band on each side that has a door (up to the door's
+## inner edge). You've only entered a room once you're past its doorway (camera switch, doors lock).
+func interior() -> Rect2:
+	var a := global_position
+	var b := global_position + Vector2(size_cells * T)
+	for d in doors():
+		var p := d.global_position
+		match d.side:
+			"north": a.y = maxf(a.y, p.y + T / 2.0)
+			"south": b.y = minf(b.y, p.y - T / 2.0)
+			"west": a.x = maxf(a.x, p.x + T / 2.0)
+			"east": b.x = minf(b.x, p.x - T / 2.0)
+	return Rect2(a, b - a)
+
+
 func doors() -> Array[Door]:
 	var out: Array[Door] = []
 	for d in find_children("*", "Door", true, false):

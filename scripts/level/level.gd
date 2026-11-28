@@ -50,7 +50,7 @@ func _ready() -> void:
 ## The player walked into another room (main.gd frames it: camera limits + zoom).
 signal room_entered(room: Room)
 
-const LOCK_INSET_PX := 24.0          # doors lock once the player is this far inside (never in the doorway)
+const LOCK_INSET_PX := 24.0          # doors lock once the player is this far past the doorways (body + guitar clear)
 
 var current_room: Room
 var _rooms: Array[Room] = []
@@ -66,6 +66,15 @@ func room_at(p: Vector2) -> Room:
 		return current_room
 	for r in _rooms:
 		if r.contains(p):
+			return r
+	return null
+
+
+## The room whose interior (past its doorways) holds `p`; null while in a doorway, so the current room
+## stays framed until the player has crossed the threshold.
+func room_inside(p: Vector2) -> Room:
+	for r in _rooms:
+		if r.interior().has_point(p):
 			return r
 	return null
 
@@ -87,7 +96,7 @@ func _physics_process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Node2D
 	if player == null:
 		return
-	var r := room_at(player.global_position)
+	var r := room_at(player.global_position) if current_room == null else room_inside(player.global_position)
 	if r and r != current_room:
 		_enter(r)
 	if current_room == null:
@@ -96,7 +105,7 @@ func _physics_process(_delta: float) -> void:
 	for e in room_enemies(current_room):
 		if e.has_method(&"is_dead") and not e.is_dead():
 			alive += 1
-	var inside := current_room.rect().grow(-LOCK_INSET_PX).has_point(player.global_position)
+	var inside := current_room.interior().grow(-LOCK_INSET_PX).has_point(player.global_position)
 	var lock := current_room.kind == "room" and current_room.lock_doors and alive > 0
 	for d in current_room.doors():
 		if lock and inside and not d.closed:
