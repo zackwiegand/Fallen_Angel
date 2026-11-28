@@ -1,11 +1,13 @@
 extends SceneTree
-## Gives the tile atlases their normal maps for 2D lights: saves a CanvasTexture per atlas (diffuse = the baked
+## Gives the tile + decal atlases their normal maps for 2D lights: saves a CanvasTexture per atlas (diffuse = the baked
 ## PNG, normal = its _n.png from tools/bake_tiles.gd) and points every TileSet source that uses that atlas at it
 ## (both TileSets, including the shared copies from tools/share_tiles.gd). Re-run after share_tiles.gd.
 ##   godot --headless --path . -s tools/wire_tile_normals.gd
 const ATLASES := {
 	"res://assets/env/dungeon_tiles.png": "res://assets/env/dungeon_tiles_lit.tres",
 	"res://assets/env/park_tiles.png": "res://assets/env/park_tiles_lit.tres",
+	"res://assets/env/dungeon_decals.png": "res://assets/env/dungeon_decals_lit.tres",
+	"res://assets/env/park_decals.png": "res://assets/env/park_decals_lit.tres",
 }
 const TILESETS := ["res://assets/env/dungeon_tileset.tres", "res://assets/env/park_tileset.tres"]
 

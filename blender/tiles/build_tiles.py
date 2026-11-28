@@ -22,6 +22,11 @@ neighbour copy completes them. Blocks (4 x 4 tiles = one 64 x 64 atlas block):
     dungeon_wall                 stone wall, 4 tiles wide, face 4 tiles tall + cap 1 tile deep
     park_hedge                   hedge, 4 tiles wide, face 2 tiles tall + top 1 tile deep
     park_fence, park_fence_side  iron fence across the view (4 tiles wide) / running away (1 tile deep)
+    pillar, pillar_broken        dungeon pillar (2 tiles wide, 1 deep, 4 tall / broken at ~2), atlas cols 4-7
+    curb_{top,bottom,left,right} park plaza curb strips (one tile, stone along one edge)
+Decals (decal_<name>): small objects lying on the ground inside an N x M tile footprint, x in [0, N*TILE_W],
+y in [0, M*TILE_D] (no wrapping; the bake renders them once). Kept low (a few cm) and clear of the far edge so
+nothing sticks out of the cell on screen. Layouts: see DECALS_DUNGEON / DECALS_PARK below.
 Materials are only names; tools/bake_tiles.gd gives them toon colours (its TILE_PALETTE).
 """
 import bpy, bmesh, math, os, random
@@ -336,6 +341,447 @@ def park_fence_side():
     return b.build("park_fence_side")
 
 
+
+
+# ------------------------------------------------------------------ dungeon pillars + park curbs (tile atlas)
+def pillar(broken):
+    """Square stone pillar: 2 tiles wide, 1 tile deep, 4 tiles of face (broken: ~2 with a jagged top)."""
+    rng = random.Random(61 if broken else 60)
+    b = Builder()
+    W, D = 2 * TILE_W, TILE_D
+    H = (2.0 if broken else 4.0) * TILE_H
+    b.box((W / 2, D / 2, H / 2), (W - 0.02, D - 0.02, H), "WallMortar")
+    course = TILE_H / 2
+    c = 0
+    while (c + 1) * course <= H + 0.001:
+        z0 = c * course
+        x = -0.25 if c % 2 else 0.0
+        while x < W:
+            w = rng.uniform(0.45, 0.7)
+            x0, x1 = max(x, 0.0), min(x + w, W)
+            if x1 - x0 > 0.08:
+                b.box(((x0 + x1) / 2, -0.03, z0 + course / 2), (x1 - x0 - 0.04, 0.1, course - 0.05),
+                      "WallStone" if rng.random() > 0.2 else "WallStoneDark", bevel=0.025)
+            x += w
+        c += 1
+    if broken:                                   # jagged broken top: uneven chunks, fresh lit stone
+        for k in range(7):
+            x = (k + 0.5) * W / 7
+            h = rng.uniform(0.05, 0.55)
+            b.box((x, D / 2, H + h / 2), (W / 7 + 0.02, D * rng.uniform(0.6, 1.0), h), "PillarBreak", bevel=0.02)
+    else:
+        b.box((W / 2, D / 2, H + 0.05), (W + 0.06, D + 0.06, 0.1), "WallCap", bevel=0.025)
+    return b.build("pillar_broken" if broken else "pillar")
+
+
+def curb(side):
+    """A stone curb along one edge of a tile (park plaza border): top = far edge, bottom = near, left, right."""
+    b = Builder()
+    t = 0.12
+    if side in ("top", "bottom"):
+        y = TILE_D - t / 2 if side == "top" else t / 2
+        for k in range(2):
+            b.box((TILE_W * (k + 0.5) / 2, y, 0.04), (TILE_W / 2 - 0.02, t, 0.08), "Curb", bevel=0.015)
+    else:
+        x = t / 2 if side == "left" else TILE_W - t / 2
+        for k in range(2):
+            b.box((x, TILE_D * (k + 0.5) / 2, 0.04), (t, TILE_D / 2 - 0.02, 0.08), "Curb", bevel=0.015)
+    return b.build("curb_" + side)
+
+
+# ------------------------------------------------------------------ decals
+def foot(n=1, m=1):
+    return n * TILE_W, m * TILE_D
+
+
+def inside(rng, n=1, m=1, mx=0.08, near=0.1, far=0.22):
+    w, d = foot(n, m)
+    return rng.uniform(mx, w - mx), rng.uniform(near, d - far)
+
+
+def flat_blob(b, x, y, rx, ry, m, z=0.004, h=0.01):
+    b.blob((x, y, z), (rx, ry, h), m, subdiv=1)
+
+
+def stroke(b, pts, width, m, z=0.003, h=0.012):
+    """Thin raised strip along a polyline (cracks, streaks, tracks)."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        L = math.hypot(x1 - x0, y1 - y0)
+        b.box(((x0 + x1) / 2, (y0 + y1) / 2, z), (L + width * 0.6, width, h), m, rot_z=math.atan2(y1 - y0, x1 - x0))
+
+
+def bone(b, a, c, r, m="Bone"):
+    """A long bone between two ground points: shaft + knobbly ends."""
+    (x0, y0), (x1, y1) = a, c
+    L = math.hypot(x1 - x0, y1 - y0)
+    b.box(((x0 + x1) / 2, (y0 + y1) / 2, r), (L, r * 1.4, r * 1.4), m, rot_z=math.atan2(y1 - y0, x1 - x0))
+    for (x, y) in (a, c):
+        b.blob((x, y, r * 1.1), (r * 1.5, r * 1.5, r * 1.3), m)
+
+
+def skull(b, x, y, s=1.0, m="Bone"):
+    b.blob((x, y, 0.07 * s), (0.11 * s, 0.13 * s, 0.08 * s), m, subdiv=2)         # cranium
+    b.blob((x, y - 0.09 * s, 0.035 * s), (0.07 * s, 0.05 * s, 0.035 * s), m)     # jaw / face
+    for sx in (-1, 1):                                                   # eye sockets on the face (toward camera)
+        b.blob((x + sx * 0.045 * s, y - 0.118 * s, 0.075 * s), (0.032 * s, 0.022 * s, 0.03 * s), "Socket")
+    b.blob((x, y - 0.13 * s, 0.045 * s), (0.014 * s, 0.014 * s, 0.014 * s), "Socket")        # nose
+
+
+def moss_tuft(v):
+    rng = random.Random(800 + v)
+    b = Builder()
+    cx, cy = TILE_W / 2 + rng.uniform(-0.05, 0.05), TILE_D * 0.42
+    for k in range(6 + v):
+        x, y = cx + rng.uniform(-0.2, 0.2), cy + rng.uniform(-0.26, 0.24)
+        r = rng.uniform(0.07, 0.12)
+        b.blob((x, y, 0.0), (r, r * 1.15, r * 0.45), "MossLite" if k % 3 == 0 else "Moss")
+    return b.build("decal_moss_tuft_%d" % v)
+
+
+def moss_patch():
+    rng = random.Random(820)
+    b = Builder()
+    w, d = foot(2, 2)
+    for k in range(46):
+        a = rng.uniform(0, math.tau)
+        r = math.sqrt(rng.random())
+        x, y = w / 2 + math.cos(a) * r * w * 0.36, d * 0.44 + math.sin(a) * r * d * 0.3
+        rr = rng.uniform(0.1, 0.17) * (1.25 - r * 0.6)
+        b.blob((x, y, 0.0), (rr, rr * 1.1, rr * 0.4), "MossLite" if k % 4 == 0 else "Moss")
+    return b.build("decal_moss_patch")
+
+
+def wall_moss(v):
+    """Moss creeping along the far edge (the cell under a wall base)."""
+    rng = random.Random(840 + v)
+    b = Builder()
+    for k in range(10):
+        x = rng.uniform(0.05, TILE_W - 0.05)
+        y = TILE_D - rng.uniform(0.22, 0.42) * (1.0 if k % 2 else 0.7)
+        r = rng.uniform(0.07, 0.11)
+        b.blob((x, y, 0.0), (r, r * 1.3, r * 0.3), "Moss" if k % 3 else "MossLite")
+    return b.build("decal_wall_moss_%d" % v)
+
+
+def blood_splat(v):
+    rng = random.Random(860 + v)
+    b = Builder()
+    cx, cy = TILE_W / 2, TILE_D * 0.45
+    flat_blob(b, cx, cy, 0.2, 0.26, "Blood")
+    for k in range(7):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(0.22, 0.34)
+        flat_blob(b, cx + math.cos(a) * r * 0.8, cy + math.sin(a) * r * 1.1, rng.uniform(0.04, 0.07), rng.uniform(0.05, 0.08), "Blood")
+    flat_blob(b, cx - 0.05, cy + 0.06, 0.07, 0.06, "BloodWet", z=0.01)
+    return b.build("decal_blood_splat_%d" % v)
+
+
+def blood_smear():
+    b = Builder()
+    pts = [(0.08, 0.14), (0.22, 0.32), (0.36, 0.5), (0.5, 0.66), (0.62, 0.8)]
+    stroke(b, pts, 0.16, "Blood", h=0.01)
+    flat_blob(b, 0.1, 0.16, 0.11, 0.12, "Blood")
+    flat_blob(b, 0.16, 0.22, 0.05, 0.04, "BloodWet", z=0.012)
+    return b.build("decal_blood_smear")
+
+
+def blood_pool():
+    rng = random.Random(880)
+    b = Builder()
+    w, d = foot(2, 1)
+    flat_blob(b, w / 2, d * 0.45, w * 0.42, d * 0.32, "Blood", h=0.012)
+    for k in range(5):
+        flat_blob(b, w / 2 + rng.uniform(-0.55, 0.55), d * 0.45 + rng.uniform(-0.3, 0.22), 0.08, 0.08, "Blood")
+    flat_blob(b, w * 0.42, d * 0.52, 0.18, 0.07, "BloodWet", z=0.012)     # wet sheen
+    return b.build("decal_blood_pool")
+
+
+def crack(v, m="Crack"):
+    rng = random.Random(900 + v)
+    b = Builder()
+    x, y = rng.uniform(0.06, 0.14), rng.uniform(0.15, 0.3)
+    pts = [(x, y)]
+    for k in range(5):
+        x = min(TILE_W - 0.05, x + rng.uniform(0.08, 0.13))
+        y = min(TILE_D - 0.25, max(0.08, y + rng.uniform(-0.1, 0.18)))
+        pts.append((x, y))
+    stroke(b, pts, 0.06, m, z=0.004, h=0.006)
+    if v % 2 == 0:                                                       # a branch
+        i = len(pts) // 2
+        bx, by = pts[i]
+        stroke(b, [(bx, by), (bx + 0.08, by + 0.2)], 0.05, m, z=0.004, h=0.006)
+    return b.build("decal_%s_%d" % (m.lower(), v))
+
+
+def puddle(name):
+    b = Builder()
+    w, d = foot(2, 1)
+    flat_blob(b, w / 2, d * 0.45, w * 0.42, d * 0.3, "WaterDeep", h=0.008)
+    flat_blob(b, w / 2 + 0.02, d * 0.5, w * 0.33, d * 0.2, "Water", z=0.008, h=0.006)
+    flat_blob(b, w * 0.4, d * 0.56, 0.13, 0.035, "WaterSheen", z=0.014, h=0.004)   # sky sheen
+    return b.build(name)
+
+
+def loose_bones(v):
+    rng = random.Random(920 + v)
+    b = Builder()
+    for k in range(2):
+        x, y = inside(rng, mx=0.22, near=0.25, far=0.4)
+        a = rng.uniform(0, math.pi)
+        L = rng.uniform(0.34, 0.46)
+        bone(b, (x - math.cos(a) * L / 2, y - math.sin(a) * L / 2), (x + math.cos(a) * L / 2, y + math.sin(a) * L / 2), 0.032)
+    return b.build("decal_loose_bones_%d" % v)
+
+
+def chain():
+    b = Builder()
+    w, d = foot(2, 1)
+    n = 8
+    for k in range(n):
+        x = 0.14 + k * (w - 0.28) / (n - 1)
+        y = d * 0.45 + math.sin(k * 0.9) * 0.1
+        if k % 2 == 0:                                                   # link lying flat: a ring of 4 bars
+            for (dx, dy, sx, sy) in ((0, 0.055, 0.15, 0.035), (0, -0.055, 0.15, 0.035), (0.065, 0, 0.035, 0.11), (-0.065, 0, 0.035, 0.11)):
+                b.box((x + dx, y + dy, 0.02), (sx, sy, 0.035), "Iron")
+        else:                                                            # link standing on edge
+            b.box((x, y, 0.05), (0.15, 0.035, 0.09), "Iron")
+    return b.build("decal_chain")
+
+
+def rubble(v):
+    rng = random.Random(940 + v)
+    b = Builder()
+    for k in range(4 + v):
+        x, y = inside(rng, mx=0.12, near=0.14, far=0.35)
+        r = rng.uniform(0.07, 0.13)
+        b.blob((x, y, r * 0.35), (r, r * rng.uniform(0.8, 1.3), r * 0.6), "RubbleStone" if k % 3 else "RubbleDark")
+    return b.build("decal_rubble_%d" % v)
+
+
+def bone_pile():
+    """A heap of bones and skulls piled into a corner: a low dark bed, bones and skulls on top, higher to the right."""
+    rng = random.Random(960)
+    b = Builder()
+    w, d = foot(3, 2)
+    b.blob((w * 0.55, d * 0.42, -0.02), (w * 0.4, d * 0.3, 0.05), "BoneDark", subdiv=2)   # dirt / dark bed
+    for k in range(26):
+        x, y = rng.uniform(0.2, w - 0.2), rng.uniform(0.2, d * 0.75)
+        up = 0.03 + 0.06 * (x / w)
+        a = rng.uniform(0, math.pi)
+        L = rng.uniform(0.28, 0.42)
+        bx, by = math.cos(a) * L / 2, math.sin(a) * L / 2
+        b.box((x, y, up + 0.03), (L, 0.05, 0.05), "Bone", rot_z=a)
+        b.blob((x - bx, y - by, up + 0.035), (0.045, 0.045, 0.04), "Bone")
+        b.blob((x + bx, y + by, up + 0.035), (0.045, 0.045, 0.04), "Bone")
+    for (fx, fy, s) in ((0.3, 0.42, 1.5), (0.58, 0.3, 1.7), (0.8, 0.5, 1.4)):
+        skull(b, w * fx, d * fy, s)
+    return b.build("decal_bone_pile")
+
+
+DECAL_TINTS = {"red": ("PetalRed", "PetalRedLite"), "yellow": ("PetalYellow", "PetalYellowLite"),
+               "white": ("PetalWhite", "PetalWhiteLite")}
+
+
+def flowers(v):
+    rng = random.Random(1000 + v)
+    b = Builder()
+    kinds = ["red", "yellow", "white"]
+    for k in range(4):
+        x, y = inside(rng, mx=0.14, near=0.18, far=0.36)
+        kind = kinds[v] if v < 3 else kinds[k % 3]
+        dark, lite = DECAL_TINTS[kind]
+        b.box((x, y + 0.03, 0.04), (0.02, 0.02, 0.08), "Stem")
+        for a in range(5):
+            ang = a * math.tau / 5 + 0.4
+            b.blob((x + math.cos(ang) * 0.05, y + math.sin(ang) * 0.06, 0.085), (0.045, 0.045, 0.022), dark)
+        b.blob((x, y, 0.1), (0.03, 0.03, 0.02), lite)
+        b.blob((x + 0.06, y + 0.1, 0.01), (0.06, 0.035, 0.012), "Stem")                # leaf
+    return b.build("decal_flowers_%d" % v)
+
+
+def popcorn(v):
+    rng = random.Random(1020 + v)
+    b = Builder()
+    for k in range(13):
+        x, y = inside(rng, mx=0.1, near=0.12, far=0.3)
+        r = rng.uniform(0.04, 0.055)
+        b.blob((x, y, r * 0.8), (r, r * 1.1, r * 0.9), "Popcorn" if k % 4 else "PopcornDark")
+    if v == 0:                                                           # the tipped striped box
+        for i in range(4):
+            b.box((0.12 + i * 0.05, 0.3, 0.07), (0.05, 0.22, 0.13), "BoxRed" if i % 2 == 0 else "BoxWhite")
+    return b.build("decal_popcorn_%d" % v)
+
+
+def confetti(v):
+    rng = random.Random(1040 + v)
+    b = Builder()
+    cols = ["ConfettiRed", "ConfettiYellow", "ConfettiBlue", "ConfettiPink", "PetalWhiteLite"]
+    for k in range(16):
+        x, y = inside(rng, mx=0.05, near=0.06, far=0.14)
+        b.box((x, y, 0.004), (0.05, 0.05, 0.006), cols[k % len(cols)], rot_z=rng.uniform(0, math.pi))
+    return b.build("decal_confetti_%d" % v)
+
+
+def feathers(v, kind):
+    rng = random.Random(1060 + v + (10 if kind == "russet" else 0))
+    b = Builder()
+    m = "FeatherWhite" if kind == "white" else "FeatherRusset"
+    for k in range(3):
+        x, y = inside(rng, mx=0.18, near=0.2, far=0.34)
+        a = rng.uniform(0, math.pi)
+        part = 0.14
+        for s in range(3):                                               # a feather: tapering flat segments
+            t = (s - 1) * part * 0.7
+            b.box((x + math.cos(a) * t, y + math.sin(a) * t, 0.01), (part * 0.8, 0.075 - s * 0.017, 0.016), m, rot_z=a)
+        b.box((x, y, 0.02), (part * 2.2, 0.014, 0.012), "FeatherQuill", rot_z=a)
+    return b.build("decal_feathers_%s_%d" % (kind, v))
+
+
+def tickets(v):
+    rng = random.Random(1080 + v)
+    b = Builder()
+    for k in range(2):
+        x, y = inside(rng, mx=0.16, near=0.18, far=0.3)
+        a = rng.uniform(-0.6, 0.6)
+        b.box((x, y, 0.006), (0.22, 0.11, 0.01), "Ticket", rot_z=a)
+        b.box((x + math.cos(a) * 0.085, y + math.sin(a) * 0.085, 0.011), (0.05, 0.11, 0.008), "TicketRed", rot_z=a)
+    return b.build("decal_tickets_%d" % v)
+
+
+def tracks(v):
+    """Chicken footprints: three-toed impressions in a line."""
+    b = Builder()
+    for k in range(3):
+        x = 0.14 + k * 0.19
+        y = 0.2 + k * 0.2 + (k % 2) * 0.08
+        for a in (-0.6, 0.0, 0.6):
+            stroke(b, [(x, y), (x + math.sin(a) * 0.09, y + math.cos(a) * 0.11)], 0.035, "Track", z=0.002, h=0.004)
+        stroke(b, [(x, y), (x, y - 0.06)], 0.035, "Track", z=0.002, h=0.004)
+    return b.build("decal_tracks_%d" % v)
+
+
+def litter_cup():
+    b = Builder()
+    for i in range(4):                                                   # striped paper cup on its side
+        b.box((0.2 + i * 0.07, 0.4, 0.07), (0.07, 0.16, 0.14), "BoxRed" if i % 2 == 0 else "BoxWhite", bevel=0.015)
+    b.blob((0.48, 0.4, 0.07), (0.03, 0.08, 0.07), "Socket")             # its open mouth
+    return b.build("decal_litter_cup")
+
+
+def litter_wrapper():
+    rng = random.Random(1100)
+    b = Builder()
+    for k in range(6):
+        b.blob((0.32 + rng.uniform(-0.1, 0.1), 0.4 + rng.uniform(-0.08, 0.08), 0.04),
+               (0.08, 0.07, 0.045), "Wrapper" if k % 2 else "WrapperDark")
+    return b.build("decal_litter_wrapper")
+
+
+def drumsticks():
+    b = Builder()
+    for (x, y, a) in ((0.14, 0.32, 0.5), (0.3, 0.18, -0.2)):
+        bone(b, (x, y), (x + math.cos(a) * 0.28, y + math.sin(a) * 0.28), 0.028)
+        b.blob((x + math.cos(a) * 0.28, y + math.sin(a) * 0.28, 0.05), (0.07, 0.06, 0.05), "BoneDark")
+    return b.build("decal_drumsticks")
+
+
+def park_tufts(v):
+    rng = random.Random(1120 + v)
+    b = Builder()
+    for k in range(3 + v % 2):
+        x, y = inside(rng, mx=0.14, near=0.18, far=0.34)
+        for c in range(4):
+            b.blob((x + rng.uniform(-0.05, 0.05), y + rng.uniform(-0.05, 0.05), 0.04),
+                   (0.05, 0.05, 0.07), "GrassTuft")
+    return b.build("decal_park_tufts_%d" % v)
+
+
+def balloon(v):
+    b = Builder()
+    m = ["BalloonRed", "BalloonYellow", "BalloonBlue", "BalloonPink"][v]
+    b.blob((TILE_W / 2, TILE_D * 0.45, 0.05), (0.13, 0.15, 0.07), m, subdiv=2)        # a half-deflated balloon
+    b.blob((TILE_W / 2 - 0.04, TILE_D * 0.47, 0.11), (0.035, 0.03, 0.015), "BalloonShine")
+    b.cone((TILE_W / 2, TILE_D * 0.3, 0.0), 0.025, 0.03, m)              # knot
+    stroke(b, [(TILE_W / 2, TILE_D * 0.28), (TILE_W / 2 + 0.06, 0.12), (TILE_W / 2 - 0.02, 0.04)], 0.016, "String",
+           z=0.005, h=0.006)
+    return b.build("decal_balloon_%d" % v)
+
+
+# cell (col, row) of the atlas -> (glb name, footprint cells)
+DECALS_DUNGEON = {
+    (0, 0): ("decal_moss_tuft_0", (1, 1)), (1, 0): ("decal_moss_tuft_1", (1, 1)),
+    (2, 0): ("decal_moss_tuft_2", (1, 1)), (3, 0): ("decal_moss_tuft_3", (1, 1)),
+    (4, 0): ("decal_moss_patch", (2, 2)),
+    (6, 0): ("decal_wall_moss_0", (1, 1)), (7, 0): ("decal_wall_moss_1", (1, 1)),
+    (0, 1): ("decal_blood_splat_0", (1, 1)), (1, 1): ("decal_blood_splat_1", (1, 1)),
+    (2, 1): ("decal_blood_splat_2", (1, 1)), (3, 1): ("decal_blood_smear", (1, 1)),
+    (6, 1): ("decal_blood_pool", (2, 1)),
+    (0, 2): ("decal_crack_0", (1, 1)), (1, 2): ("decal_crack_1", (1, 1)),
+    (2, 2): ("decal_crack_2", (1, 1)), (3, 2): ("decal_crack_3", (1, 1)),
+    (4, 2): ("decal_puddle_dungeon", (2, 1)),
+    (7, 2): ("decal_skull", (1, 1)),
+    (0, 3): ("decal_loose_bones_0", (1, 1)), (1, 3): ("decal_loose_bones_1", (1, 1)),
+    (2, 3): ("decal_chain", (2, 1)),
+    (4, 3): ("decal_rubble_0", (1, 1)), (5, 3): ("decal_rubble_1", (1, 1)),
+    (6, 3): ("decal_rubble_2", (1, 1)), (7, 3): ("decal_rubble_3", (1, 1)),
+    (0, 4): ("decal_bone_pile", (3, 2)),
+    (3, 4): ("decal_bone_pile", (3, 2)),          # the left-corner pile: the bake mirrors it
+}
+DECALS_PARK = {
+    (0, 0): ("decal_flowers_0", (1, 1)), (1, 0): ("decal_flowers_1", (1, 1)),
+    (2, 0): ("decal_flowers_2", (1, 1)), (3, 0): ("decal_flowers_3", (1, 1)),
+    (4, 0): ("decal_popcorn_0", (1, 1)), (5, 0): ("decal_popcorn_1", (1, 1)),
+    (6, 0): ("decal_confetti_0", (1, 1)), (7, 0): ("decal_confetti_1", (1, 1)),
+    (0, 1): ("decal_feathers_white_0", (1, 1)), (1, 1): ("decal_feathers_white_1", (1, 1)),
+    (2, 1): ("decal_feathers_russet_0", (1, 1)), (3, 1): ("decal_feathers_russet_1", (1, 1)),
+    (4, 1): ("decal_tickets_0", (1, 1)), (5, 1): ("decal_tickets_1", (1, 1)),
+    (6, 1): ("decal_tracks_0", (1, 1)), (7, 1): ("decal_tracks_1", (1, 1)),
+    (0, 2): ("decal_pathcrack_0", (1, 1)), (1, 2): ("decal_pathcrack_1", (1, 1)),
+    (2, 2): ("decal_puddle_park", (2, 1)),
+    (4, 2): ("decal_litter_cup", (1, 1)), (5, 2): ("decal_litter_wrapper", (1, 1)),
+    (6, 2): ("decal_drumsticks", (1, 1)),
+    (0, 3): ("decal_park_tufts_0", (1, 1)), (1, 3): ("decal_park_tufts_1", (1, 1)),
+    (2, 3): ("decal_park_tufts_2", (1, 1)), (3, 3): ("decal_park_tufts_3", (1, 1)),
+    (4, 3): ("decal_balloon_0", (1, 1)), (5, 3): ("decal_balloon_1", (1, 1)),
+    (6, 3): ("decal_balloon_2", (1, 1)), (7, 3): ("decal_balloon_3", (1, 1)),
+}
+
+
+def build_decals():
+    for v in range(4):
+        export(moss_tuft(v), "decal_moss_tuft_%d" % v)
+        export(crack(v), "decal_crack_%d" % v)
+        export(rubble(v), "decal_rubble_%d" % v)
+        export(flowers(v), "decal_flowers_%d" % v)
+        export(park_tufts(v), "decal_park_tufts_%d" % v)
+        export(balloon(v), "decal_balloon_%d" % v)
+    export(moss_patch(), "decal_moss_patch")
+    for v in range(2):
+        export(wall_moss(v), "decal_wall_moss_%d" % v)
+        export(loose_bones(v), "decal_loose_bones_%d" % v)
+        export(popcorn(v), "decal_popcorn_%d" % v)
+        export(confetti(v), "decal_confetti_%d" % v)
+        export(feathers(v, "white"), "decal_feathers_white_%d" % v)
+        export(feathers(v, "russet"), "decal_feathers_russet_%d" % v)
+        export(tickets(v), "decal_tickets_%d" % v)
+        export(tracks(v), "decal_tracks_%d" % v)
+        export(crack(v, "PathCrack"), "decal_pathcrack_%d" % v)
+    for v in range(3):
+        export(blood_splat(v), "decal_blood_splat_%d" % v)
+    export(blood_smear(), "decal_blood_smear")
+    export(blood_pool(), "decal_blood_pool")
+    export(puddle("decal_puddle_dungeon"), "decal_puddle_dungeon")
+    export(puddle("decal_puddle_park"), "decal_puddle_park")
+    b = Builder()
+    skull(b, TILE_W / 2, TILE_D * 0.5, 2.1)
+    export(b.build("decal_skull"), "decal_skull")
+    export(chain(), "decal_chain")
+    export(bone_pile(), "decal_bone_pile")
+    export(litter_cup(), "decal_litter_cup")
+    export(litter_wrapper(), "decal_litter_wrapper")
+    export(drumsticks(), "decal_drumsticks")
+
+
 # ------------------------------------------------------------------
 def main():
     reset()
@@ -354,6 +800,11 @@ def main():
     export(park_hedge(), "park_hedge")
     export(park_fence(), "park_fence")
     export(park_fence_side(), "park_fence_side")
+    export(pillar(False), "pillar")
+    export(pillar(True), "pillar_broken")
+    for side in ("top", "bottom", "left", "right"):
+        export(curb(side), "curb_" + side)
+    build_decals()
 
 
 main()

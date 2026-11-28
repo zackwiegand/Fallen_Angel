@@ -237,3 +237,11 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   && godot --path . -s tools/bake_tiles.gd && godot --headless --path . --import && godot --headless --path . -s
   tools/wire_tile_normals.gd. Old procedural art: tools/build_dungeon.gd / build_park.gd `art`.
 - Lighting + 3D world round done (drafts for approval): 3D tiles + normal maps, 3D doors, torches/braziers, lit stage + strings.
+- 3D decals (Blender, decal fork): every decal cell of assets/env/dungeon_decals.png + park_decals.png is rendered
+  from a small 3D model (blender/tiles/build_tiles.py `decal_*`, layouts DECALS_DUNGEON / DECALS_PARK, mirrored in
+  tools/bake_tiles.gd) with normal maps (*_decals_n.png) wired as CanvasTextures (*_decals_lit.tres) into both
+  TileSets (sources 1 + 3). Raised objects get a 1 px outline; stains/cracks/water stay flat with a wet sheen.
+  Contact-shadow cells keep their pixels. Also from 3D now: dungeon pillar cells (cols 4-7 rows 8-12) and park
+  curbs (row 4 cols 4-7). Re-bake: blender -b -P blender/tiles/build_tiles.py && godot --headless --path . --import
+  && godot --path . -s tools/bake_tiles.gd [-- tiles|decals] && godot --headless --path . -s tools/wire_tile_normals.gd
+  (decor scenes in scenes/decor/ + pillar props use the PNG regions directly: they pick up the new art, unlit-normal).

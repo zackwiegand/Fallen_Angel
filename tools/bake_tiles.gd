@@ -3,8 +3,9 @@ extends SceneTree
 ## (ortho, 38 deg down, METRES_PER_PX) and toon materials, into the SAME atlas layouts the TileSets use:
 ##   assets/env/dungeon_tiles.png + dungeon_tiles_n.png      (layout: tools/build_dungeon.gd header)
 ##   assets/env/park_tiles.png    + park_tiles_n.png         (layout: tools/build_park.gd header)
-## Cells it doesn't re-render (dungeon pillars, park curbs) keep their current pixels (flat normals).
-## Needs a window (3D rendering):  godot --path . -s tools/bake_tiles.gd
+## Needs a window (3D rendering):  godot --path . -s tools/bake_tiles.gd [-- tiles | decals]
+## Also the decal atlases (assets/env/{dungeon,park}_decals.png + _n.png, layouts in the build_dungeon / build_park
+## headers) and the dungeon pillar + park curb cells.
 ## Seams: every block is rendered as 3x3 copies one period apart and the middle is kept, so pieces that straddle
 ## a block edge (and their height spilling into the next row on screen) are completed by the neighbour copy.
 ## Normal maps (for 2D lights, CanvasTexture.normal_texture): RGB = (right, UP on screen, toward the viewer) * 0.5
@@ -51,7 +52,97 @@ const TILE_PALETTE := {
 	"HedgeTop": [Vector3(0.006, 0.014, 0.004), Vector3(0.017, 0.038, 0.011), Vector3(0.040, 0.082, 0.024), FACE],
 	"Iron": [Vector3(0.006, 0.006, 0.008), Vector3(0.020, 0.020, 0.026), Vector3(0.060, 0.060, 0.075), FACE],
 	"Gold": [Vector3(0.2, 0.09, 0.0), Vector3(0.6, 0.36, 0.03), Vector3(1.0, 0.8, 0.25), FACE],
+	# pillars + curbs
+	"PillarBreak": [Vector3(0.03, 0.028, 0.036), Vector3(0.085, 0.08, 0.1), Vector3(0.17, 0.16, 0.19), FACE],
+	"Curb": [Vector3(0.014, 0.013, 0.017), Vector3(0.045, 0.042, 0.052), Vector3(0.11, 0.105, 0.125), GROUND],
+	# decals: dungeon
+	"MossLite": [Vector3(0.012, 0.026, 0.007), Vector3(0.03, 0.06, 0.016), Vector3(0.06, 0.11, 0.03), GROUND],
+	"Blood": [Vector3(0.03, 0.002, 0.003), Vector3(0.075, 0.006, 0.007), Vector3(0.13, 0.014, 0.012), GROUND],
+	"BloodWet": [Vector3(0.12, 0.02, 0.02), Vector3(0.28, 0.06, 0.05), Vector3(0.5, 0.2, 0.16), GROUND],
+	"Crack": [Vector3(0.001, 0.001, 0.002), Vector3(0.003, 0.003, 0.004), Vector3(0.006, 0.005, 0.007), GROUND],
+	"WaterDeep": [Vector3(0.004, 0.006, 0.01), Vector3(0.008, 0.012, 0.02), Vector3(0.016, 0.024, 0.036), GROUND],
+	"Water": [Vector3(0.01, 0.016, 0.028), Vector3(0.022, 0.034, 0.055), Vector3(0.045, 0.065, 0.1), GROUND],
+	"WaterSheen": [Vector3(0.08, 0.1, 0.14), Vector3(0.16, 0.2, 0.26), Vector3(0.3, 0.36, 0.45), GROUND],
+	"Bone": [Vector3(0.09, 0.08, 0.055), Vector3(0.3, 0.27, 0.19), Vector3(0.62, 0.57, 0.42), Vector2(0.45, 0.8)],
+	"BoneDark": [Vector3(0.03, 0.026, 0.018), Vector3(0.09, 0.08, 0.055), Vector3(0.19, 0.17, 0.12), Vector2(0.45, 0.8)],
+	"Socket": [Vector3(0.002, 0.002, 0.002), Vector3(0.004, 0.003, 0.003), Vector3(0.008, 0.006, 0.006), GROUND],
+	"RubbleStone": [Vector3(0.015, 0.014, 0.018), Vector3(0.048, 0.044, 0.056), Vector3(0.11, 0.1, 0.125), Vector2(0.45, 0.8)],
+	"RubbleDark": [Vector3(0.008, 0.007, 0.01), Vector3(0.025, 0.022, 0.03), Vector3(0.06, 0.055, 0.07), Vector2(0.45, 0.8)],
+	# decals: park
+	"Stem": [Vector3(0.006, 0.02, 0.004), Vector3(0.018, 0.05, 0.01), Vector3(0.04, 0.1, 0.02), GROUND],
+	"PetalRed": [Vector3(0.12, 0.005, 0.004), Vector3(0.4, 0.02, 0.015), Vector3(0.75, 0.08, 0.05), GROUND],
+	"PetalRedLite": [Vector3(0.4, 0.06, 0.03), Vector3(0.8, 0.2, 0.1), Vector3(1.0, 0.45, 0.3), GROUND],
+	"PetalYellow": [Vector3(0.2, 0.1, 0.0), Vector3(0.55, 0.35, 0.02), Vector3(0.9, 0.7, 0.12), GROUND],
+	"PetalYellowLite": [Vector3(0.5, 0.35, 0.05), Vector3(0.9, 0.7, 0.2), Vector3(1.0, 0.92, 0.5), GROUND],
+	"PetalWhite": [Vector3(0.18, 0.18, 0.17), Vector3(0.45, 0.44, 0.41), Vector3(0.8, 0.79, 0.74), GROUND],
+	"PetalWhiteLite": [Vector3(0.4, 0.4, 0.38), Vector3(0.8, 0.8, 0.76), Vector3(1.0, 1.0, 0.96), GROUND],
+	"Popcorn": [Vector3(0.2, 0.17, 0.08), Vector3(0.6, 0.53, 0.3), Vector3(0.92, 0.86, 0.62), Vector2(0.45, 0.8)],
+	"PopcornDark": [Vector3(0.12, 0.07, 0.01), Vector3(0.38, 0.24, 0.04), Vector3(0.65, 0.45, 0.12), Vector2(0.45, 0.8)],
+	"BoxRed": [Vector3(0.1, 0.005, 0.005), Vector3(0.35, 0.02, 0.02), Vector3(0.65, 0.07, 0.05), Vector2(0.45, 0.8)],
+	"BoxWhite": [Vector3(0.2, 0.2, 0.19), Vector3(0.55, 0.55, 0.52), Vector3(0.85, 0.85, 0.8), Vector2(0.45, 0.8)],
+	"ConfettiRed": [Vector3(0.3, 0.02, 0.02), Vector3(0.6, 0.05, 0.04), Vector3(0.9, 0.15, 0.1), GROUND],
+	"ConfettiYellow": [Vector3(0.4, 0.28, 0.02), Vector3(0.8, 0.6, 0.08), Vector3(1.0, 0.85, 0.25), GROUND],
+	"ConfettiBlue": [Vector3(0.02, 0.1, 0.3), Vector3(0.05, 0.25, 0.6), Vector3(0.15, 0.45, 0.9), GROUND],
+	"ConfettiPink": [Vector3(0.3, 0.05, 0.2), Vector3(0.65, 0.15, 0.45), Vector3(0.95, 0.4, 0.75), GROUND],
+	"FeatherWhite": [Vector3(0.2, 0.19, 0.17), Vector3(0.5, 0.48, 0.43), Vector3(0.85, 0.83, 0.76), GROUND],
+	"FeatherRusset": [Vector3(0.08, 0.02, 0.004), Vector3(0.25, 0.07, 0.012), Vector3(0.5, 0.17, 0.04), GROUND],
+	"FeatherQuill": [Vector3(0.3, 0.28, 0.22), Vector3(0.6, 0.57, 0.48), Vector3(0.9, 0.88, 0.8), GROUND],
+	"Ticket": [Vector3(0.25, 0.15, 0.01), Vector3(0.6, 0.42, 0.04), Vector3(0.9, 0.72, 0.15), GROUND],
+	"TicketRed": [Vector3(0.15, 0.01, 0.01), Vector3(0.4, 0.03, 0.03), Vector3(0.7, 0.1, 0.07), GROUND],
+	"Track": [Vector3(0.006, 0.004, 0.002), Vector3(0.012, 0.008, 0.005), Vector3(0.02, 0.014, 0.009), GROUND],
+	"PathCrack": [Vector3(0.006, 0.004, 0.003), Vector3(0.01, 0.007, 0.005), Vector3(0.016, 0.011, 0.008), GROUND],
+	"Wrapper": [Vector3(0.3, 0.22, 0.01), Vector3(0.7, 0.55, 0.05), Vector3(1.0, 0.85, 0.25), Vector2(0.45, 0.8)],
+	"WrapperDark": [Vector3(0.12, 0.08, 0.005), Vector3(0.35, 0.24, 0.02), Vector3(0.6, 0.45, 0.08), Vector2(0.45, 0.8)],
+	"BalloonRed": [Vector3(0.12, 0.006, 0.005), Vector3(0.45, 0.03, 0.025), Vector3(0.85, 0.12, 0.08), Vector2(0.45, 0.8)],
+	"BalloonYellow": [Vector3(0.25, 0.15, 0.0), Vector3(0.65, 0.45, 0.03), Vector3(0.95, 0.8, 0.2), Vector2(0.45, 0.8)],
+	"BalloonBlue": [Vector3(0.01, 0.06, 0.2), Vector3(0.04, 0.2, 0.55), Vector3(0.15, 0.45, 0.9), Vector2(0.45, 0.8)],
+	"BalloonPink": [Vector3(0.2, 0.03, 0.12), Vector3(0.55, 0.12, 0.38), Vector3(0.9, 0.4, 0.7), Vector2(0.45, 0.8)],
+	"BalloonShine": [Vector3(0.6, 0.6, 0.6), Vector3(0.9, 0.9, 0.9), Vector3(1.0, 1.0, 1.0), GROUND],
+	"String": [Vector3(0.2, 0.2, 0.19), Vector3(0.45, 0.45, 0.42), Vector3(0.7, 0.7, 0.66), GROUND],
 }
+
+## Decal atlas cells (col, row) -> [glb, footprint cells, outline?]: must match blender/tiles/build_tiles.py
+## DECALS_*. Raised objects get a 1 px dark outline (like the characters); flat stains / cracks / water don't.
+const DECALS_DUNGEON := {
+	Vector2i(0, 0): ["decal_moss_tuft_0", Vector2i(1, 1), false], Vector2i(1, 0): ["decal_moss_tuft_1", Vector2i(1, 1), false],
+	Vector2i(2, 0): ["decal_moss_tuft_2", Vector2i(1, 1), false], Vector2i(3, 0): ["decal_moss_tuft_3", Vector2i(1, 1), false],
+	Vector2i(4, 0): ["decal_moss_patch", Vector2i(2, 2), false],
+	Vector2i(6, 0): ["decal_wall_moss_0", Vector2i(1, 1), false], Vector2i(7, 0): ["decal_wall_moss_1", Vector2i(1, 1), false],
+	Vector2i(0, 1): ["decal_blood_splat_0", Vector2i(1, 1), false], Vector2i(1, 1): ["decal_blood_splat_1", Vector2i(1, 1), false],
+	Vector2i(2, 1): ["decal_blood_splat_2", Vector2i(1, 1), false], Vector2i(3, 1): ["decal_blood_smear", Vector2i(1, 1), false],
+	Vector2i(6, 1): ["decal_blood_pool", Vector2i(2, 1), false],
+	Vector2i(0, 2): ["decal_crack_0", Vector2i(1, 1), false], Vector2i(1, 2): ["decal_crack_1", Vector2i(1, 1), false],
+	Vector2i(2, 2): ["decal_crack_2", Vector2i(1, 1), false], Vector2i(3, 2): ["decal_crack_3", Vector2i(1, 1), false],
+	Vector2i(4, 2): ["decal_puddle_dungeon", Vector2i(2, 1), false],
+	Vector2i(7, 2): ["decal_skull", Vector2i(1, 1), true],
+	Vector2i(0, 3): ["decal_loose_bones_0", Vector2i(1, 1), true], Vector2i(1, 3): ["decal_loose_bones_1", Vector2i(1, 1), true],
+	Vector2i(2, 3): ["decal_chain", Vector2i(2, 1), true],
+	Vector2i(4, 3): ["decal_rubble_0", Vector2i(1, 1), true], Vector2i(5, 3): ["decal_rubble_1", Vector2i(1, 1), true],
+	Vector2i(6, 3): ["decal_rubble_2", Vector2i(1, 1), true], Vector2i(7, 3): ["decal_rubble_3", Vector2i(1, 1), true],
+	Vector2i(0, 4): ["decal_bone_pile", Vector2i(3, 2), true],
+	Vector2i(3, 4): ["decal_bone_pile", Vector2i(3, 2), true, "mirror"],
+}
+const DECALS_PARK := {
+	Vector2i(0, 0): ["decal_flowers_0", Vector2i(1, 1), true], Vector2i(1, 0): ["decal_flowers_1", Vector2i(1, 1), true],
+	Vector2i(2, 0): ["decal_flowers_2", Vector2i(1, 1), true], Vector2i(3, 0): ["decal_flowers_3", Vector2i(1, 1), true],
+	Vector2i(4, 0): ["decal_popcorn_0", Vector2i(1, 1), true], Vector2i(5, 0): ["decal_popcorn_1", Vector2i(1, 1), true],
+	Vector2i(6, 0): ["decal_confetti_0", Vector2i(1, 1), false], Vector2i(7, 0): ["decal_confetti_1", Vector2i(1, 1), false],
+	Vector2i(0, 1): ["decal_feathers_white_0", Vector2i(1, 1), true], Vector2i(1, 1): ["decal_feathers_white_1", Vector2i(1, 1), true],
+	Vector2i(2, 1): ["decal_feathers_russet_0", Vector2i(1, 1), true], Vector2i(3, 1): ["decal_feathers_russet_1", Vector2i(1, 1), true],
+	Vector2i(4, 1): ["decal_tickets_0", Vector2i(1, 1), true], Vector2i(5, 1): ["decal_tickets_1", Vector2i(1, 1), true],
+	Vector2i(6, 1): ["decal_tracks_0", Vector2i(1, 1), false], Vector2i(7, 1): ["decal_tracks_1", Vector2i(1, 1), false],
+	Vector2i(0, 2): ["decal_pathcrack_0", Vector2i(1, 1), false], Vector2i(1, 2): ["decal_pathcrack_1", Vector2i(1, 1), false],
+	Vector2i(2, 2): ["decal_puddle_park", Vector2i(2, 1), false],
+	Vector2i(4, 2): ["decal_litter_cup", Vector2i(1, 1), true], Vector2i(5, 2): ["decal_litter_wrapper", Vector2i(1, 1), true],
+	Vector2i(6, 2): ["decal_drumsticks", Vector2i(1, 1), true],
+	Vector2i(0, 3): ["decal_park_tufts_0", Vector2i(1, 1), false], Vector2i(1, 3): ["decal_park_tufts_1", Vector2i(1, 1), false],
+	Vector2i(2, 3): ["decal_park_tufts_2", Vector2i(1, 1), false], Vector2i(3, 3): ["decal_park_tufts_3", Vector2i(1, 1), false],
+	Vector2i(4, 3): ["decal_balloon_0", Vector2i(1, 1), true], Vector2i(5, 3): ["decal_balloon_1", Vector2i(1, 1), true],
+	Vector2i(6, 3): ["decal_balloon_2", Vector2i(1, 1), true], Vector2i(7, 3): ["decal_balloon_3", Vector2i(1, 1), true],
+}
+## Contact-shadow cells keep their (semi-transparent) pixels: a shadow has no 3D form to render.
+const KEEP_DUNGEON := [Vector2i(6, 2)]
+const KEEP_PARK := [Vector2i(7, 2)]
 
 const NORMAL_SHADER := """
 shader_type spatial;
@@ -222,6 +313,17 @@ func _bake_dungeon() -> void:
 					atlas.set_pixel(tx * T + T - 1, 192 + row * T + y, OUTLINE)
 				elif row == 2:
 					atlas.set_pixel(tx * T, 192 + row * T + y, OUTLINE)
+	# pillar: 32 x 80 = top (row 12) over a 4-row face (rows 8-11), cols 4-5; broken: 32 x 48, rows 9-11, cols 6-7
+	var pil: Array = await render2([["pillar", Vector3.ZERO, 0, 0]], Vector2i(32, 80), up_target(2, 40))
+	_clear(atlas, nrm, Rect2i(64, 128, 32, 80))
+	_blit(atlas, pil[0], Rect2i(0, 16, 32, 64), Vector2i(64, 128))
+	_blit(nrm, pil[1], Rect2i(0, 16, 32, 64), Vector2i(64, 128))
+	_blit(atlas, pil[0], Rect2i(0, 0, 32, 16), Vector2i(64, 192))
+	_blit(nrm, pil[1], Rect2i(0, 0, 32, 16), Vector2i(64, 192))
+	var brk: Array = await render2([["pillar_broken", Vector3.ZERO, 0, 0]], Vector2i(32, 48), up_target(2, 24))
+	_clear(atlas, nrm, Rect2i(96, 144, 32, 48))
+	_blit(atlas, brk[0], Rect2i(0, 0, 32, 48), Vector2i(96, 144))
+	_blit(nrm, brk[1], Rect2i(0, 0, 32, 48), Vector2i(96, 144))
 	atlas.save_png(ProjectSettings.globalize_path(DUNGEON))
 	nrm.save_png(ProjectSettings.globalize_path(DUNGEON.replace(".png", "_n.png")))
 	print("baked ", DUNGEON)
@@ -285,9 +387,65 @@ func _bake_park() -> void:
 		_clear(atlas, nrm, Rect2i(col * T, 7 * T, T, T))
 		_blit(atlas, side[0], Rect2i(0, 0, T, T), Vector2i(col * T, 7 * T))
 		_blit(nrm, side[1], Rect2i(0, 0, T, T), Vector2i(col * T, 7 * T))
+	# plaza curbs (row 4, cols 4-7: top, bottom, left, right), transparent around the stone
+	var sides := ["top", "bottom", "left", "right"]
+	for i in 4:
+		var r: Array = await render2([["curb_" + sides[i], Vector3.ZERO, 0, 0]], Vector2i(T, T), floor_target(one))
+		_clear(atlas, nrm, Rect2i((4 + i) * T, 4 * T, T, T))
+		_blit(atlas, r[0], Rect2i(0, 0, T, T), Vector2i((4 + i) * T, 4 * T))
+		_blit(nrm, r[1], Rect2i(0, 0, T, T), Vector2i((4 + i) * T, 4 * T))
 	atlas.save_png(ProjectSettings.globalize_path(PARK))
 	nrm.save_png(ProjectSettings.globalize_path(PARK.replace(".png", "_n.png")))
 	print("baked ", PARK)
+
+
+# ------------------------------------------------------------------ decals
+## One decal atlas: every cell rendered from its 3D model (footprint-sized canvas, ground-aligned), raised
+## objects outlined, the contact-shadow cells kept, + its normal map.
+func _bake_decals(path: String, size: Vector2i, cells: Dictionary, keep: Array) -> void:
+	var old := _load_or(path, size)
+	var atlas := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var nrm := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	nrm.fill(Color(0.5, 0.5, 1.0, 0.0))
+	for cell: Vector2i in keep:
+		_blit(atlas, old, Rect2i(cell * T, Vector2i(T, T)), cell * T)
+		nrm.fill_rect(Rect2i(cell * T, Vector2i(T, T)), FLAT_N)
+	for cell: Vector2i in cells:
+		var d: Array = cells[cell]
+		var foot: Vector2i = d[1]
+		var r: Array = await render2([[d[0], Vector3.ZERO, 0, 0]], foot * T, floor_target(foot))
+		var a: Image = r[0]
+		var n: Image = r[1]
+		if d.size() > 3 and d[3] == "mirror":
+			a.flip_x()
+			n.flip_x()
+			for y in n.get_height():                          # a mirrored normal points the other way in x
+				for x in n.get_width():
+					var c := n.get_pixel(x, y)
+					if c.a > 0.0:
+						n.set_pixel(x, y, Color(1.0 - c.r, c.g, c.b, c.a))
+		if d[2]:
+			_outline(a, n)
+		_blit(atlas, a, Rect2i(Vector2i.ZERO, foot * T), cell * T)
+		_blit(nrm, n, Rect2i(Vector2i.ZERO, foot * T), cell * T)
+	atlas.save_png(ProjectSettings.globalize_path(path))
+	nrm.save_png(ProjectSettings.globalize_path(path.replace(".png", "_n.png")))
+	print("baked ", path)
+
+
+## 1 px dark outline around the opaque pixels (inside the image bounds).
+func _outline(a: Image, n: Image) -> void:
+	var src := a.duplicate() as Image
+	for y in a.get_height():
+		for x in a.get_width():
+			if src.get_pixel(x, y).a > 0.5:
+				continue
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := Vector2i(x, y) + o
+				if q.x >= 0 and q.y >= 0 and q.x < a.get_width() and q.y < a.get_height() and src.get_pixelv(q).a > 0.5:
+					a.set_pixel(x, y, OUTLINE)
+					n.set_pixel(x, y, FLAT_N)
+					break
 
 
 func _clear(a: Image, n: Image, r: Rect2i) -> void:
@@ -346,6 +504,11 @@ func _run() -> void:
 			var c := probe.get_pixel(x, y)
 			mean += Vector3(c.r, c.g, c.b)
 	print("normal probe (expect ~0.5, 0.5, 1.0): ", mean / (T * T))
-	await _bake_dungeon()
-	await _bake_park()
+	var only := OS.get_cmdline_user_args()                   # e.g. -- decals   (default: everything)
+	if only.is_empty() or "tiles" in only:
+		await _bake_dungeon()
+		await _bake_park()
+	if only.is_empty() or "decals" in only:
+		await _bake_decals("res://assets/env/dungeon_decals.png", Vector2i(128, 128), DECALS_DUNGEON, KEEP_DUNGEON)
+		await _bake_decals("res://assets/env/park_decals.png", Vector2i(128, 64), DECALS_PARK, KEEP_PARK)
 	quit()
