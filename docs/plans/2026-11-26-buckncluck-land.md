@@ -245,3 +245,10 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   curbs (row 4 cols 4-7). Re-bake: blender -b -P blender/tiles/build_tiles.py && godot --headless --path . --import
   && godot --path . -s tools/bake_tiles.gd [-- tiles|decals] && godot --headless --path . -s tools/wire_tile_normals.gd
   (decor scenes in scenes/decor/ + pillar props use the PNG regions directly: they pick up the new art, unlit-normal).
+- 3D props round 3 (24bc99a): pillar / pillar_broken / dummy / decor (bone piles, skull, chain, blood_pool, puddle,
+  moss_patch) / portal ring now 3D (blender/dungeon/dungeon_props.py -> assets/dungeon/props, same scene paths).
+  Dummy = PropModel child "Model" (dummy.gd flashes via the outline shader, orange modulate for burn). Portal adds a
+  PropModel ring (RING_* in metres mirrored from dungeon_props.py) and draws only the vortex. Drafts awaiting approval
+  (Map Kit only): scenes/dungeon/props/{crate,crate_stack,barrel,cobweb,bookshelf_broken,chains_hanging},
+  scenes/park/props/{balloon_cart,ticket_booth,cotton_candy_stand} (blender/park/dressing.py). Galleries:
+  build/shots/gallery_{dungeon,decor,park}.png.
