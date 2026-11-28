@@ -17,8 +17,17 @@ const HURT_FLASH_S := 0.25
 const NOTE_COLORS := [Color("ff5a4a"), Color("ff9a2a"), Color("ffd84a"), Color("8ae05a"),
 		Color("4ad8c8"), Color("5aa0ff"), Color("a87aff"), Color("ff7ad8")]
 
-@export var walk_speed := 1.4          # metres / second on the ground
+@export var walk_speed := 2.0          # metres / second on the ground (the walk clip is retimed to match its stride)
 @export var run_speed := 4.5           # ~3.2x walk; the sprint clip's stride is sized for it (export_gltf RUN_SPEED)
+## Movement feel (ease-out, "Game Feel" ADSR): velocity eases toward the input's target speed, fast at first then
+## settling (exponential, per second); stopping is a touch softer than starting, so the rocker glides a few px
+## into a stop instead of halting dead. Facing still turns instantly (crisp, readable). Ground m/s.
+@export var accel_rate := 16.0         # 1/s: ~63% of top speed in 1/rate s, ~95% in 3/rate
+@export var decel_rate := 11.0         # 1/s: slide ~ speed / rate m when letting go
+@export var brake_rate := 20.0         # 1/s: a swing / strum / cast plants the feet (short slide into it)
+@export var turn_rate := 24.0          # 1/s: reversing (input against the motion) bites harder: quick turnarounds
+const SPEED_EPS := 0.02                # m/s: snap to the target speed / to rest within this
+const IDLE_BELOW := 0.35               # m/s: slower than this with no input = idle clip
 ## Dash (Shift, Hades-style): a burst DASH_M long over DASH_S, untouchable while it lasts, afterimages.
 const DASH_M := 3.5
 const DASH_S := 0.2
@@ -48,6 +57,8 @@ var instrument := 0                    # Sfx.INSTRUMENTS index for the note keys
 var octave := 0                        # [ / ] shift the note keys' pitch, -2..+2 (sound only)
 const OCTAVE_RANGE := 2
 var facing := Vector2(0, -1)           # ground direction (x = screen-right, y = away); starts facing camera
+var ground_velocity := Vector2.ZERO    # m/s on the ground (x = right, y = away), eased toward the input
+var lock_on: LockOn                    # L / ; (scripts/lock_on.gd)
 var _gear_index := {}
 var _knockback := Vector2.ZERO         # screen px/s from enemy hits, decays
 var _hurt_flash := 0.0
@@ -99,6 +110,11 @@ func _ready() -> void:
 	for slot in GearCatalog.SLOTS:
 		_gear_index[slot] = 0
 		rig.equip(slot, GearCatalog.ITEMS[slot][0])
+	rig.retime_walk(walk_speed)
+	lock_on = LockOn.new()
+	lock_on.name = "LockOn"
+	lock_on.player = self
+	add_child(lock_on)
 
 
 ## True while running (double-tap); see RUN_TAP_WINDOW / RUN_GRACE.
@@ -116,6 +132,7 @@ func board(r: Node) -> void:
 	ride = r
 	running = false
 	velocity = Vector2.ZERO
+	ground_velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
 	$Feet.set_deferred("disabled", true)
 
@@ -131,8 +148,11 @@ func leave_ride(at: Vector2) -> void:
 func arrive(at: Vector2) -> void:
 	position = at
 	velocity = Vector2.ZERO
+	ground_velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
 	running = false
+	if lock_on:
+		lock_on.release()
 	facing = Vector2(0, -1)
 	rig.face(0.0)
 	rig.set_gait(&"idle")
@@ -168,6 +188,7 @@ func dash() -> void:
 	_dash_dir = g
 	_dash_left = DASH_S
 	_dash_cool = DASH_S + DASH_COOLDOWN_S
+	ground_velocity = g * (run_speed if running else walk_speed)    # come out of the dash moving, not stopped
 	_afterimage_t = 0.0
 	_knockback = Vector2.ZERO
 	rig.play_dash()
@@ -193,19 +214,31 @@ func _physics_process(delta: float) -> void:
 			ride.request_exit(self)
 		return
 	_update_run(input != Vector2.ZERO, delta)   # raw input: holding through an action resumes the run
+	lock_on.update()
 	if rig.is_busy():
 		input = Vector2.ZERO
+	var want := Vector2(input.x, -input.y).normalized() * (run_speed if running else walk_speed)
+	var rate := brake_rate if rig.is_busy() else decel_rate
 	if input != Vector2.ZERO:
+		rate = turn_rate if want.dot(ground_velocity) < 0.0 else accel_rate
+	ground_velocity = want + (ground_velocity - want) * exp(-rate * delta)
+	if ground_velocity.distance_to(want) < SPEED_EPS:
+		ground_velocity = want
+	var locked := lock_on.facing_dir()
+	if locked != Vector2.ZERO and not rig.is_busy():
+		facing = locked                                   # strafe: always face the target
+	elif input != Vector2.ZERO:
 		facing = Vector2(input.x, -input.y).normalized()
-		velocity = ground_to_screen(facing) * (run_speed if running else walk_speed) / METRES_PER_PX
-		# 3D ground direction: right = +X, away from camera = -Z (the model faces +Z at yaw 0)
-		rig.face(atan2(facing.x, -facing.y))
-	else:
-		velocity = Vector2.ZERO
-	rig.set_gait(&"idle" if input == Vector2.ZERO else (&"run" if running else &"walk"))
+	# 3D ground direction: right = +X, away from camera = -Z (the model faces +Z at yaw 0)
+	rig.face(atan2(facing.x, -facing.y))
+	velocity = ground_to_screen(ground_velocity) / METRES_PER_PX
+	var moving := input != Vector2.ZERO or ground_velocity.length() > IDLE_BELOW
+	rig.set_gait(&"idle" if not moving else (&"run" if running else &"walk"))
 	velocity += _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 900.0 * delta)
 	move_and_slide()
+	if get_slide_collision_count() > 0:                  # walls eat the velocity (no gliding into them)
+		ground_velocity = screen_to_ground(get_real_velocity() - _knockback) * METRES_PER_PX
 
 
 func _update_run(held: bool, delta: float) -> void:
@@ -232,6 +265,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("dash"):
 		dash()
 		return
+	if event.is_action_pressed("lock_on"):
+		lock_on.toggle()
+	elif event.is_action_pressed("lock_switch"):
+		lock_on.switch()
 	if event.is_action_pressed("swing"):
 		rig.play_action(&"swing")
 	elif event.is_action_pressed("strum"):
@@ -285,7 +322,7 @@ func _on_anim_event(event: StringName) -> void:
 		&"cast_release":
 			var tip := _tip_ground()
 			var aim := ground_to_screen(facing)                 # auto-aim: at the nearest enemy if any
-			var foe := Targeting.nearest(get_tree(), global_position)
+			var foe := lock_on.target if Targeting.is_valid(lock_on.target) else Targeting.nearest(get_tree(), global_position)
 			if foe:
 				aim = (foe.global_position - (tip[0] as Vector2))
 			var cast := SpellCast.fire(tip[0], tip[1], aim.normalized(), self, sfx)

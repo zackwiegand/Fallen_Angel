@@ -20,7 +20,7 @@ const GAIT_SYNC := [&"walk", &"run"]
 const GAIT_XFADE := 0.18
 const GAIT_MEMORY := 0.35      # a stop shorter than this (e.g. the double-tap gap) keeps the stride phase
 ## Seconds into each baked clip (times from sprite-poc anims.py):
-##   walk: heel strikes at phase 0 and 0.5 of the 1.333 s cycle
+##   walk: heel strikes at phase 0 and 0.5 of the 1.333 s cycle (retime_walk() scales them with the clip)
 ##   strum: the picking hand slams the strings at phase 0.6 (1.0 s clip)
 ##   swing: contact is phase 0.47-0.62 (= seconds); the whoosh peaks SfxSynth.SWING_PEAK after its start
 ##   cast: the thrust releases at phase 0.45 of the 0.857 s clip (export_gltf.py CAST_RELEASE)
@@ -112,6 +112,32 @@ func equip(slot: String, item: Dictionary) -> void:
 ## Snap to the nearest of 8 directions. yaw is the Godot Y rotation; the model faces +Z at 0.
 func face(yaw: float) -> void:
 	rotation.y = snappedf(yaw, PI / 4.0)
+
+
+## The walk clip's stride is sized for this ground speed (sprite-poc's old-man walk). retime_walk() plays it
+## faster for a faster walk: same stride, quicker steps, so the feet stay planted (events scale along).
+const WALK_CLIP_MPS := 1.4
+
+
+## Retime the (shared) walk clip so its stride matches `speed` m/s. Key times scale; done once per clip.
+func retime_walk(speed: float) -> void:
+	var anim := anim_player.get_animation(&"walk")
+	var base_len: float = anim.get_meta(&"base_length", anim.length)
+	var k := WALK_CLIP_MPS / speed                          # new length / clip length
+	var current: float = anim.length / base_len
+	if is_equal_approx(current, k):
+		return
+	var f := k / current
+	anim.set_meta(&"base_length", base_len)
+	for t in anim.get_track_count():
+		var order := range(anim.track_get_key_count(t))
+		if f > 1.0:
+			order.reverse()                                  # stretching: move the last keys first
+		for i: int in order:
+			anim.track_set_key_time(t, i, anim.track_get_key_time(t, i) * f)
+	anim.length = base_len * k
+	var node: AnimationNodeAnimation = (anim_tree.tree_root as AnimationNodeStateMachine).get_node(&"walk")
+	node.timeline_length = anim.length
 
 
 # ---------------------------------------------------------------- animation

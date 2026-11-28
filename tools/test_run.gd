@@ -66,7 +66,7 @@ func _run() -> void:
 	# single press: walk
 	_key(&"move_right", true)
 	await _wait(0.3)
-	_check("single press walks (%.2f m/s)" % _speed(), not p.running and is_equal_approx(_speed(), p.walk_speed))
+	_check("single press walks (%.2f m/s)" % _speed(), not p.running and absf(_speed() - p.walk_speed) < 0.05)
 	_check("walk clip", rig.playback.get_current_node() == &"walk")
 	await _stop()
 
@@ -90,7 +90,7 @@ func _run() -> void:
 	await _wait(0.06)
 	_key(&"move_right", true)
 	await _wait(0.4)
-	_check("double-tap runs (%.2f m/s)" % _speed(), p.running and is_equal_approx(_speed(), p.run_speed))
+	_check("double-tap runs (%.2f m/s)" % _speed(), p.running and absf(_speed() - p.run_speed) < 0.05)
 	_check("run clip", rig.playback.get_current_node() == &"run")
 
 	# keeps running while held, also when changing direction with another arrow held
@@ -105,7 +105,7 @@ func _run() -> void:
 	await _wait(Player.RUN_GRACE * 0.5)
 	_key(&"move_down", true)
 	await _wait(0.3)
-	_check("quick reversal keeps the run", p.running and is_equal_approx(_speed(), p.run_speed))
+	_check("quick reversal keeps the run", p.running and absf(_speed() - p.run_speed) < 0.05)
 
 	# release past the grace: run ends, walking again needs a fresh double-tap
 	_key(&"move_down", false)
@@ -140,7 +140,7 @@ func _run() -> void:
 	await _wait(0.3)
 	rig.play_action(&"swing")
 	await _wait(0.3)
-	_check("swing from run stops movement", rig.playback.get_current_node() == &"swing" and p.velocity == Vector2.ZERO)
+	_check("swing from run stops movement (eased: slows to a stop)", rig.playback.get_current_node() == &"swing" and p.velocity.length() < 1.0)
 	await _wait(1.6)
 	_check("holding through the swing resumes running", p.running and rig.playback.get_current_node() == &"run")
 	await _stop()
