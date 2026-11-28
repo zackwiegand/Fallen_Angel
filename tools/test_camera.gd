@@ -61,13 +61,13 @@ func _run() -> void:
 			player._last_tap.clear()                       # re-pressing an arrow mustn't count as a double-tap
 			_hold(dirs, true)
 			player.running = running                       # set directly (test_run covers the double-tap)
-			for i in 15:                                   # get up to speed
+			for i in 8:                                    # get up to speed (eased: ~0.1 s)
 				await process_frame
 			var steps_x := []
 			var steps_y := []
 			var player_px := []
 			var last: Vector2 = to_window.call(landmark)
-			for i in 45:
+			for i in 25:                                   # short: the faster player mustn't reach a wall
 				await process_frame
 				var w: Vector2 = to_window.call(landmark)
 				steps_x.append(w.x - last.x)

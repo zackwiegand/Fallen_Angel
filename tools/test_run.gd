@@ -1,5 +1,6 @@
 extends SceneTree
-## Headless test: double-tap run, hold keeps running, grace buffer, walk <-> run phase sync.
+## Headless test: double-tap sprint, hold keeps sprinting, grace buffer, run <-> sprint phase sync.
+## (Moving = the run clip at move_speed; "running" = the double-tap sprint.)
 ##   godot --headless --path . -s tools/test_run.gd
 const Player := preload("res://scripts/player.gd")
 
@@ -66,8 +67,8 @@ func _run() -> void:
 	# single press: walk
 	_key(&"move_right", true)
 	await _wait(0.3)
-	_check("single press walks (%.2f m/s)" % _speed(), not p.running and absf(_speed() - p.walk_speed) < 0.05)
-	_check("walk clip", rig.playback.get_current_node() == &"walk")
+	_check("single press moves at move_speed (%.2f m/s)" % _speed(), not p.running and absf(_speed() - p.move_speed) < 0.05)
+	_check("run clip", rig.playback.get_current_node() == &"run")
 	await _stop()
 
 	# two taps too far apart: still a walk
@@ -90,22 +91,22 @@ func _run() -> void:
 	await _wait(0.06)
 	_key(&"move_right", true)
 	await _wait(0.4)
-	_check("double-tap runs (%.2f m/s)" % _speed(), p.running and absf(_speed() - p.run_speed) < 0.05)
-	_check("run clip", rig.playback.get_current_node() == &"run")
+	_check("double-tap runs (%.2f m/s)" % _speed(), p.running and absf(_speed() - p.sprint_speed) < 0.05)
+	_check("run clip", rig.playback.get_current_node() == &"sprint")
 
 	# keeps running while held, also when changing direction with another arrow held
 	_key(&"move_up", true)
 	await _wait(0.1)
 	_key(&"move_right", false)
 	await _wait(0.5)
-	_check("hold keeps running through a direction change", p.running and rig.playback.get_current_node() == &"run")
+	_check("hold keeps running through a direction change", p.running and rig.playback.get_current_node() == &"sprint")
 
 	# quick reversal: let go, press the opposite arrow inside the grace buffer
 	_key(&"move_up", false)
 	await _wait(Player.RUN_GRACE * 0.5)
 	_key(&"move_down", true)
 	await _wait(0.3)
-	_check("quick reversal keeps the run", p.running and absf(_speed() - p.run_speed) < 0.05)
+	_check("quick reversal keeps the run", p.running and absf(_speed() - p.sprint_speed) < 0.05)
 
 	# release past the grace: run ends, walking again needs a fresh double-tap
 	_key(&"move_down", false)
@@ -115,7 +116,7 @@ func _run() -> void:
 	_check("idle after release", rig.playback.get_current_node() == &"idle")
 	_key(&"move_down", true)
 	await _wait(0.3)
-	_check("next press walks", not p.running and rig.playback.get_current_node() == &"walk")
+	_check("next press moves (not sprinting)", not p.running and rig.playback.get_current_node() == &"run")
 
 	# walk -> run keeps the stride: the same foot is forward before and after the double-tap
 	for target: float in [0.45, 0.95]:
@@ -127,7 +128,7 @@ func _run() -> void:
 		for i in 4:
 			await process_frame
 		var after := _foot_lead()
-		_check("walk->run keeps the stride at phase %.2f (lead %+.2f -> %+.2f m)" % [target, before, after],
+		_check("run->sprint keeps the stride at phase %.2f (lead %+.2f -> %+.2f m)" % [target, before, after],
 				p.running and signf(before) == signf(after) and absf(after) > 0.1)
 		await _stop()
 		_key(&"move_down", true)
@@ -142,7 +143,7 @@ func _run() -> void:
 	await _wait(0.3)
 	_check("swing from run stops movement (eased: slows to a stop)", rig.playback.get_current_node() == &"swing" and p.velocity.length() < 1.0)
 	await _wait(1.6)
-	_check("holding through the swing resumes running", p.running and rig.playback.get_current_node() == &"run")
+	_check("holding through the swing resumes running", p.running and rig.playback.get_current_node() == &"sprint")
 	await _stop()
 
 	print("FAILURES: ", fails.size())

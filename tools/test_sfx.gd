@@ -31,11 +31,11 @@ func _run() -> void:
 		log.clear()
 		start[0] = Time.get_ticks_msec()
 		if test[0] == "walk":
-			Input.action_press("move_right")
+			Input.action_press("move_left")
 		else:
 			rig.play_action(StringName(test[0]))
 		await create_timer(test[1]).timeout
-		Input.action_release("move_right")
+		Input.action_release("move_left")
 		await create_timer(0.4).timeout
 		print(test[0], " events (s after start): ", log)
 	quit()

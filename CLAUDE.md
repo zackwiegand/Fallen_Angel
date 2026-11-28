@@ -128,13 +128,15 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   (`tools/door_shots.gd -- <dir> [dungeon|park]` shows the walk-through).
 - Rendering scale: METRES_PER_PX = 3/68 (rocker ~68 px; was 3/80) in player.gd + ground.gd.
 - Movement feel (2026-11-28, research: Swink ADSR / ease-out curves, "Game Feel Tips III", CritPoints lock-on):
-  `player.ground_velocity` (m/s) eases toward the input target, exponential: `accel_rate` 16, `decel_rate` 11
-  (short glide), `turn_rate` 24 (reversals), `brake_rate` 20 (actions plant the feet); facing still snaps at once.
-  Walk 2.0 m/s: `RockerRig.retime_walk()` scales the shared walk clip's keys (same stride, quicker steps).
+  `player.ground_velocity` (m/s) eases toward the input target, exponential: `accel_rate` 30, `decel_rate` 20
+  (short glide), `turn_rate` 40 (reversals), `brake_rate` 28 (actions plant the feet); facing still snaps at once.
+  **Speeds (user: "faster"):** moving = the run clip at `move_speed` 4.5 m/s; double-tap = sprint, `sprint_speed`
+  6.0 m/s (a code copy of run, `RockerRig._make_sprint`, retimed by `RockerRig.retime(clip, mps)`: same stride,
+  quicker steps, events scale). The hunched walk clip is no longer used for moving.
   **Lock-on** (`scripts/lock_on.gd`, marker `scripts/fx/lock_marker.gd`): L toggles (nearest enemy), ; = next
   clockwise; the target changes only on ; or when it dies / sleeps (nearest takes over, none = release), so
-  crowds can't flip it. While locked you face it (strafe), swings land on it, fireballs aim at it. Walk clip plays
-  while strafing / backing (no strafe clip yet). `Targeting.candidates/is_valid`. `tools/test_lock.gd`.
+  crowds can't flip it. While locked you face it (strafe), swings land on it, fireballs aim at it. The run clip
+  plays while strafing / backing (no strafe clip yet). `Targeting.candidates/is_valid`. `tools/test_lock.gd`.
 - Movement: run 4.5 m/s (sprint clip), **dash** on Shift (`player.dash()`: 3.5 m / 0.2 s, i-frames, 0.35 s cooldown,
   `dash` clip, afterimages; `tools/test_dash.gd`). Swing shows its hitbox (`scripts/fx/swing_arc.gd`).
   **Spells auto-aim unless a spell says otherwise**: `Targeting.nearest()`; fireballs launch at + home on the nearest

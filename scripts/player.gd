@@ -17,15 +17,18 @@ const HURT_FLASH_S := 0.25
 const NOTE_COLORS := [Color("ff5a4a"), Color("ff9a2a"), Color("ffd84a"), Color("8ae05a"),
 		Color("4ad8c8"), Color("5aa0ff"), Color("a87aff"), Color("ff7ad8")]
 
-@export var walk_speed := 2.0          # metres / second on the ground (the walk clip is retimed to match its stride)
-@export var run_speed := 4.5           # ~3.2x walk; the sprint clip's stride is sized for it (export_gltf RUN_SPEED)
+## Ground speeds (m/s). Moving uses the run clip (its stride is sized for 4.5, export_gltf RUN_SPEED); the
+## double-tap sprint is a copy of it retimed to sprint_speed (same stride, quicker steps). The hunched walk clip
+## is no longer used for moving (too slow for the combat pace).
+@export var move_speed := 4.5
+@export var sprint_speed := 6.0
 ## Movement feel (ease-out, "Game Feel" ADSR): velocity eases toward the input's target speed, fast at first then
 ## settling (exponential, per second); stopping is a touch softer than starting, so the rocker glides a few px
 ## into a stop instead of halting dead. Facing still turns instantly (crisp, readable). Ground m/s.
-@export var accel_rate := 16.0         # 1/s: ~63% of top speed in 1/rate s, ~95% in 3/rate
-@export var decel_rate := 11.0         # 1/s: slide ~ speed / rate m when letting go
-@export var brake_rate := 20.0         # 1/s: a swing / strum / cast plants the feet (short slide into it)
-@export var turn_rate := 24.0          # 1/s: reversing (input against the motion) bites harder: quick turnarounds
+@export var accel_rate := 30.0         # 1/s: ~63% of top speed in 1/rate s, ~95% in 3/rate (0.1 s)
+@export var decel_rate := 20.0         # 1/s: slide ~ speed / rate m when letting go (~0.2 m)
+@export var brake_rate := 28.0         # 1/s: a swing / strum / cast plants the feet (short slide into it)
+@export var turn_rate := 40.0          # 1/s: reversing (input against the motion) bites harder: quick turnarounds
 const SPEED_EPS := 0.02                # m/s: snap to the target speed / to rest within this
 const IDLE_BELOW := 0.35               # m/s: slower than this with no input = idle clip
 ## Dash (Shift, Hades-style): a burst DASH_M long over DASH_S, untouchable while it lasts, afterimages.
@@ -110,7 +113,8 @@ func _ready() -> void:
 	for slot in GearCatalog.SLOTS:
 		_gear_index[slot] = 0
 		rig.equip(slot, GearCatalog.ITEMS[slot][0])
-	rig.retime_walk(walk_speed)
+	rig.retime(&"run", move_speed)
+	rig.retime(&"sprint", sprint_speed)
 	lock_on = LockOn.new()
 	lock_on.name = "LockOn"
 	lock_on.player = self
@@ -188,7 +192,7 @@ func dash() -> void:
 	_dash_dir = g
 	_dash_left = DASH_S
 	_dash_cool = DASH_S + DASH_COOLDOWN_S
-	ground_velocity = g * (run_speed if running else walk_speed)    # come out of the dash moving, not stopped
+	ground_velocity = g * (sprint_speed if running else move_speed)    # come out of the dash moving, not stopped
 	_afterimage_t = 0.0
 	_knockback = Vector2.ZERO
 	rig.play_dash()
@@ -217,7 +221,7 @@ func _physics_process(delta: float) -> void:
 	lock_on.update()
 	if rig.is_busy():
 		input = Vector2.ZERO
-	var want := Vector2(input.x, -input.y).normalized() * (run_speed if running else walk_speed)
+	var want := Vector2(input.x, -input.y).normalized() * (sprint_speed if running else move_speed)
 	var rate := brake_rate if rig.is_busy() else decel_rate
 	if input != Vector2.ZERO:
 		rate = turn_rate if want.dot(ground_velocity) < 0.0 else accel_rate
@@ -233,7 +237,7 @@ func _physics_process(delta: float) -> void:
 	rig.face(atan2(facing.x, -facing.y))
 	velocity = ground_to_screen(ground_velocity) / METRES_PER_PX
 	var moving := input != Vector2.ZERO or ground_velocity.length() > IDLE_BELOW
-	rig.set_gait(&"idle" if not moving else (&"run" if running else &"walk"))
+	rig.set_gait(&"idle" if not moving else (&"sprint" if running else &"run"))
 	velocity += _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 900.0 * delta)
 	move_and_slide()
