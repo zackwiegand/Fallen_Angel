@@ -176,12 +176,73 @@ func _material(m: String) -> Material:
 	var p: Array = TILE_PALETTE.get(m, [Vector3(1, 0, 1), Vector3(1, 0, 1), Vector3(1, 0, 1), GROUND])
 	if not TILE_PALETTE.has(m):
 		push_warning("bake_tiles: no colour for material '%s'" % m)
-	sm.set_shader_parameter("dark", p[0])
-	sm.set_shader_parameter("mid", p[1])
-	sm.set_shader_parameter("lite", p[2])
+	var r := _art_ramp(m, p[0], p[1], p[2])
+	sm.set_shader_parameter("dark", r[0])
+	sm.set_shader_parameter("mid", r[1])
+	sm.set_shader_parameter("lite", r[2])
 	sm.set_shader_parameter("bands", p[3])
 	_mats[m] = sm
 	return sm
+
+
+# ------------------------------------------------------------------ art rules (docs/art/texture_principles.md)
+## Base surfaces: the calm 80% (background in the legibility hierarchy: lower contrast than characters).
+const BASE_SURFACES := ["Cobble", "CobbleWorn", "Grass", "GrassDark", "Dirt", "DirtDark", "Curb", "BoardRed",
+		"BoardCream", "WallStone", "WallStoneDark", "WallCap", "Hedge", "HedgeTop", "PillarBreak"]
+const SHADOW_HUE := 0.70             # blue-violet: shadows cool toward it
+const LIGHT_HUE := 0.14              # warm yellow: highlights warm toward it
+const HUE_STEP := 15.0 / 360.0       # <= 20 deg per ramp step (Pixelblog 1)
+const BASE_CONTRAST := 0.6          # base surfaces keep this much of their dark / lite contrast (1 = unchanged)
+
+
+## Hue-shifted, saturation-peaked ramp from a straight one: dark -> cooler, lite -> warmer, mid most saturated;
+## base surfaces get less contrast. Colours are linear (like Toon.PALETTE); the maths runs in sRGB.
+func _art_ramp(m: String, dark: Vector3, mid: Vector3, lite: Vector3) -> Array:
+	var d := Color(dark.x, dark.y, dark.z).linear_to_srgb()
+	var md := Color(mid.x, mid.y, mid.z).linear_to_srgb()
+	var l := Color(lite.x, lite.y, lite.z).linear_to_srgb()
+	var grey := md.s < 0.08                           # near-neutral stone / iron: shift less, add a little hue
+	d = _toward_hue(d, SHADOW_HUE, HUE_STEP * (0.6 if grey else 1.0), 0.04 if grey else 0.0)
+	l = _toward_hue(l, LIGHT_HUE, HUE_STEP * (0.5 if grey else 1.0), 0.03 if grey else 0.0)
+	md = Color.from_hsv(md.h, clampf(md.s * 1.15, 0.0, 0.95), md.v)          # punchier midtones (Dead Cells)
+	l = Color.from_hsv(l.h, l.s * 0.9, l.v)                                   # never bright AND very saturated
+	if m in BASE_SURFACES:
+		d = d.lerp(md, 1.0 - BASE_CONTRAST)
+		l = l.lerp(md, 1.0 - BASE_CONTRAST)
+	var out := []
+	for c: Color in [d, md, l]:
+		var lin := c.srgb_to_linear()
+		out.append(Vector3(lin.r, lin.g, lin.b))
+	return out
+
+
+## Rotate a colour's hue toward `target` by up to `step` (shortest way round); `add_sat` lifts grey a little.
+static func _toward_hue(c: Color, target: float, step: float, add_sat := 0.0) -> Color:
+	var dh := wrapf(target - c.h, -0.5, 0.5)
+	var h := fposmod(c.h + clampf(dh, -step, step), 1.0)
+	return Color.from_hsv(h, clampf(c.s + add_sat, 0.0, 1.0), c.v, c.a)
+
+
+## Detail pockets where things meet (80/20): a contact band of shade along wall / hedge bases and small moss
+## clusters at dungeon wall feet. `cells` = atlas cells (col, row) of base tiles; works on the finished atlas.
+func _edge_pass(atlas: Image, cells: Array[Vector2i], moss: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	var moss_cols := [Color("1c3418"), Color("2c4c22"), Color("3f6a2c")]
+	for cell in cells:
+		var o := cell * T
+		for x in T:
+			for k in 3:                                  # bottom rows: progressively darker toward the floor
+				var p := o + Vector2i(x, T - 1 - k)
+				var c := atlas.get_pixelv(p)
+				if c.a > 0.5:
+					atlas.set_pixelv(p, Color(c.darkened(0.32 - k * 0.09), c.a).lerp(Color(0.12, 0.1, 0.2, c.a), 0.08))
+		if moss:                                         # 1-2 clusters of 3-5 px per tile, hugging the base
+			for n in rng.randi_range(1, 2):
+				var cx := rng.randi_range(1, T - 3)
+				for i in rng.randi_range(3, 5):
+					var p := o + Vector2i(clampi(cx + rng.randi_range(-1, 2), 0, T - 1), T - 1 - rng.randi_range(0, 2))
+					atlas.set_pixelv(p, moss_cols[rng.randi() % moss_cols.size()])
 
 
 func _skin(node: Node, normal_pass: bool) -> void:
@@ -324,6 +385,8 @@ func _bake_dungeon() -> void:
 	_clear(atlas, nrm, Rect2i(96, 144, 32, 48))
 	_blit(atlas, brk[0], Rect2i(0, 0, 32, 48), Vector2i(96, 144))
 	_blit(nrm, brk[1], Rect2i(0, 0, 32, 48), Vector2i(96, 144))
+	var dungeon_bases: Array[Vector2i] = [Vector2i(0, 11), Vector2i(1, 11), Vector2i(2, 11), Vector2i(3, 11)]
+	_edge_pass(atlas, dungeon_bases, true)
 	atlas.save_png(ProjectSettings.globalize_path(DUNGEON))
 	nrm.save_png(ProjectSettings.globalize_path(DUNGEON.replace(".png", "_n.png")))
 	print("baked ", DUNGEON)
@@ -394,6 +457,8 @@ func _bake_park() -> void:
 		_clear(atlas, nrm, Rect2i((4 + i) * T, 4 * T, T, T))
 		_blit(atlas, r[0], Rect2i(0, 0, T, T), Vector2i((4 + i) * T, 4 * T))
 		_blit(nrm, r[1], Rect2i(0, 0, T, T), Vector2i((4 + i) * T, 4 * T))
+	var hedge_bases: Array[Vector2i] = [Vector2i(0, 7), Vector2i(1, 7), Vector2i(2, 7), Vector2i(3, 7)]
+	_edge_pass(atlas, hedge_bases, false)
 	atlas.save_png(ProjectSettings.globalize_path(PARK))
 	nrm.save_png(ProjectSettings.globalize_path(PARK.replace(".png", "_n.png")))
 	print("baked ", PARK)

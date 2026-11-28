@@ -85,6 +85,7 @@ func _ready() -> void:
 	sprite.material = mat
 	sprite.offset = Vector2(0, -round(cam_target_y * cos(e) / PlayerScript.METRES_PER_PX))
 	add_child(sprite)
+	LightKit.self_light(sprite, canvas_px * 0.6, 0.5)
 	_rig_ready()
 	anim_player.play(current)
 

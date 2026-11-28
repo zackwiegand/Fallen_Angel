@@ -322,7 +322,7 @@ func _sample_dungeon_rooms() -> Node2D:
 		_prop(big, "res://scenes/props/pillar.tscn", Vector2(c * T) + Vector2(T, T))
 	for c in [Vector2i(20, 14), Vector2i(36, 14), Vector2i(28, 24), Vector2i(20, 30), Vector2i(36, 30)]:
 		_spawn(boss, "gremlin_spawn", c)
-	root.set(&"ambient", Color(0.5, 0.47, 0.54))          # lit, darker between the torches
+	root.set(&"ambient", Color(0.44, 0.45, 0.62))         # lit, darker between the torches; cool shadow vs warm fire
 	for r: Room in [start, mid, big, boss]:
 		_torches(r)
 	for r: Room in [big, boss]:
@@ -361,7 +361,7 @@ func _sample_park_rooms() -> Node2D:
 		bx += 9
 	for c in [Vector2i(10, 16), Vector2i(26, 16), Vector2i(18, 20)]:
 		_spawn(booths, "rooster_spawn", c)
-	root.set(&"ambient", Color(0.42, 0.4, 0.56))           # carnival night
+	root.set(&"ambient", Color(0.38, 0.4, 0.62))           # carnival night: cool blue-violet vs warm lamps
 	for r: Room in [entrance, yard, booths]:                # lamp posts light the blocks
 		var w := r.size_cells.x
 		var h := r.size_cells.y
@@ -372,7 +372,7 @@ func _sample_park_rooms() -> Node2D:
 	buck.position = stage.position + Vector2(0, 1)
 	buck.set(&"lift_px", 18.0)                              # the deck is 1 m up
 	boss.get_node("Props").add_child(buck, true)
-	boss.ambient = Color(0.36, 0.34, 0.48)                   # darker: the stage lights and the strings carry it
+	boss.ambient = Color(0.32, 0.32, 0.52)                   # darker: the stage lights and the strings carry it
 	var strings := StringLights.new()                        # circus lights round the block
 	strings.name = "StringLights"
 	boss.get_node("Props").add_child(strings)

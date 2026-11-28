@@ -37,14 +37,14 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="35_m0ed3"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="36_hb4ma"]
 
-[node name="ParkRooms" type="Node2D" unique_id=1376608306]
+[node name="ParkRooms" type="Node2D" unique_id=2048731031]
 y_sort_enabled = true
 script = ExtResource("1_dj6c8")
-ambient = Color(0.42, 0.4, 0.56, 1)
+ambient = Color(0.38, 0.4, 0.62, 1)
 
-[node name="Navigation" type="NavigationRegion2D" parent="." unique_id=1336329605]
+[node name="Navigation" type="NavigationRegion2D" parent="." unique_id=1956445297]
 
-[node name="Rooms" type="Node2D" parent="." unique_id=631771099]
+[node name="Rooms" type="Node2D" parent="." unique_id=1234989173]
 y_sort_enabled = true
 
 [node name="Entrance" type="Node2D" parent="Rooms" unique_id=1567815348]
@@ -69,43 +69,43 @@ tile_set = ExtResource("3_t208g")
 [node name="Props" type="Node2D" parent="Rooms/Entrance" unique_id=718010046]
 y_sort_enabled = true
 
-[node name="LampPost" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=1424635599 instance=ExtResource("4_yb408")]
+[node name="LampPost" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=433641117 instance=ExtResource("4_yb408")]
 position = Vector2(72, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost2" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=748609819 instance=ExtResource("4_yb408")]
+[node name="LampPost2" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=112181434 instance=ExtResource("4_yb408")]
 position = Vector2(280, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost3" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=1887498339 instance=ExtResource("4_yb408")]
+[node name="LampPost3" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=574764282 instance=ExtResource("4_yb408")]
 position = Vector2(72, 208)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost4" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=1251133960 instance=ExtResource("4_yb408")]
+[node name="LampPost4" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=1216267523 instance=ExtResource("4_yb408")]
 position = Vector2(280, 208)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost5" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=926152003 instance=ExtResource("4_yb408")]
+[node name="LampPost5" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=842590217 instance=ExtResource("4_yb408")]
 position = Vector2(104, 144)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost6" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=1693726869 instance=ExtResource("4_yb408")]
+[node name="LampPost6" type="StaticBody2D" parent="Rooms/Entrance/Props" unique_id=1161383125 instance=ExtResource("4_yb408")]
 position = Vector2(264, 144)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="Portal" type="Area2D" parent="Rooms/Entrance/Props" unique_id=1183168320 groups=["portal"] instance=ExtResource("7_qre57")]
+[node name="Portal" type="Area2D" parent="Rooms/Entrance/Props" unique_id=165395287 groups=["portal"] instance=ExtResource("7_qre57")]
 position = Vector2(80, 144)
 monitorable = false
 script = ExtResource("8_ihdyk")
@@ -188,43 +188,43 @@ tile_set = ExtResource("3_t208g")
 [node name="Props" type="Node2D" parent="Rooms/ChickenYard" unique_id=54040652]
 y_sort_enabled = true
 
-[node name="Coop" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1293940807 instance=ExtResource("11_14e0c")]
+[node name="Coop" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1879629522 instance=ExtResource("11_14e0c")]
 position = Vector2(96, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("12_6aq2n")
 footprint = 0.75
 
-[node name="LampPost" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1900037411 instance=ExtResource("4_yb408")]
+[node name="LampPost" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=2067440672 instance=ExtResource("4_yb408")]
 position = Vector2(72, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost2" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1647418536 instance=ExtResource("4_yb408")]
+[node name="LampPost2" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1020134717 instance=ExtResource("4_yb408")]
 position = Vector2(408, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost3" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1100899886 instance=ExtResource("4_yb408")]
+[node name="LampPost3" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=676783518 instance=ExtResource("4_yb408")]
 position = Vector2(72, 272)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost4" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1922381609 instance=ExtResource("4_yb408")]
+[node name="LampPost4" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1519264706 instance=ExtResource("4_yb408")]
 position = Vector2(408, 272)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost5" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=1071667851 instance=ExtResource("4_yb408")]
+[node name="LampPost5" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=456239499 instance=ExtResource("4_yb408")]
 position = Vector2(168, 176)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost6" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=612206991 instance=ExtResource("4_yb408")]
+[node name="LampPost6" type="StaticBody2D" parent="Rooms/ChickenYard/Props" unique_id=197002046 instance=ExtResource("4_yb408")]
 position = Vector2(328, 176)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
@@ -232,42 +232,42 @@ footprint = 0.9
 
 [node name="Spawns" type="Node2D" parent="Rooms/ChickenYard" unique_id=1843961377]
 
-[node name="HenSpawn" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=696094382 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
+[node name="HenSpawn" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=1254631763 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
 position = Vector2(136, 136)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("15_ca5qd")
 label = "HEN"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="HenSpawn2" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=2006410925 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
+[node name="HenSpawn2" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=1234541067 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
 position = Vector2(232, 200)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("15_ca5qd")
 label = "HEN"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="HenSpawn3" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=1919210375 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
+[node name="HenSpawn3" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=132509151 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
 position = Vector2(328, 120)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("15_ca5qd")
 label = "HEN"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="HenSpawn4" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=287798501 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
+[node name="HenSpawn4" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=1311014831 groups=["enemy_spawn"] instance=ExtResource("13_qs8ri")]
 position = Vector2(168, 248)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("15_ca5qd")
 label = "HEN"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="RoosterSpawn" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=609261073 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
+[node name="RoosterSpawn" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=1993491473 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
 position = Vector2(280, 168)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("17_2nmok")
 label = "ROOSTER"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="RoosterSpawn2" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=1629501506 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
+[node name="RoosterSpawn2" type="Marker2D" parent="Rooms/ChickenYard/Spawns" unique_id=2024975637 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
 position = Vector2(376, 232)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("17_2nmok")
@@ -277,7 +277,7 @@ color = Color(1, 0.85, 0.3, 1)
 [node name="Doors" type="Node2D" parent="Rooms/ChickenYard" unique_id=705771028]
 y_sort_enabled = true
 
-[node name="DoorNorth" type="StaticBody2D" parent="Rooms/ChickenYard/Doors" unique_id=55123547 instance=ExtResource("9_8mffy")]
+[node name="DoorNorth" type="StaticBody2D" parent="Rooms/ChickenYard/Doors" unique_id=65352383 instance=ExtResource("9_8mffy")]
 position = Vector2(248, 40)
 script = ExtResource("10_8l7dw")
 
@@ -346,61 +346,61 @@ tile_set = ExtResource("3_t208g")
 [node name="Props" type="Node2D" parent="Rooms/Booths" unique_id=1154684860]
 y_sort_enabled = true
 
-[node name="BoothWaterGun" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=2011933169 instance=ExtResource("18_jscws")]
+[node name="BoothWaterGun" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=1507149038 instance=ExtResource("18_jscws")]
 position = Vector2(96, 128)
 script = ExtResource("5_44uij")
 model = ExtResource("19_m1253")
 footprint = 0.9
 
-[node name="BoothFishbowl" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=2133586111 instance=ExtResource("20_l62tk")]
+[node name="BoothFishbowl" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=568903985 instance=ExtResource("20_l62tk")]
 position = Vector2(240, 128)
 script = ExtResource("5_44uij")
 model = ExtResource("21_kkjtu")
 footprint = 0.9
 
-[node name="BoothBasketball" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=1683871220 instance=ExtResource("22_72apk")]
+[node name="BoothBasketball" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=982194251 instance=ExtResource("22_72apk")]
 position = Vector2(384, 128)
 script = ExtResource("5_44uij")
 model = ExtResource("23_7wpws")
 footprint = 0.9
 
-[node name="BoothPins" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=249676205 instance=ExtResource("24_swamj")]
+[node name="BoothPins" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=1703264751 instance=ExtResource("24_swamj")]
 position = Vector2(528, 128)
 script = ExtResource("5_44uij")
 model = ExtResource("25_yl62c")
 footprint = 0.9
 
-[node name="LampPost" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=472693391 instance=ExtResource("4_yb408")]
+[node name="LampPost" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=620298610 instance=ExtResource("4_yb408")]
 position = Vector2(72, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost2" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=282165012 instance=ExtResource("4_yb408")]
+[node name="LampPost2" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=1411739670 instance=ExtResource("4_yb408")]
 position = Vector2(536, 96)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost3" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=845841322 instance=ExtResource("4_yb408")]
+[node name="LampPost3" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=963936019 instance=ExtResource("4_yb408")]
 position = Vector2(72, 352)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost4" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=1606102984 instance=ExtResource("4_yb408")]
+[node name="LampPost4" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=278244590 instance=ExtResource("4_yb408")]
 position = Vector2(536, 352)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost5" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=1982342676 instance=ExtResource("4_yb408")]
+[node name="LampPost5" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=493977930 instance=ExtResource("4_yb408")]
 position = Vector2(232, 208)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
 footprint = 0.9
 
-[node name="LampPost6" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=505568189 instance=ExtResource("4_yb408")]
+[node name="LampPost6" type="StaticBody2D" parent="Rooms/Booths/Props" unique_id=537198220 instance=ExtResource("4_yb408")]
 position = Vector2(392, 208)
 script = ExtResource("5_44uij")
 model = ExtResource("6_0ksi0")
@@ -408,21 +408,21 @@ footprint = 0.9
 
 [node name="Spawns" type="Node2D" parent="Rooms/Booths" unique_id=1284851693]
 
-[node name="RoosterSpawn" type="Marker2D" parent="Rooms/Booths/Spawns" unique_id=262279199 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
+[node name="RoosterSpawn" type="Marker2D" parent="Rooms/Booths/Spawns" unique_id=1353815132 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
 position = Vector2(168, 264)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("17_2nmok")
 label = "ROOSTER"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="RoosterSpawn2" type="Marker2D" parent="Rooms/Booths/Spawns" unique_id=577277534 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
+[node name="RoosterSpawn2" type="Marker2D" parent="Rooms/Booths/Spawns" unique_id=1971908171 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
 position = Vector2(424, 264)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("17_2nmok")
 label = "ROOSTER"
 color = Color(1, 0.85, 0.3, 1)
 
-[node name="RoosterSpawn3" type="Marker2D" parent="Rooms/Booths/Spawns" unique_id=2065348753 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
+[node name="RoosterSpawn3" type="Marker2D" parent="Rooms/Booths/Spawns" unique_id=1071005154 groups=["enemy_spawn"] instance=ExtResource("16_u4eb1")]
 position = Vector2(296, 328)
 script = ExtResource("14_bvooe")
 enemy = ExtResource("17_2nmok")
@@ -432,7 +432,7 @@ color = Color(1, 0.85, 0.3, 1)
 [node name="Doors" type="Node2D" parent="Rooms/Booths" unique_id=644733161]
 y_sort_enabled = true
 
-[node name="DoorNorth" type="StaticBody2D" parent="Rooms/Booths/Doors" unique_id=519351393 instance=ExtResource("9_8mffy")]
+[node name="DoorNorth" type="StaticBody2D" parent="Rooms/Booths/Doors" unique_id=1051980681 instance=ExtResource("9_8mffy")]
 position = Vector2(312, 40)
 script = ExtResource("10_8l7dw")
 
@@ -451,32 +451,32 @@ position = Vector2(600, 200)
 script = ExtResource("10_8l7dw")
 side = "east"
 
-[node name="Path3" type="Node2D" parent="Rooms" unique_id=835465058]
+[node name="Path3" type="Node2D" parent="Rooms" unique_id=2003499511]
 position = Vector2(848, 32)
 script = ExtResource("2_j7ldb")
 size_cells = Vector2i(5, 8)
 kind = "corridor"
 
-[node name="Floor" type="TileMapLayer" parent="Rooms/Path3" unique_id=1139516436]
+[node name="Floor" type="TileMapLayer" parent="Rooms/Path3" unique_id=592599094]
 z_index = -1
 tile_map_data = PackedByteArray("AAABAAAAAAAHAAIAAAACAAAAAAAHAAIAAAADAAAAAAAHAAIAAAABAAEAAAAHAAIAAAACAAEAAAAHAAIAAAADAAEAAAAHAAIAAAABAAIAAAAHAAIAAAACAAIAAAAHAAIAAAADAAIAAAAHAAIAAAABAAMAAAAHAAIAAAACAAMAAAAHAAIAAAADAAMAAAAHAAIAAAABAAQAAAAHAAIAAAACAAQAAAAHAAIAAAADAAQAAAAHAAIAAAABAAUAAAAHAAIAAAACAAUAAAAHAAIAAAADAAUAAAAHAAIAAAABAAYAAAAHAAIAAAACAAYAAAAHAAIAAAADAAYAAAAHAAIAAAABAAcAAAAHAAIAAAACAAcAAAAHAAIAAAADAAcAAAAHAAIAAAA=")
 tile_set = ExtResource("3_t208g")
 
-[node name="Decals" type="TileMapLayer" parent="Rooms/Path3" unique_id=203760182]
+[node name="Decals" type="TileMapLayer" parent="Rooms/Path3" unique_id=169368322]
 z_index = -1
 tile_set = ExtResource("3_t208g")
 
-[node name="Walls" type="TileMapLayer" parent="Rooms/Path3" unique_id=496311931]
+[node name="Walls" type="TileMapLayer" parent="Rooms/Path3" unique_id=710788849]
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAAAAAAAAAAAAAUAAAAEAAAAAAAAAAUAAAAAAAEAAAABAAUAAAAEAAEAAAABAAUAAAAAAAIAAAACAAUAAAAEAAIAAAACAAUAAAAAAAMAAAADAAUAAAAEAAMAAAADAAUAAAAAAAQAAAAAAAUAAAAEAAQAAAAAAAUAAAAAAAUAAAABAAUAAAAEAAUAAAABAAUAAAAAAAYAAAACAAUAAAAEAAYAAAACAAUAAAAAAAcAAAADAAUAAAAEAAcAAAADAAUAAAA=")
 tile_set = ExtResource("3_t208g")
 
-[node name="Props" type="Node2D" parent="Rooms/Path3" unique_id=758742944]
+[node name="Props" type="Node2D" parent="Rooms/Path3" unique_id=1291496472]
 y_sort_enabled = true
 
-[node name="Spawns" type="Node2D" parent="Rooms/Path3" unique_id=1343511738]
+[node name="Spawns" type="Node2D" parent="Rooms/Path3" unique_id=1638317959]
 
-[node name="Doors" type="Node2D" parent="Rooms/Path3" unique_id=1436170100]
+[node name="Doors" type="Node2D" parent="Rooms/Path3" unique_id=1747089320]
 y_sort_enabled = true
 
 [node name="BucksStage" type="Node2D" parent="Rooms" unique_id=1386921001]
@@ -484,7 +484,7 @@ position = Vector2(416, -576)
 script = ExtResource("2_j7ldb")
 size_cells = Vector2i(58, 38)
 boss = true
-ambient = Color(0.36, 0.34, 0.48, 1)
+ambient = Color(0.32, 0.32, 0.52, 1)
 
 [node name="Floor" type="TileMapLayer" parent="Rooms/BucksStage" unique_id=1017523141]
 z_index = -1
@@ -503,88 +503,88 @@ tile_set = ExtResource("3_t208g")
 [node name="Props" type="Node2D" parent="Rooms/BucksStage" unique_id=1921725065]
 y_sort_enabled = true
 
-[node name="StageBig" type="StaticBody2D" parent="Rooms/BucksStage/Props" unique_id=1813296473 instance=ExtResource("26_nq5qo")]
+[node name="StageBig" type="StaticBody2D" parent="Rooms/BucksStage/Props" unique_id=1109693802 instance=ExtResource("26_nq5qo")]
 position = Vector2(464, 240)
 script = ExtResource("5_44uij")
 model = ExtResource("27_up5r8")
 spot_pool_px = 64.0
 
-[node name="Buck" type="Node2D" parent="Rooms/BucksStage/Props" unique_id=1331653287 instance=ExtResource("28_iljcu")]
+[node name="Buck" type="Node2D" parent="Rooms/BucksStage/Props" unique_id=678068510 instance=ExtResource("28_iljcu")]
 position = Vector2(464, 241)
 script = ExtResource("29_jdmwv")
 lift_px = 18.0
 
-[node name="StringLights" type="Node2D" parent="Rooms/BucksStage/Props" unique_id=765363658]
+[node name="StringLights" type="Node2D" parent="Rooms/BucksStage/Props" unique_id=27234602]
 script = ExtResource("30_6shbg")
 
-[node name="StringPole" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1484763561 instance=ExtResource("31_degcf")]
+[node name="StringPole" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=2132454062 instance=ExtResource("31_degcf")]
 position = Vector2(56, 88)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole2" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1783944736 instance=ExtResource("31_degcf")]
+[node name="StringPole2" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1891929661 instance=ExtResource("31_degcf")]
 position = Vector2(232, 88)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole3" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1919917896 instance=ExtResource("31_degcf")]
+[node name="StringPole3" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1563292587 instance=ExtResource("31_degcf")]
 position = Vector2(696, 88)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole4" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=565470071 instance=ExtResource("31_degcf")]
+[node name="StringPole4" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=109733208 instance=ExtResource("31_degcf")]
 position = Vector2(872, 88)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole5" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=915573418 instance=ExtResource("31_degcf")]
+[node name="StringPole5" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1900541710 instance=ExtResource("31_degcf")]
 position = Vector2(872, 312)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole6" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1275541762 instance=ExtResource("31_degcf")]
+[node name="StringPole6" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1598249781 instance=ExtResource("31_degcf")]
 position = Vector2(872, 552)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole7" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1052841194 instance=ExtResource("31_degcf")]
+[node name="StringPole7" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1322299451 instance=ExtResource("31_degcf")]
 position = Vector2(696, 552)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole8" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1903705511 instance=ExtResource("31_degcf")]
+[node name="StringPole8" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1081354978 instance=ExtResource("31_degcf")]
 position = Vector2(232, 552)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole9" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1736889994 instance=ExtResource("31_degcf")]
+[node name="StringPole9" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=1991230144 instance=ExtResource("31_degcf")]
 position = Vector2(56, 552)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StringPole10" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=474355493 instance=ExtResource("31_degcf")]
+[node name="StringPole10" type="StaticBody2D" parent="Rooms/BucksStage/Props/StringLights" unique_id=177126686 instance=ExtResource("31_degcf")]
 position = Vector2(56, 312)
 script = ExtResource("5_44uij")
 model = ExtResource("32_i1352")
 footprint = 0.5
 
-[node name="StageLight" type="StaticBody2D" parent="Rooms/BucksStage/Props" unique_id=27071633 instance=ExtResource("33_o3gcf")]
+[node name="StageLight" type="StaticBody2D" parent="Rooms/BucksStage/Props" unique_id=785931601 instance=ExtResource("33_o3gcf")]
 position = Vector2(272, 400)
 script = ExtResource("5_44uij")
 model = ExtResource("34_0rh8p")
 turns = 2
 footprint = 0.8
 
-[node name="StageLight2" type="StaticBody2D" parent="Rooms/BucksStage/Props" unique_id=1684034629 instance=ExtResource("33_o3gcf")]
+[node name="StageLight2" type="StaticBody2D" parent="Rooms/BucksStage/Props" unique_id=1425687333 instance=ExtResource("33_o3gcf")]
 position = Vector2(656, 400)
 script = ExtResource("5_44uij")
 model = ExtResource("34_0rh8p")
@@ -596,7 +596,7 @@ footprint = 0.8
 [node name="Doors" type="Node2D" parent="Rooms/BucksStage" unique_id=1910871636]
 y_sort_enabled = true
 
-[node name="DoorNorth" type="StaticBody2D" parent="Rooms/BucksStage/Doors" unique_id=1905366892 instance=ExtResource("9_8mffy")]
+[node name="DoorNorth" type="StaticBody2D" parent="Rooms/BucksStage/Doors" unique_id=1887718589 instance=ExtResource("9_8mffy")]
 position = Vector2(472, 40)
 script = ExtResource("10_8l7dw")
 
@@ -615,7 +615,7 @@ position = Vector2(920, 312)
 script = ExtResource("10_8l7dw")
 side = "east"
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=1102849798 instance=ExtResource("35_m0ed3")]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1953146831 instance=ExtResource("35_m0ed3")]
 position = Vector2(176, 800)
 motion_mode = 1
 script = ExtResource("36_hb4ma")

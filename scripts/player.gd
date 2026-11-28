@@ -62,6 +62,7 @@ func _ready() -> void:
 	rig_camera.position = target + Vector3(0, sin(e), cos(e)) * 20.0
 	rig_camera.look_at(target)
 	sprite.texture = $RigViewport.get_texture()
+	LightKit.self_light(sprite, 64.0, 0.6)          # readable in the dark (lights only character sprites)
 	# place the rig's feet (3D origin) on this node's position, for y-sorting and the shadow
 	sprite.offset = Vector2(0, -round(CAM_TARGET_Y * cos(e) / METRES_PER_PX))
 	pedalboard = Pedalboard.new()

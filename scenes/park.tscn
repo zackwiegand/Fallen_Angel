@@ -25,7 +25,7 @@
 [node name="World" type="Node2D" unique_id=132540999]
 y_sort_enabled = true
 script = ExtResource("1_h0erc")
-ambient = Color(0.42, 0.4, 0.56, 1)
+ambient = Color(0.38, 0.4, 0.62, 1)
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=1186668313]
 z_index = -1

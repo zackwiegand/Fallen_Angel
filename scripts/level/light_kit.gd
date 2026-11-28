@@ -58,6 +58,26 @@ static func pool(color: Color, size_px: float, energy := 1.2) -> PointLight2D:
 	return l
 
 
+## Light layer that only characters receive (their sprites add it to their light_mask): a character's own
+## "self light" lifts it out of the ambient darkness without lighting the floor, so the player and enemies
+## always read clearly (legibility hierarchy: characters > props > floor).
+const CHARACTER_LAYER := 2
+
+
+## Give a character sprite its self light (call on the sprite; the light rides along as its child).
+static func self_light(sprite: CanvasItem, radius_px := 56.0, energy := 0.55) -> PointLight2D:
+	sprite.light_mask |= CHARACTER_LAYER
+	var l := PointLight2D.new()
+	l.name = "SelfLight"
+	l.texture = texture()
+	l.texture_scale = radius_px * 2.0 / TEX_PX
+	l.color = Color(1.0, 0.96, 0.9)
+	l.energy = energy
+	l.range_item_cull_mask = CHARACTER_LAYER
+	sprite.add_child(l)
+	return l
+
+
 ## Darkness for a canvas: a CanvasModulate (one per viewport canvas). Returns the existing one if any.
 static func ambient(parent: Node, color: Color) -> CanvasModulate:
 	var cm := parent.get_node_or_null(^"Ambient") as CanvasModulate
