@@ -252,3 +252,15 @@ Blender forks: Buck (Les Paul look, spider squat, longer limbs); rocker sprint r
   (Map Kit only): scenes/dungeon/props/{crate,crate_stack,barrel,cobweb,bookshelf_broken,chains_hanging},
   scenes/park/props/{balloon_cart,ticket_booth,cotton_candy_stand} (blender/park/dressing.py). Galleries:
   build/shots/gallery_{dungeon,decor,park}.png.
+
+## Session end 2026-11-27 — where to pick up
+Done (all committed): rooms + doors + zoom, sprint + dash, swing arc, auto-aim, giant spider Buck (Les Paul),
+lighting (torches, lamps, stage spots, string lights, cool ambient vs warm light, character self-lights),
+3D tiles + decals + doors + props (pillars, dummy, decor, portal ring), texture pass (docs/art/texture_principles.md).
+Waiting on the user:
+- Approve / change the DRAFT dressing (Map Kit only, not in maps): dungeon crate, crate_stack, barrel, cobweb,
+  bookshelf_broken, chains_hanging; carnival balloon_cart, ticket_booth, cotton_candy_stand
+  (review: `godot --path . -s tools/gallery.gd -- build/shots/gallery.png <Dungeon|Park>`).
+- Feedback on darkness level / colours / door look.
+Open next: zombie carnies behind the booths, booth mini-games, circus tent + Buck boss fight, 3D vortex/FX.
+Known: test_run's double-tap check is wall-clock based and can flake when the machine is busy (re-run passes).
