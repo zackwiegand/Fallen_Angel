@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/env/dungeon_decals.png" id="1_decals"]
+[ext_resource type="Script" path="res://scripts/park/prop_model.gd" id="1_prop"]
+[ext_resource type="PackedScene" path="res://assets/dungeon/props/blood_pool.glb" id="2_model"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_decor"]
-atlas = ExtResource("1_decals")
-region = Rect2(96, 16, 32, 16)
-
-[node name="BloodPool" type="Sprite2D"]
+[node name="BloodPool" type="StaticBody2D"]
+script = ExtResource("1_prop")
+model = ExtResource("2_model")
 z_index = -1
-texture = SubResource("AtlasTexture_decor")
+footprint = 0.0
+emit_light = false

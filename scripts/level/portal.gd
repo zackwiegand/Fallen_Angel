@@ -24,9 +24,17 @@ signal entered(portal: Portal)
 		label = v
 		queue_redraw()
 
-const RING_CENTER := Vector2(0, -36)    # px above the base
-const RING := Vector2(19, 35)           # outer half-size of the stone ring
-const HOLE := Vector2(14, 29)           # vortex half-size
+## The stone ring is a 3D model (assets/dungeon/props/portal_ring.glb, blender/dungeon/dungeon_props.py); its
+## measurements (metres) set where the 2D vortex is drawn. Without the model the ring is drawn here too.
+const RING_MODEL := "res://assets/dungeon/props/portal_ring.glb"
+const RING_CENTRE_M := 1.55             # dungeon_props.py RING_CENTRE_M
+const RING_OUTER_M := Vector2(1.0, 1.45)
+const HOLE_M := Vector2(0.66, 1.08)
+
+var RING_CENTER := Vector2(0, -36)      # px above the base
+var RING := Vector2(19, 35)             # outer half-size of the stone ring
+var HOLE := Vector2(14, 29)             # vortex half-size
+var _ring_model: PropModel
 const SWIRL_DOTS := 40
 const OUTLINE := Color("080408")
 const STONE := Color("5a5262")
@@ -44,6 +52,18 @@ var _armed := false      # arms once the player is outside, so arriving on the p
 
 func _ready() -> void:
 	add_to_group(&"portal")
+	if _ring_model == null and ResourceLoader.exists(RING_MODEL):
+		_ring_model = PropModel.new()
+		_ring_model.name = "Ring"
+		_ring_model.footprint = 0.0
+		_ring_model.emit_light = false
+		_ring_model.model = load(RING_MODEL)
+		add_child(_ring_model, false, Node.INTERNAL_MODE_FRONT)
+		var mpp: float = ModelView.PlayerScript.METRES_PER_PX
+		var up: float = cos(ModelView.PlayerScript.ELEVATION) / mpp
+		RING_CENTER = Vector2(0, -round(RING_CENTRE_M * up))
+		RING = Vector2(round(RING_OUTER_M.x / mpp), round(RING_OUTER_M.y * up))
+		HOLE = Vector2(round(HOLE_M.x / mpp), round(HOLE_M.y * up))
 	monitorable = false
 	_time = randf() * 10.0
 
@@ -76,11 +96,14 @@ func _draw() -> void:
 	# glow on the floor + the stone base slab
 	_oval(Vector2(0, 0), Vector2(26, 9), Color(GLOW, 0.18 + 0.1 * pulse))
 	_oval(Vector2(0, 0), Vector2(18, 5), Color(GLOW, 0.22 + 0.12 * pulse))
+	var c := RING_CENTER
+	if _ring_model:                                      # 3D ring (drawn over this): just the vortex in its hole
+		_vortex(c, pulse)
+		return
 	draw_rect(Rect2(-23, -4, 46, 6), OUTLINE)
 	draw_rect(Rect2(-22, -3, 44, 4), STONE_DARK)
 	draw_rect(Rect2(-22, -3, 44, 1), STONE)
 	# stone ring: outline, stone, a lit upper-left edge, then the hole
-	var c := RING_CENTER
 	_oval(c, RING + Vector2.ONE, OUTLINE)
 	_oval(c, RING, STONE_DARK)
 	_oval(c + Vector2(-1, -1), RING - Vector2(1, 1), STONE)
@@ -91,6 +114,11 @@ func _draw() -> void:
 		var p := c + Vector2(cos(a) * (RING.x - 1.5), sin(a) * (RING.y - 1.5))
 		draw_rect(Rect2(p.round(), Vector2.ONE), STONE_DARK)
 	_oval(c, HOLE + Vector2.ONE, OUTLINE)
+	_vortex(c, pulse)
+
+
+## The swirling vortex filling the hole, sparks off the top and the label.
+func _vortex(c: Vector2, pulse: float) -> void:
 	_oval(c, HOLE, VOID)
 	_oval(c, Vector2(7, 14) + Vector2(2, 4) * pulse, CORE)
 	_oval(c, Vector2(3, 6) + Vector2(1, 2) * pulse, SWIRL)

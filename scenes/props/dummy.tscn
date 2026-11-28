@@ -1,11 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/dummy.gd" id="1_dummy"]
-[ext_resource type="Texture2D" path="res://assets/env/dummy.png" id="2_tex"]
-[ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="3_flash"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
-shader = ExtResource("3_flash")
+[ext_resource type="Script" path="res://scripts/park/prop_model.gd" id="2_prop"]
+[ext_resource type="PackedScene" path="res://assets/dungeon/props/dummy.glb" id="3_model"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_base"]
 radius = 8.0
@@ -17,8 +14,8 @@ script = ExtResource("1_dummy")
 scale = Vector2(1, 0.62)
 shape = SubResource("CircleShape2D_base")
 
-[node name="Sprite" type="Sprite2D" parent="."]
-material = SubResource("ShaderMaterial_flash")
-texture = ExtResource("2_tex")
-centered = false
-offset = Vector2(-13, -56)
+[node name="Model" type="StaticBody2D" parent="."]
+script = ExtResource("2_prop")
+model = ExtResource("3_model")
+footprint = 0.0
+emit_light = false

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/park/prop_model.gd" id="1_prop"]
+[ext_resource type="PackedScene" path="res://assets/park/props/balloon_cart.glb" id="2_model"]
+
+[node name="BalloonCart" type="StaticBody2D"]
+script = ExtResource("1_prop")
+model = ExtResource("2_model")
+footprint = 0.8

@@ -78,6 +78,16 @@ const PALETTE := {
 	"Glass": [Vector3(0.12, 0.18, 0.22), Vector3(0.35, 0.48, 0.55), Vector3(0.75, 0.9, 0.95), true],
 	"DoorStone": [Vector3(0.03, 0.028, 0.035), Vector3(0.13, 0.12, 0.15), Vector3(0.32, 0.3, 0.36), false],
 	"DoorStoneDark": [Vector3(0.012, 0.01, 0.016), Vector3(0.05, 0.045, 0.06), Vector3(0.14, 0.13, 0.17), false],
+	# dungeon props (blender/dungeon/dungeon_props.py)
+	"Moss": [Vector3(0.008, 0.02, 0.004), Vector3(0.04, 0.11, 0.02), Vector3(0.12, 0.28, 0.06), false],
+	"Bone": [Vector3(0.12, 0.1, 0.07), Vector3(0.45, 0.4, 0.3), Vector3(0.85, 0.8, 0.66), false],
+	"Blood": [Vector3(0.03, 0.0, 0.002), Vector3(0.16, 0.005, 0.01), Vector3(0.4, 0.03, 0.03), true],
+	"Puddle": [Vector3(0.006, 0.012, 0.02), Vector3(0.03, 0.06, 0.09), Vector3(0.25, 0.35, 0.45), true],
+	"Web": [Vector3(0.18, 0.18, 0.2), Vector3(0.5, 0.5, 0.54), Vector3(0.85, 0.85, 0.88), false],
+	"Rope": [Vector3(0.12, 0.07, 0.03), Vector3(0.38, 0.25, 0.1), Vector3(0.7, 0.52, 0.26), false],
+	"Book1": [Vector3(0.05, 0.0, 0.0), Vector3(0.25, 0.03, 0.03), Vector3(0.5, 0.1, 0.08), false],
+	"Book2": [Vector3(0.0, 0.02, 0.05), Vector3(0.03, 0.1, 0.25), Vector3(0.1, 0.25, 0.5), false],
+	"Book3": [Vector3(0.02, 0.03, 0.0), Vector3(0.12, 0.16, 0.03), Vector3(0.3, 0.38, 0.1), false],
 }
 const EMISSIVE := {
 	"Eye": Vector3(1.0, 0.05, 0.0),
@@ -86,6 +96,7 @@ const EMISSIVE := {
 	"ChickenEye": Vector3(1.0, 0.06, 0.02), "BuckButton": Vector3(1.0, 0.05, 0.04),
 	"LampGlow": Vector3(1.0, 0.78, 0.38), "BulbGlow": Vector3(1.0, 0.9, 0.55),
 	"Flame": Vector3(1.0, 0.55, 0.12), "FlameCore": Vector3(1.0, 0.9, 0.5), "SpotLens": Vector3(1.0, 0.95, 0.8),
+	"RuneGlow": Vector3(0.72, 0.42, 1.0),
 }
 
 static var _cache := {}
