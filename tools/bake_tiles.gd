@@ -50,6 +50,7 @@ const TILE_PALETTE := {
 	"HedgeCore": [Vector3(0.002, 0.005, 0.002), Vector3(0.004, 0.009, 0.003), Vector3(0.007, 0.015, 0.005), FACE],
 	"Hedge": [Vector3(0.004, 0.010, 0.003), Vector3(0.012, 0.028, 0.008), Vector3(0.030, 0.064, 0.018), FACE],
 	"HedgeTop": [Vector3(0.006, 0.014, 0.004), Vector3(0.017, 0.038, 0.011), Vector3(0.040, 0.082, 0.024), FACE],
+	"HedgeLite": [Vector3(0.012, 0.026, 0.006), Vector3(0.034, 0.068, 0.016), Vector3(0.075, 0.13, 0.034), FACE],
 	"Iron": [Vector3(0.006, 0.006, 0.008), Vector3(0.020, 0.020, 0.026), Vector3(0.060, 0.060, 0.075), FACE],
 	"Gold": [Vector3(0.2, 0.09, 0.0), Vector3(0.6, 0.36, 0.03), Vector3(1.0, 0.8, 0.25), FACE],
 	# pillars + curbs
@@ -223,6 +224,35 @@ static func _toward_hue(c: Color, target: float, step: float, add_sat := 0.0) ->
 	return Color.from_hsv(h, clampf(c.s + add_sat, 0.0, 1.0), c.v, c.a)
 
 
+## Highlights on top edges (rule 8): a stone pixel whose neighbour above is a much darker joint (mortar, a chip's
+## notch) catches the light from above: lift it, a little warmer. Skips the outline colour.
+func _top_edges(atlas: Image, r: Rect2i, amount := 0.16) -> void:
+	var src := atlas.get_region(r)
+	for y in range(1, r.size.y):
+		for x in r.size.x:
+			var c := src.get_pixel(x, y)
+			var up := src.get_pixel(x, y - 1)
+			if c.a < 0.5 or c.is_equal_approx(OUTLINE) or up.a < 0.5:
+				continue
+			if up.get_luminance() < c.get_luminance() * 0.62:
+				var lit := _toward_hue(c.lightened(amount), LIGHT_HUE, HUE_STEP * 0.5)
+				atlas.set_pixelv(r.position + Vector2i(x, y), Color(lit, c.a))
+
+
+## The cap's front lip catches the light (one lit row just above its shaded edge); the back edge sinks a little.
+func _cap_lips(atlas: Image, r: Rect2i) -> void:
+	for ty in r.size.y / T:
+		for x in r.size.x:
+			for k: Array in [[T - 2, 0.2], [0, -0.18]]:
+				var p := r.position + Vector2i(x, ty * T + k[0])
+				var c := atlas.get_pixelv(p)
+				if c.a < 0.5 or c.is_equal_approx(OUTLINE):
+					continue
+				var amt: float = k[1]
+				var out := _toward_hue(c.lightened(amt), LIGHT_HUE, HUE_STEP * 0.5) if amt > 0.0 else c.darkened(-amt)
+				atlas.set_pixelv(p, Color(out, c.a))
+
+
 ## Detail pockets where things meet (80/20): a contact band of shade along wall / hedge bases and small moss
 ## clusters at dungeon wall feet. `cells` = atlas cells (col, row) of base tiles; works on the finished atlas.
 func _edge_pass(atlas: Image, cells: Array[Vector2i], moss: bool) -> void:
@@ -385,6 +415,9 @@ func _bake_dungeon() -> void:
 	_clear(atlas, nrm, Rect2i(96, 144, 32, 48))
 	_blit(atlas, brk[0], Rect2i(0, 0, 32, 48), Vector2i(96, 144))
 	_blit(nrm, brk[1], Rect2i(0, 0, 32, 48), Vector2i(96, 144))
+	_top_edges(atlas, Rect2i(0, 128, 64, 64))                            # wall face
+	_top_edges(atlas, Rect2i(64, 128, 64, 64), 0.12)                     # pillars
+	_cap_lips(atlas, Rect2i(0, 192, 64, 64))
 	var dungeon_bases: Array[Vector2i] = [Vector2i(0, 11), Vector2i(1, 11), Vector2i(2, 11), Vector2i(3, 11)]
 	_edge_pass(atlas, dungeon_bases, true)
 	atlas.save_png(ProjectSettings.globalize_path(DUNGEON))

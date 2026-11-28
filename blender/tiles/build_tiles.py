@@ -265,31 +265,50 @@ def board(color, worn):
 
 # ------------------------------------------------------------------ dungeon wall: 4 tiles wide, 4 tall, cap 1 deep
 def dungeon_wall():
+    """Detail follows docs/art/texture_principles.md: dark stones come in clumps (a smooth, x-periodic field), the
+    bottom courses (where wall meets floor) and the top course get more dark stones and chipped corners, the
+    middle stays calm; bricks sit at slightly different depths so the toon bands vary stone to stone."""
     rng = random.Random(11)
     b = Builder()
     H, D = 4 * TILE_H, TILE_D
     b.box((BW / 2, D / 2, H / 2), (BW, D, H), "WallMortar")            # core (the mortar shows in the joints)
     course_h = TILE_H / 2                                                # 8 courses
-    y = 0.0
     for c in range(8):
         z0 = c * course_h
         x = rng.uniform(0, 0.35) + (0.0 if c % 2 == 0 else 0.3)
+        edge = c < 2 or c == 7                                           # detail pockets: base + top
         while x < BW:
             w = rng.uniform(0.5, 0.85)
-            bx = min(w, BW - x + 0.0001)
             cx = x + w / 2
+            clump = 0.5 + 0.5 * math.sin(2 * math.pi * cx / BW + 1.3) * math.cos(math.pi * c / 3.5 + 0.4)
+            dark = 0.04 + 0.35 * max(0.0, clump - 0.45) / 0.55 + (0.22 if c < 2 else 0.0)
+            m = "WallStoneDark" if rng.random() < dark else "WallStone"
+            yy = -0.035 + rng.uniform(-0.014, 0.014)
+            chip = rng.random() < (0.5 if edge else 0.08)
             for (px, _) in wrapped((cx, 0), BW, 0):
-                b.box((px, -0.035, z0 + course_h / 2), (w - 0.05, 0.11, course_h - 0.06),
-                      "WallStone" if rng.random() > 0.15 else "WallStoneDark", bevel=0.03)
+                _wall_stone(b, rng, px, yy, z0, w, course_h, m, chip)
             x += w
     x = 0.0                                                             # cap: flat slabs on top, slight lip
     while x < BW:
         w = rng.uniform(0.55, 0.9)
         cx = x + w / 2
         for (px, _) in wrapped((cx, 0), BW, 0):
-            b.box((px, D / 2 - 0.04, H + 0.05), (w - 0.04, D + 0.06, 0.1), "WallCap", bevel=0.025)
+            b.box((px, D / 2 - 0.04, H + 0.05 + rng.uniform(-0.008, 0.008)), (w - 0.04, D + 0.06, 0.1), "WallCap",
+                  bevel=0.025)
         x += w
     return b.build("dungeon_wall")
+
+
+def _wall_stone(b, rng, cx, y, z0, w, h, m, chip):
+    """One wall stone; `chip` knocks a top corner off (an L of two boxes), so the mortar shows in the notch."""
+    sw, sh = w - 0.05, h - 0.06
+    if not chip:
+        b.box((cx, y, z0 + h / 2), (sw, 0.11, sh), m, bevel=0.03)
+        return
+    side = rng.choice((-1, 1))
+    cw, ch = rng.uniform(0.07, 0.12), rng.uniform(0.06, 0.09)
+    b.box((cx - side * cw / 2, y, z0 + h / 2), (sw - cw, 0.11, sh), m, bevel=0.03)
+    b.box((cx + side * (sw - cw) / 2, y, z0 + 0.03 + (sh - ch) / 2), (cw, 0.11, sh - ch), m, bevel=0.015)
 
 
 # ------------------------------------------------------------------ park hedge: 4 wide, face 2 tall, top 1 deep
@@ -308,6 +327,12 @@ def park_hedge():
         r = rng.uniform(0.1, 0.18)
         for (px, _) in wrapped((x, 0), BW, 0):
             b.blob((px, y, H - 0.05), (r, r, r * 0.7), "HedgeTop")
+    for k in range(7):                                                  # sunlit clumps in small groups on the
+        g = BW * (k + rng.uniform(0.0, 0.5)) / 7                        # top (highlights on top edges, clustered)
+        for j in range(rng.randint(2, 3)):
+            x, r = g + rng.uniform(-0.15, 0.15), rng.uniform(0.09, 0.13)
+            for (px, _) in wrapped((x, 0), BW, 0):
+                b.blob((px, rng.uniform(0.05, D * 0.6), H + 0.03), (r, r, r * 0.7), "HedgeLite")
     return b.build("park_hedge")
 
 

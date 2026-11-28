@@ -22,3 +22,17 @@ Density" (blendogames.com), 80.lv environment-art articles (focal contrast, AO).
 7. **Ambient occlusion sells depth:** darken crevices (mortar, between stones), contact shadows where things
    meet the ground (wall bases, props), consistent light direction.
 8. **Highlights on top edges** facing the light give volume; keep one light direction for every tile.
+
+## Where each rule lives (applied 2026-11-27 / 2026-11-28)
+- Rules 1–3 (hue-shifted ramps, saturated midtones, cool ambient vs warm light): `tools/bake_tiles.gd` `_art_ramp`,
+  map / room ambients, `LightKit.self_light` on characters.
+- Rule 4 (legibility): base surfaces at 60% contrast (`BASE_CONTRAST`).
+- Rules 5–6 (detail at edges, clusters): wall model (`blender/tiles/build_tiles.py` `dungeon_wall`): dark stones
+  in clumps, more dark stones + chipped corners on the bottom and top courses, calm middle; hedge tops get sunlit
+  clumps in small groups (`HedgeLite`); moss + contact shade along wall / hedge bases (`_edge_pass`); floors get
+  faint world-fixed light/dark patches, dithered, darker = cooler (`shaders/floor_variation.gdshader`, set on every
+  Floor layer at runtime by `LevelRoot._vary_floors`), so the tile repeat doesn't read as a grid.
+- Rule 7 (AO / contact): every `PropModel` casts a stepped contact shadow round its footprint (`contact_shadow`,
+  not for flat pieces); floor row under walls shaded.
+- Rule 8 (top-edge highlights): `_top_edges` lifts each stone's top edge where it meets a darker joint (wall face,
+  pillars); `_cap_lips` = lit front lip + sunk back edge on wall caps.

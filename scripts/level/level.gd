@@ -38,12 +38,35 @@ func _ready() -> void:
 		return
 	bake_navigation()
 	_fit_camera()
+	_vary_floors()
 	if ambient != Color(1, 1, 1):
 		LightKit.ambient(self, ambient)
 	_rooms.assign(find_children("*", "Room", true, false))
 	for r in _rooms:
 		for d in r.doors():
 			d.check_sealed(self)
+
+
+## Faint world-fixed light / dark patches on every Floor layer (shaders/floor_variation.gdshader), so the
+## repeating tiles don't read as a grid. Runtime only: the editor shows the plain tiles.
+func _vary_floors() -> void:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.012
+	noise.fractal_octaves = 2
+	var tex := NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.seamless = true
+	tex.noise = noise
+	var mat := ShaderMaterial.new()
+	mat.shader = FLOOR_VARIATION
+	mat.set_shader_parameter(&"patches", tex)
+	for layer in find_children("Floor", "TileMapLayer", true, false):
+		if (layer as TileMapLayer).material == null:
+			(layer as TileMapLayer).material = mat
+
+const FLOOR_VARIATION := preload("res://shaders/floor_variation.gdshader")
 
 
 # ------------------------------------------------------------------ rooms (runtime)
