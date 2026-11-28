@@ -25,6 +25,12 @@ extends StaticBody2D
 		footprint = v
 		if is_inside_tree():
 			_build()
+## Soft stepped shade on the ground around the footprint, so the prop sits on the floor instead of floating
+## (docs/art/texture_principles.md rule 7). Flat models (puddles, stains) never get one.
+@export var contact_shadow := true:
+	set(v):
+		contact_shadow = v
+		queue_redraw()
 @export var glow_color := Color(1.0, 0.75, 0.35, 0.22)
 @export var glow_radius_px := 22.0
 @export_group("Lights")
@@ -48,6 +54,9 @@ var _glows: Node2D
 var _points := {}                 # Empty name -> 3D position (m, model space after the turn)
 var _xforms := {}                 # Empty name -> Transform3D (model space after the turn)
 var _lights: Array[Node] = []
+var _shadow := Rect2()            # ground footprint on screen (px), empty = none
+const SHADOW_MIN_HEIGHT := 0.08   # m: lower models are flat (decals) and cast no contact shadow
+const SHADOW_MIN_PX := Vector2i(14, 6)
 
 
 func _ready() -> void:
@@ -75,6 +84,8 @@ func _build() -> void:
 	for l in _lights:
 		l.queue_free()
 	_lights.clear()
+	_shadow = Rect2()
+	queue_redraw()
 	if model == null:
 		_shape.disabled = true
 		return
@@ -98,6 +109,9 @@ func _build() -> void:
 	r.size = Vector2(box.size.x, box.size.z * sin(e)) / mpp * footprint
 	_shape.position = Vector2(box.get_center().x, box.get_center().z * sin(e)) / mpp
 	_shape.disabled = footprint <= 0.0
+	if box.size.y >= SHADOW_MIN_HEIGHT:
+		_shadow = Rect2(Vector2(box.position.x, box.position.z * sin(e)) / mpp, Vector2(box.size.x, box.size.z * sin(e)) / mpp)
+	queue_redraw()
 	_glows.queue_redraw()
 	if emit_light:
 		_make_lights()
@@ -137,6 +151,23 @@ func point(empty_name: String) -> Vector2:
 
 func has_point(empty_name: String) -> bool:
 	return _points.has(empty_name)
+
+
+## Contact shadow: two stepped layers (pixel look), the outer one with clipped corners. Drawn by this node,
+## so it lies under the model's sprite (an internal child drawn after it).
+func _draw() -> void:
+	if not contact_shadow or _shadow.size == Vector2.ZERO:
+		return
+	var inner := Rect2(_shadow.position.round(), _shadow.size.round()).grow(1.0)
+	var grow := (Vector2(SHADOW_MIN_PX) - inner.size).max(Vector2.ZERO) * 0.5     # thin posts: still a shadow
+	inner = inner.grow_individual(grow.x, grow.y, grow.x, grow.y)
+	var outer := inner.grow_individual(3.0, 1.0, 3.0, 2.0)
+	var c := 2.0
+	draw_colored_polygon(PackedVector2Array([outer.position + Vector2(c, 0), Vector2(outer.end.x - c, outer.position.y),
+			Vector2(outer.end.x, outer.position.y + c), outer.end - Vector2(0, c), outer.end - Vector2(c, 0),
+			Vector2(outer.position.x + c, outer.end.y), Vector2(outer.position.x, outer.end.y - c),
+			outer.position + Vector2(0, c)]), Color(0.02, 0.01, 0.05, 0.25))
+	draw_rect(inner, Color(0.02, 0.01, 0.05, 0.3))
 
 
 func _draw_glows() -> void:

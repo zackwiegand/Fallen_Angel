@@ -66,6 +66,7 @@ func _make_models() -> void:
 		pm.name = part.capitalize()
 		pm.footprint = 0.0                       # the Door's own shape blocks (only when closed)
 		pm.emit_light = false
+		pm.contact_shadow = part == "frame"           # the bars slide up out of sight: no shadow of their own
 		pm.turns = turns
 		pm.model = load(MODELS % [st, part])
 		add_child(pm, false, Node.INTERNAL_MODE_FRONT)
