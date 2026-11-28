@@ -123,7 +123,9 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   PROCESS_MODE_DISABLED, `respawns = false` in rooms); `main._on_room_entered` sets camera limits + glide
   (`PixelCamera.glide`) + whole-pixel zoom (`scale_to_fit`, fade on change). Navigation bakes every Floor/Walls/Props
   in the map. Templates + samples: `tools/build_rooms.gd` → `scenes/rooms/`, `scenes/maps/{dungeon,park}_rooms.tscn`
-  (START_LEVEL = park_rooms). `tools/test_rooms.gd`.
+  (START_LEVEL = park_rooms). `tools/test_rooms.gd`. A room counts as entered only inside `Room.interior()` (rect
+  minus its doorway bands), so the camera switches past the door line and doors lock `LOCK_INSET_PX` beyond it
+  (`tools/door_shots.gd -- <dir> [dungeon|park]` shows the walk-through).
 - Rendering scale: METRES_PER_PX = 3/68 (rocker ~68 px; was 3/80) in player.gd + ground.gd.
 - Movement: run 4.5 m/s (sprint clip), **dash** on Shift (`player.dash()`: 3.5 m / 0.2 s, i-frames, 0.35 s cooldown,
   `dash` clip, afterimages; `tools/test_dash.gd`). Swing shows its hitbox (`scripts/fx/swing_arc.gd`).
@@ -138,6 +140,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `tools/wire_tile_normals.gd`), same atlas layouts + normal maps (`*_tiles_lit.tres` CanvasTextures). Doors =
   `door_<style>_frame/_bars.glb` (Door slides the bars). Lights props: torch_wall, brazier, stage_light, string_pole,
   stage_big (`blender/park/lights.py`). All drafts pending the user's approval.
+  Art rules (`docs/art/texture_principles.md`, last section = where each is implemented): PropModel contact
+  shadows, floor patch shader (`shaders/floor_variation.gdshader`, runtime only), clustered/chipped walls, lit edges.
 - Map structure: root = `LevelRoot`
   (`scripts/level/level.gd`): Floor / Decals / Walls TileMapLayers, `Navigation` (rebaked on load and by the
   Inspector button from floor cells − colliding wall cells − static props' collision shapes), `Props` (scenes from
