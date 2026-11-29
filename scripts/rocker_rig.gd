@@ -309,7 +309,7 @@ func play_note(i: int) -> void:
 
 
 func _process(delta: float) -> void:
-	var free_hands := not is_busy()
+	var free_hands := not is_busy() and playback.get_current_node() != &"run"   # running: guitar on the shoulder
 	if hands.active != free_hands:
 		hands.active = free_hands
 		hands.reset()

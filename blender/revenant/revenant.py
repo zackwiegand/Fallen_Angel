@@ -323,6 +323,7 @@ RUN_FOOT_PITCH = [(0, -16), (0.08, 0), (0.2, 0), (0.33, 42), (0.5, 34), (0.78, 2
 RUN_TOE = [(0, -4), (0.1, 0), (0.2, -8), (0.33, -44), (0.42, -20), (0.6, -4), (0.9, -10), (1.0, -4)]   # toe stays on the ground at push-off
 RUN_LIFT = [(0, 0.0), (0.1, -0.05), (0.3, 0.0, linear), (0.6, 0.1), (1.0, 0.0)]
 RUN_CYCLE = (18, 30)             # 0.6 s per stride (retimed in Godot to the run speed)
+RUN_SPLAY = 4                    # thigh abduction (deg, + = out): keeps the two legs apart in the front view
 HEAD_LAG = 0.1                   # step phase the head's bob trails the body's
 
 
@@ -338,13 +339,30 @@ def leg_run(side, q, pelvis_yaw=0.0):
         u = (q - RUN_TOE_OFF) / (1.0 - RUN_TOE_OFF)
         knee = 4 + 6 * u + RUN_TUCK * math.sin(math.pi * min(u / 0.78, 1.0)) ** 1.4
     foot = -(thigh + knee) + track(RUN_FOOT_PITCH, q)
-    return [(f"thigh.{side}", 'X', thigh), (f"thigh.{side}", 'Y', -1.5 * sgn),
+    return [(f"thigh.{side}", 'X', thigh), (f"thigh.{side}", 'Y', RUN_SPLAY * sgn),
             (f"shin.{side}", 'X', knee), (f"foot.{side}", 'X', foot),
             (f"toe.{side}", 'X', track(RUN_TOE, q)),
             (f"foot.{side}", 'Z', TOE_OUT * sgn - pelvis_yaw)]
 
 
-def anim_run(p):
+# Running carry: both hands on the guitar killed the arm swing (the strongest "running" signal) and the
+# guitar hid the legs. While running he carries it over his right shoulder like an axe (right hand at the
+# axe_hi grip) and pumps the free left arm against the legs.
+CARRY_HAND = Vector((-0.42, -0.24, 1.26))          # right fist, in front of the right shoulder (rig space, upright)
+CARRY_NECK = Vector((0.04, -0.62, -0.5)).normalized()   # guitar body -> hand: neck over the shoulder, body behind his back
+ARM_BACK = Vector((0.36, 0.24, 1.04))             # left fist at the back of the pump
+ARM_FWD = Vector((0.2, -0.3, 1.3))                # ...and at the front (elbow bent, fist up toward the chest)
+RUN_POLES = {"L": Vector((0.8, 0.7, 1.15)), "R": Vector((-0.8, 0.1, 0.9))}
+
+
+def carry_placement(lean, twist, bounce):
+    m = _placement((0, 0, 0), CARRY_NECK, (-1.0, 0.0, 0.0))      # flat faces out to his right
+    grip = m.to_3x3() @ Vector((0.82, 0.0, -0.06))
+    m.translation = CARRY_HAND + Vector((0, 0, bounce)) - grip
+    return body_frame(lean, twist) @ m
+
+
+def anim_run(p, socks):
     c = math.cos(2 * math.pi * p)
     s2 = (2 * p) % 1.0
     lift = track(RUN_LIFT, s2)
@@ -353,20 +371,25 @@ def anim_run(p):
     lag_dip = -lag_lift / 0.05 if lag_lift < 0 else 0.0
     lean = RUN_LEAN + 3 * dip
     yaw = -7 * c                                          # hips turn with the forward leg
-    twist = 9 * c                                         # ...shoulders counter-rotate (spine opposite the hips)
+    twist = 10 * c                                        # ...shoulders counter-rotate (spine opposite the hips)
     drop = 2.5 * math.sin(2 * math.pi * (2 * p + 0.05)) * (1 if c > 0 else -1)   # hip drops on the loaded side
     rots = HUNCH + [
         ("pelvis", 'Z', yaw), ("pelvis", 'Y', drop),
         ("spine", 'X', lean), ("spine", 'Y', -0.6 * drop), ("chest", 'Z', twist + 4 * c),
         ("head", 'X', -0.6 * lean + 4 * lag_dip), ("head", 'Z', -0.6 * twist),   # head bob trails the impact
     ] + leg_run("L", p, yaw) + leg_run("R", p + 0.5, yaw)
-    guitar = hold_placement(lean, twist, dz=0.4 * lag_lift, pitch=7 * math.sin(2 * math.pi * (p - 0.06)), roll=3 * lag_dip)
-    flutter = 5 * math.sin(2 * math.pi * (2 * p - 0.2))
-    return dict(rots=rots, plant=True, lift=lift, guitar=guitar, hands=PLAY_GRIP, body=(lean + 16, twist),
-                cloak=(16 + flutter, 10 + 6 * math.sin(2 * math.pi * (2 * p - 0.38))))
+    guitar = carry_placement(lean + HUNCH_LEAN, twist, 0.04 * lag_lift / 0.1 - 0.015 * lag_dip)
+    # left arm pumps opposite the legs (forward while the right leg is forward), a touch behind the hips
+    u = 0.5 - 0.5 * math.cos(2 * math.pi * (p - 0.5 - 0.04))
+    fist = body_frame(lean + HUNCH_LEAN, twist) @ (ARM_BACK.lerp(ARM_FWD, ease(u)) + Vector((0, 0, 0.03 * lag_dip)))
+    off = fist - guitar @ socks["fret"].location
+    hands = {"L": ("fret", tuple(off)), "R": ("local", (0.82, 0.0, -0.06))}
+    flutter = 6 * math.sin(2 * math.pi * (2 * p - 0.2))
+    return dict(rots=rots, plant=True, lift=lift, guitar=guitar, hands=hands, poles=RUN_POLES,
+                body=(lean + 16, twist), cloak=(28 + flutter, 14 + 7 * math.sin(2 * math.pi * (2 * p - 0.38))))
 
 
-ANIMS["run"] = (lambda p, socks: anim_run(p), RUN_CYCLE[0], RUN_CYCLE[1], 128)
+ANIMS["run"] = (anim_run, RUN_CYCLE[0], RUN_CYCLE[1], 128)
 
 
 # ---------------------------------------------------------------- idle: still, coiled menace
@@ -423,7 +446,7 @@ def anim_phase(name, t):
 CLOAK_REST = (4.0, 2.0)          # cloak_upper / cloak_lower back-swing at rest (deg)
 CLOAK_LAG_S = 0.08               # the cloak answers the body this much later (overlap)
 CLOAK_GAIN = 0.6                 # deg of drag per deg the body leaned / twisted within the lag
-CLOAK_RANGE = ((-4, 22), (-6, 14))   # clamp (upper, lower vs upper): heavy cloth, never flies out flat
+CLOAK_RANGE = ((-4, 36), (-6, 22))   # clamp (upper, lower vs upper): heavy cloth, never flies out flat
 LOOPS = ("idle", "walk", "run")
 
 

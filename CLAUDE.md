@@ -189,6 +189,9 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   3. Overlap / follow-through / secondary action: `_secondary` wraps every clip: cloak hangs (cancels the torso
      tilt, `CLOAK_HANG`), drags behind lean/twist changes `CLOAK_LAG_S` late, clamped (`CLOAK_RANGE`); head and
      guitar trail the body by a few frames.
+  5. Running carry (user: "still looks awkward"): two hands locked on the guitar = no arm swing and the guitar hid
+     the legs, so while running the guitar rides over his right shoulder (`carry_placement`, right fist at axe_hi)
+     and the free left arm pumps against the legs (`ARM_BACK`/`ARM_FWD`); GuitarHands is off while running.
   4. Run hips-first: planted bob, hip drop on the loaded side, spine counter-rotation, head bob trailing the
      impact, toe roll. Clip ground speed measured at bake (`after_bake` -> `RUN_CLIP_MPS`, = `CLIP_MPS["run"]`).
 
