@@ -11,7 +11,7 @@ const WINDOW_PX := Vector2i(1920, 1280)    # window size when it opens (capped t
 
 const BINDINGS := {
 	"move_up": [KEY_UP], "move_down": [KEY_DOWN], "move_left": [KEY_LEFT], "move_right": [KEY_RIGHT],
-	"swing": [KEY_J, MOUSE_BUTTON_LEFT], "strum": [KEY_K, MOUSE_BUTTON_RIGHT],
+	"swing": [KEY_J, MOUSE_BUTTON_LEFT], "strum": [KEY_K], "move_mouse": [MOUSE_BUTTON_RIGHT],
 	"cycle_guitar": [KEY_1], "cycle_armor": [KEY_2], "cycle_boots": [KEY_3], "toggle_music": [KEY_M],
 	"seq_record": [KEY_Z], "seq_play": [KEY_X], "seq_clear": [KEY_C], "cycle_instrument": [KEY_V],
 	"octave_down": [KEY_BRACKETLEFT], "octave_up": [KEY_BRACKETRIGHT], "tap_tempo": [KEY_T], "seq_rest": [KEY_SPACE],
@@ -21,6 +21,12 @@ const BINDINGS := {
 	"note_0": [KEY_Q], "note_1": [KEY_W], "note_2": [KEY_E], "note_3": [KEY_R],
 	"note_4": [KEY_A], "note_5": [KEY_S], "note_6": [KEY_D], "note_7": [KEY_F],
 }
+const MOUSE_ACTIONS := ["swing", "move_mouse"]
+## Gamepad: left stick moves (axis, direction), face buttons act.
+const JOY_AXES := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
+		"move_up": [JOY_AXIS_LEFT_Y, -1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0]}
+const JOY_BUTTONS := {"swing": JOY_BUTTON_X, "strum": JOY_BUTTON_Y, "dash": JOY_BUTTON_A,
+		"lock_on": JOY_BUTTON_RIGHT_SHOULDER, "lock_switch": JOY_BUTTON_LEFT_SHOULDER, "pedal_menu": JOY_BUTTON_BACK}
 
 ## The map the game starts on. Maps are separate scenes loaded by path (main.tscn doesn't instance one),
 ## and only one is ever in memory: travel() frees the current map before loading the next.
@@ -249,7 +255,7 @@ func _on_camera_scrolled(subpixel: Vector2) -> void:
 
 
 func _process(_delta: float) -> void:
-	hud.text = ("Arrows move   Shift dash   J/LMB swing   K/RMB strum   L lock-on%s   ; switch   1-3 gear   M music (%s)\n" % [" (ON)" if player.lock_on.enabled else "", music.current_chord() if not music.muted else "off"]
+	hud.text = ("Arrows / hold RMB move   Shift dash   J/LMB swing   K strum   L lock-on%s   ; switch   1-3 gear   M music (%s)\n" % [" (ON)" if player.lock_on.enabled else "", music.current_chord() if not music.muted else "off"]
 			+ "Notes  Q W E R A S D F  =  E G A B D E G A\n"
 			+ "Fire: triad (Q W R, W R A ...)   Lightning: skip 1 3 2 4 3 5... (Q E W R E A ...), pause to release\n"
 			+ player.spellbook.describe() + "    Instrument (V): " + Sfx.INSTRUMENTS[player.instrument][0] + "    Octave ([ ]): %+d\n" % player.octave
@@ -263,13 +269,23 @@ func _setup_input() -> void:
 		InputMap.add_action(action)
 		for code: int in BINDINGS[action]:
 			var ev: InputEvent
-			if action in ["swing", "strum"] and code <= MOUSE_BUTTON_XBUTTON2:
+			if action in MOUSE_ACTIONS and code <= MOUSE_BUTTON_XBUTTON2:
 				ev = InputEventMouseButton.new()
 				ev.button_index = code
 			else:
 				ev = InputEventKey.new()
 				ev.physical_keycode = code
 			InputMap.action_add_event(action, ev)
+		if action in JOY_AXES:
+			var m := InputEventJoypadMotion.new()
+			m.axis = JOY_AXES[action][0]
+			m.axis_value = JOY_AXES[action][1]
+			InputMap.action_add_event(action, m)
+			InputMap.action_set_deadzone(action, 0.2)
+		if action in JOY_BUTTONS:
+			var b := InputEventJoypadButton.new()
+			b.button_index = JOY_BUTTONS[action]
+			InputMap.action_add_event(action, b)
 
 
 func _unhandled_input(event: InputEvent) -> void:

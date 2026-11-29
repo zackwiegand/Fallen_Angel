@@ -122,6 +122,7 @@ var ride: Node = null
 
 func board(r: Node) -> void:
 	ride = r
+	_mouse_target = Vector2.INF
 	velocity = Vector2.ZERO
 	ground_velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
@@ -141,6 +142,7 @@ func arrive(at: Vector2) -> void:
 	velocity = Vector2.ZERO
 	ground_velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
+	_mouse_target = Vector2.INF
 	if lock_on:
 		lock_on.release()
 	facing = Vector2(0, -1)
@@ -171,7 +173,7 @@ func is_dashing() -> bool:
 func dash() -> void:
 	if ride != null or _dash_cool > 0.0 or is_dashing() or (rig.is_busy() and not rig.is_dashing()):
 		return
-	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input := move_input()
 	var g := Vector2(input.x, -input.y).normalized() if input != Vector2.ZERO else facing
 	facing = g
 	rig.face(atan2(g.x, -g.y))
@@ -185,8 +187,43 @@ func dash() -> void:
 	_dust()
 
 
+## Mouse movement: hold RMB and he runs toward the cursor; a quick click (< MOUSE_CLICK_S) runs to that spot.
+## Keys / stick override it. Within MOUSE_ARRIVE_PX of the point he stops.
+const MOUSE_CLICK_S := 0.2
+const MOUSE_ARRIVE_PX := 4.0
+var _mouse_target := Vector2.INF       # world px; INF = none
+var _mouse_held_for := 0.0
+
+
+## Movement direction in screen terms (x right, y down; length <= 1): keys / stick, else the mouse target.
+func move_input() -> Vector2:
+	var keys := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if keys != Vector2.ZERO:
+		_mouse_target = Vector2.INF
+		return keys
+	if _mouse_target == Vector2.INF:
+		return Vector2.ZERO
+	var d := _mouse_target - global_position
+	if d.length() < MOUSE_ARRIVE_PX:
+		_mouse_target = Vector2.INF
+		return Vector2.ZERO
+	var g := screen_to_ground(d)                     # head at the point on the ground, not the screen direction
+	return Vector2(g.x, -g.y).normalized()
+
+
+func _update_mouse_move(delta: float) -> void:
+	if Input.is_action_pressed("move_mouse"):
+		_mouse_held_for += delta
+		_mouse_target = get_global_mouse_position()
+	elif _mouse_held_for > 0.0:
+		if _mouse_held_for > MOUSE_CLICK_S:
+			_mouse_target = Vector2.INF                  # let go after following: stop
+		_mouse_held_for = 0.0
+
+
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_update_mouse_move(delta)
+	var input := move_input()
 	_dash_cool = maxf(_dash_cool - delta, 0.0)
 	if is_dashing():
 		_dash_left -= delta

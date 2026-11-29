@@ -68,6 +68,9 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - `scripts/toon.gd` + `shaders/toon.gdshader` — sprite-poc toon materials (3 bands, Blender lights, Lambert /π),
   swapped in by imported material name. `shaders/sprite_outline.gdshader` — hard alpha + 1px outer outline.
 - `scripts/player.gd` — 8-dir movement in screen space, facing snap, input actions (bound in `main.gd`).
+  `move_input()`: keys / gamepad left stick (`main.JOY_AXES`, buttons `JOY_BUTTONS`), else the mouse target:
+  hold RMB = run toward the cursor (release stops), quick click (< `MOUSE_CLICK_S`) = run to that point.
+  Right hand on the mouse, left hand on the note keys. `tools/test_mouse_move.gd`.
 - **One gait (user 2026-11-29: "remove walking altogether")**: any direction = run (no walk, no double-tap, no
   sprint/Caps toggle). Holding a direction through a swing/strum/cast resumes running afterwards (actions stop
   the character). The baked walk clip still exists in the rig (tools / `set_moving`) but the player never uses it.
@@ -180,7 +183,7 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   hi-res poses from the game camera for posing work.
 
 ## Spells (game premise: melee with the guitar, cast spells by playing note patterns)
-- Controls: arrows move (always running), Shift dash, L lock-on, ; switch target, J swing, K strum, Q W E R A S D F = E minor pentatonic E3 G3 A3 B3 D4 E4 G4 A4, 1-3 gear.
+- Controls: arrows / hold RMB move (always running), Shift dash, L lock-on, ; switch target, J/LMB swing, K strum, Q W E R A S D F = E minor pentatonic E3 G3 A3 B3 D4 E4 G4 A4, 1-3 gear.
 - `scripts/spellbook.gd`: Fire = any E-minor / G-major triad within 1 s (any order/inversion) → `cast`
   animation (new, baked in export_gltf.py `anim_cast`; release at 0.386 s) → `scripts/fx/fireball.gd`.
   Lightning = skip pattern 1 3 2 4 3 5…, up or down; 4 notes = 1 charge, +1 per note (max 12), released on a
