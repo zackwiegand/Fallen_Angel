@@ -14,14 +14,13 @@ signal anim_event(event: StringName)
 const BASE_SCENE := preload("res://assets/rocker/rocker_base.glb")
 const LOOPING := ["idle", "walk", "run"]
 const ACTIONS := [&"strum", &"swing", &"cast"]
-## walk, run and sprint share leg phases (left heel strike at 0, right at 0.5), so a switch between them
+## walk and run share leg phases (left heel strike at 0, right at 0.5), so a switch between them
 ## starts the new clip at the old one's phase and the feet stay in step through the cross-fade.
-const GAIT_SYNC := [&"walk", &"run", &"sprint"]
+const GAIT_SYNC := [&"walk", &"run"]
 const GAIT_XFADE := 0.18
-const GAIT_MEMORY := 0.35      # a stop shorter than this (e.g. the double-tap gap) keeps the stride phase
+const GAIT_MEMORY := 0.35      # a stop shorter than this (e.g. a quick reversal) keeps the stride phase
 ## Seconds into each baked clip (times from sprite-poc anims.py):
 ##   walk: heel strikes at phase 0 and 0.5 of the 1.333 s cycle
-##   sprint: a copy of run made in code (_make_sprint), retimed by retime() (its events scale along)
 ##   strum: the picking hand slams the strings at phase 0.6 (1.0 s clip)
 ##   swing: contact is phase 0.47-0.62 (= seconds); the whoosh peaks SfxSynth.SWING_PEAK after its start
 ##   cast: the thrust releases at phase 0.45 of the 0.857 s clip (export_gltf.py CAST_RELEASE)
@@ -73,7 +72,6 @@ func _ready() -> void:
 	_guitar_mount.rotation_degrees.x = 90.0
 	mount.add_child(_guitar_mount)
 	_add_event_tracks()
-	_make_sprint()
 	_build_anim_tree()
 	hands = GuitarHands.new()
 	hands.name = "GuitarHands"
@@ -116,9 +114,8 @@ func face(yaw: float) -> void:
 	rotation.y = snappedf(yaw, PI / 4.0)
 
 
-## Ground speed each gait clip's stride is sized for (sprite-poc walk; export_gltf.py RUN_SPEED for run, which
-## sprint copies). retime() plays a clip at another speed: same stride, quicker or slower steps, feet planted.
-const CLIP_MPS := {&"walk": 1.4, &"run": 4.5, &"sprint": 4.5}
+## Ground speed each gait clip's stride is sized for (sprite-poc walk; export_gltf.py RUN_SPEED for run). retime() plays a clip at another speed: same stride, quicker or slower steps, feet planted.
+const CLIP_MPS := {&"walk": 1.4, &"run": 4.5}
 
 
 ## Retime a (shared) gait clip so its stride matches `speed` m/s: key times (and events) scale.
@@ -140,13 +137,6 @@ func retime(clip: StringName, speed: float) -> void:
 	anim.length = base_len * k
 	var node: AnimationNodeAnimation = (anim_tree.tree_root as AnimationNodeStateMachine).get_node(clip)
 	node.timeline_length = anim.length
-
-
-## The sprint clip: a copy of run (with its step events) in the shared library, retimed later by the player.
-func _make_sprint() -> void:
-	var lib := anim_player.get_animation_library(&"")
-	if not lib.has_animation(&"sprint"):
-		lib.add_animation(&"sprint", anim_player.get_animation(&"run").duplicate(true))
 
 
 # ---------------------------------------------------------------- animation
@@ -172,7 +162,7 @@ func _build_anim_tree() -> void:
 	for n in LOOPING:
 		anim_player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	var sm := AnimationNodeStateMachine.new()
-	for n in ["idle", "walk", "run", "sprint", "strum", "swing", "cast", "dash"]:
+	for n in ["idle", "walk", "run", "strum", "swing", "cast", "dash"]:
 		var a := AnimationNodeAnimation.new()
 		a.animation = n
 		if StringName(n) in GAIT_SYNC:
@@ -189,14 +179,6 @@ func _build_anim_tree() -> void:
 	_link(sm, "run", "idle", 0.25)
 	_link(sm, "walk", "run", GAIT_XFADE)
 	_link(sm, "run", "walk", GAIT_XFADE)
-	_link(sm, "idle", "sprint", 0.15)
-	_link(sm, "sprint", "idle", 0.25)
-	for g in ["walk", "run"]:
-		_link(sm, g, "sprint", GAIT_XFADE)
-		_link(sm, "sprint", g, GAIT_XFADE)
-	_link(sm, "sprint", "strum", 0.15)
-	_link(sm, "sprint", "swing", 0.1)
-	_link(sm, "sprint", "cast", 0.1)
 	_link(sm, "idle", "strum", 0.0)
 	_link(sm, "walk", "strum", 0.15)
 	_link(sm, "run", "strum", 0.15)
@@ -209,7 +191,7 @@ func _build_anim_tree() -> void:
 	_link(sm, "idle", "cast", 0.1)
 	_link(sm, "walk", "cast", 0.1)
 	_link(sm, "cast", "idle", 0.15, true)
-	for from in ["idle", "walk", "run", "sprint", "strum", "swing", "cast"]:   # the dash cuts in from anything
+	for from in ["idle", "walk", "run", "strum", "swing", "cast"]:   # the dash cuts in from anything
 		_link(sm, from, "dash", 0.05)
 	_link(sm, "dash", "idle", 0.1, true)
 
@@ -258,7 +240,7 @@ func set_moving(moving: bool) -> void:
 	set_gait(&"walk" if moving else &"idle")
 
 
-## Locomotion state: &"idle", &"walk", &"run" or &"sprint" (ignored while an action plays). Actions stop the
+## Locomotion state: &"idle", &"walk" or &"run" (ignored while an action plays). Actions stop the
 ## character (the player zeroes movement while busy) and return to idle; the next set_gait resumes.
 func set_gait(gait: StringName) -> void:
 	if is_busy():

@@ -68,15 +68,14 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - `scripts/toon.gd` + `shaders/toon.gdshader` — sprite-poc toon materials (3 bands, Blender lights, Lambert /π),
   swapped in by imported material name. `shaders/sprite_outline.gdshader` — hard alpha + 1px outer outline.
 - `scripts/player.gd` — 8-dir movement in screen space, facing snap, input actions (bound in `main.gd`).
-- **Run**: double-tap an arrow (same arrow twice within `RUN_TAP_WINDOW` 0.25 s) → `player.running`, `run_speed`
-  3.1 m/s (~2.2× walk). Keeps running while any direction is held; a gap shorter than `RUN_GRACE` (0.15 s, e.g.
-  a quick left → right reversal) keeps the run. Run state reads raw input, so holding a direction through a
-  swing/strum/cast resumes the run afterwards (actions themselves stop the character, as from the walk).
+- **One gait (user 2026-11-29: "remove walking altogether")**: any direction = run (no walk, no double-tap, no
+  sprint/Caps toggle). Holding a direction through a swing/strum/cast resumes running afterwards (actions stop
+  the character). The baked walk clip still exists in the rig (tools / `set_moving`) but the player never uses it.
   `run` clip = `anim_run` in export_gltf.py (walk's hunch/rigid boots + RUN_LEAN, longer stride, short flight,
   guitar bouncing a beat late; RUN_TUCK kept low because a high heel tuck reads as kneeling at sprite size).
   `RockerRig.set_gait(&"idle"/&"walk"/&"run")`: walk and run share leg phases (L heel strike 0, R 0.5), so a
-  gait switch starts the new clip at the old phase via AnimationNodeAnimation `start_offset` (also across the
-  ~60 ms idle gap of a double-tap, `GAIT_MEMORY`). Note: the playback position excludes `start_offset`;
+  gait switch starts the new clip at the old phase via AnimationNodeAnimation `start_offset` (also across a
+  brief stop, `GAIT_MEMORY`). Note: the playback position excludes `start_offset`;
   `gait_phase()` adds it back. Tests `tools/test_run.gd`, visuals + crop check `tools/run_shots.gd -- <dir>`.
 - Maps are hand-edited scenes (`scenes/park.tscn` = Buck'n Cluck Land, the main map; `scenes/dungeon.tscn`):
   read `docs/level_editing.md`. `main.tscn` instances no map: `main.gd` loads `START_LEVEL` (park) or `level_path`
@@ -130,9 +129,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - Movement feel (2026-11-28, research: Swink ADSR / ease-out curves, "Game Feel Tips III", CritPoints lock-on):
   `player.ground_velocity` (m/s) eases toward the input target, exponential: `accel_rate` 30, `decel_rate` 20
   (short glide), `turn_rate` 40 (reversals), `brake_rate` 28 (actions plant the feet); facing still snaps at once.
-  **Speeds (user, 2x "faster"; "running in quicksand"):** moving = the run clip at `move_speed` 6.5 m/s; double-tap
-  or **Caps Lock toggle** (`player.run_lock`; on macOS it follows the lock light) = sprint, `sprint_speed` 9.0 m/s
-  (a code copy of run, `RockerRig._make_sprint`, retimed by `RockerRig.retime(clip, mps)`, events scale).
+  **Speed (user, 2x "faster"; "running in quicksand"):** moving = the run clip at `move_speed` 9.0 m/s, retimed by
+  `RockerRig.retime(clip, mps)` (events scale).
   `stride_scale` 1.3 = strides 30% longer than planted (fewer steps per metre; slight foot slide is invisible). The hunched walk clip is no longer used for moving.
   **Lock-on** (`scripts/lock_on.gd`, marker `scripts/fx/lock_marker.gd`): L toggles (nearest enemy), ; = next
   clockwise; the target changes only on ; or when it dies / sleeps (nearest takes over, none = release), so
@@ -182,7 +180,7 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   hi-res poses from the game camera for posing work.
 
 ## Spells (game premise: melee with the guitar, cast spells by playing note patterns)
-- Controls: arrows move (double-tap = run), Shift dash, L lock-on, ; switch target, J swing, K strum, Q W E R A S D F = E minor pentatonic E3 G3 A3 B3 D4 E4 G4 A4, 1-3 gear.
+- Controls: arrows move (always running), Shift dash, L lock-on, ; switch target, J swing, K strum, Q W E R A S D F = E minor pentatonic E3 G3 A3 B3 D4 E4 G4 A4, 1-3 gear.
 - `scripts/spellbook.gd`: Fire = any E-minor / G-major triad within 1 s (any order/inversion) → `cast`
   animation (new, baked in export_gltf.py `anim_cast`; release at 0.386 s) → `scripts/fx/fireball.gd`.
   Lightning = skip pattern 1 3 2 4 3 5…, up or down; 4 notes = 1 charge, +1 per note (max 12), released on a

@@ -54,13 +54,11 @@ func _run() -> void:
 				game.offset_top + margin * scale)
 	var landmark := Vector2(684, 456)                  # any fixed point on the floor
 	for dirs: Array in DIRS:
-		for running in [false, true]:
+		for running in [true]:                             # one gait now (no walk)
 			player.global_position = Vector2(854, 716)     # open floor, away from pillars and the room edges
 			await physics_frame
 			await process_frame
-			player._last_tap.clear()                       # re-pressing an arrow mustn't count as a double-tap
 			_hold(dirs, true)
-			player.running = running                       # set directly (test_run covers the double-tap)
 			for i in 8:                                    # get up to speed (eased: ~0.1 s)
 				await process_frame
 			var steps_x := []
