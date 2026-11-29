@@ -15,7 +15,7 @@ const BINDINGS := {
 	"cycle_guitar": [KEY_1], "cycle_armor": [KEY_2], "cycle_boots": [KEY_3], "toggle_music": [KEY_M],
 	"seq_record": [KEY_Z], "seq_play": [KEY_X], "seq_clear": [KEY_C], "cycle_instrument": [KEY_V],
 	"octave_down": [KEY_BRACKETLEFT], "octave_up": [KEY_BRACKETRIGHT], "tap_tempo": [KEY_T], "seq_rest": [KEY_SPACE],
-	"dash": [KEY_SHIFT], "lock_on": [KEY_L], "lock_switch": [KEY_SEMICOLON],
+	"dash": [KEY_SHIFT], "run_toggle": [KEY_CAPSLOCK], "lock_on": [KEY_L], "lock_switch": [KEY_SEMICOLON],
 	"pedal_menu": [KEY_TAB], "pedal_bypass": [KEY_B, KEY_SPACE],      # PedalboardMenu (bypass only in the menu)
 	# note keys, low to high (Spellbook: E minor pentatonic)
 	"note_0": [KEY_Q], "note_1": [KEY_W], "note_2": [KEY_E], "note_3": [KEY_R],
@@ -249,7 +249,7 @@ func _on_camera_scrolled(subpixel: Vector2) -> void:
 
 
 func _process(_delta: float) -> void:
-	hud.text = ("Arrows move   Shift dash   J/LMB swing   K/RMB strum   L lock-on%s   ; switch   1-3 gear   M music (%s)\n" % [" (ON)" if player.lock_on.enabled else "", music.current_chord() if not music.muted else "off"]
+	hud.text = ("Arrows move   Caps run (%s)   Shift dash   J/LMB swing   K/RMB strum   L lock-on%s   ; switch   1-3 gear   M music (%s)\n" % ["on" if player.run_lock else "off", " (ON)" if player.lock_on.enabled else "", music.current_chord() if not music.muted else "off"]
 			+ "Notes  Q W E R A S D F  =  E G A B D E G A\n"
 			+ "Fire: triad (Q W R, W R A ...)   Lightning: skip 1 3 2 4 3 5... (Q E W R E A ...), pause to release\n"
 			+ player.spellbook.describe() + "    Instrument (V): " + Sfx.INSTRUMENTS[player.instrument][0] + "    Octave ([ ]): %+d\n" % player.octave

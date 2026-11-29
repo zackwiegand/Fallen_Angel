@@ -5,29 +5,38 @@ class_name SfxSynth
 const RATE := 22050
 
 
-## Heavy boot on stone: low thump + gravelly noise crunch + a faint armour jingle.
+## Leather sole on stone: a soft heel-toe roll. Each contact = a short, damped low knock (the body's weight
+## through a stiff sole) + a brief scuff of heavily low-passed noise (leather on grit). No metal, no ring;
+## the toe lands TOE_S after the heel and quieter. Light crush so it stays muted instead of clanky.
 static func footstep(seed: int) -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var n := int(0.22 * RATE)
+	var n := int(0.13 * RATE)
 	var s := PackedFloat32Array()
 	s.resize(n)
-	var phase := 0.0
-	var lp := 0.0
-	var jingle := rng.randf_range(0.04, 0.1)
-	var ring_f := rng.randf_range(0.9, 1.15)
+	var toe_s := rng.randf_range(0.025, 0.04)
+	var toe_gain := rng.randf_range(0.35, 0.5)
+	var knock_f := rng.randf_range(150.0, 190.0)
+	var lp1 := 0.0
+	var lp2 := 0.0
+	var phase_h := 0.0
+	var phase_t := 0.0
 	for i in n:
 		var t := float(i) / RATE
-		phase += TAU * lerpf(120.0, 48.0, minf(t / 0.06, 1.0)) / RATE
-		var thump := sin(phase) * exp(-t / 0.035)
-		lp += (rng.randf_range(-1.0, 1.0) - lp) * 0.35          # one-pole low-pass on white noise
-		var crunch := lp * exp(-t / 0.045)
-		if rng.randf() < 0.01 * exp(-t / 0.05):                 # gravel grains
-			crunch += rng.randf_range(-0.8, 0.8)
-		var ring := (sin(TAU * 2150.0 * ring_f * t) + 0.7 * sin(TAU * 3320.0 * ring_f * t)
-				+ 0.5 * sin(TAU * 4710.0 * ring_f * t)) * exp(-t / 0.09) * jingle
-		s[i] = thump * 0.9 + crunch * 0.8 + ring
-	return _finish(s, 5, 3, 0.9)
+		phase_h += TAU * lerpf(knock_f, 70.0, minf(t / 0.03, 1.0)) / RATE
+		var heel := sin(phase_h) * exp(-t / 0.018)
+		var tt := t - toe_s
+		var toe := 0.0
+		if tt >= 0.0:
+			phase_t += TAU * lerpf(knock_f * 1.3, 90.0, minf(tt / 0.02, 1.0)) / RATE
+			toe = sin(phase_t) * exp(-tt / 0.012) * toe_gain
+		# two-pole low-pass (~700 Hz) on white noise: a dull scuff, not a hiss
+		lp1 += (rng.randf_range(-1.0, 1.0) - lp1) * 0.18
+		lp2 += (lp1 - lp2) * 0.18
+		var scuff := lp2 * (exp(-t / 0.014) + (toe_gain * exp(-tt / 0.01) if tt >= 0.0 else 0.0)) * 2.2
+		var attack := minf(t / 0.002, 1.0)          # no click on the very first sample
+		s[i] = (heel * 0.9 + toe * 0.9 + scuff) * attack
+	return _finish(s, 8, 2, 0.8)
 
 
 ## Whoosh: noise through a band-pass whose centre sweeps up into the strike and back down.

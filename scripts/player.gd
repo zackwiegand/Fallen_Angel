@@ -20,8 +20,11 @@ const NOTE_COLORS := [Color("ff5a4a"), Color("ff9a2a"), Color("ffd84a"), Color("
 ## Ground speeds (m/s). Moving uses the run clip (its stride is sized for 4.5, export_gltf RUN_SPEED); the
 ## double-tap sprint is a copy of it retimed to sprint_speed (same stride, quicker steps). The hunched walk clip
 ## is no longer used for moving (too slow for the combat pace).
-@export var move_speed := 4.5
-@export var sprint_speed := 6.0
+@export var move_speed := 6.5
+@export var sprint_speed := 9.0
+## Stride length vs the clip's (1 = feet exactly planted). Longer strides mean fewer, bigger steps per metre:
+## at these speeds a planted stride churns the legs ("running in quicksand"); a little foot slide is invisible.
+@export var stride_scale := 1.3
 ## Movement feel (ease-out, "Game Feel" ADSR): velocity eases toward the input's target speed, fast at first then
 ## settling (exponential, per second); stopping is a touch softer than starting, so the rocker glides a few px
 ## into a stop instead of halting dead. Facing still turns instantly (crisp, readable). Ground m/s.
@@ -113,8 +116,8 @@ func _ready() -> void:
 	for slot in GearCatalog.SLOTS:
 		_gear_index[slot] = 0
 		rig.equip(slot, GearCatalog.ITEMS[slot][0])
-	rig.retime(&"run", move_speed)
-	rig.retime(&"sprint", sprint_speed)
+	rig.retime(&"run", move_speed / stride_scale)
+	rig.retime(&"sprint", sprint_speed / stride_scale)
 	lock_on = LockOn.new()
 	lock_on.name = "LockOn"
 	lock_on.player = self
@@ -123,6 +126,8 @@ func _ready() -> void:
 
 ## True while running (double-tap); see RUN_TAP_WINDOW / RUN_GRACE.
 var running := false
+## Caps Lock run toggle: sprint whenever moving while it's on (independent of the double-tap run).
+var run_lock := false
 var _last_tap := {}                    # move action -> time (s) of its last press
 var _released_for := 0.0               # seconds with no direction held while running
 
@@ -192,7 +197,7 @@ func dash() -> void:
 	_dash_dir = g
 	_dash_left = DASH_S
 	_dash_cool = DASH_S + DASH_COOLDOWN_S
-	ground_velocity = g * (sprint_speed if running else move_speed)    # come out of the dash moving, not stopped
+	ground_velocity = g * (sprint_speed if sprinting() else move_speed)    # come out of the dash moving, not stopped
 	_afterimage_t = 0.0
 	_knockback = Vector2.ZERO
 	rig.play_dash()
@@ -221,7 +226,7 @@ func _physics_process(delta: float) -> void:
 	lock_on.update()
 	if rig.is_busy():
 		input = Vector2.ZERO
-	var want := Vector2(input.x, -input.y).normalized() * (sprint_speed if running else move_speed)
+	var want := Vector2(input.x, -input.y).normalized() * (sprint_speed if sprinting() else move_speed)
 	var rate := brake_rate if rig.is_busy() else decel_rate
 	if input != Vector2.ZERO:
 		rate = turn_rate if want.dot(ground_velocity) < 0.0 else accel_rate
@@ -237,12 +242,26 @@ func _physics_process(delta: float) -> void:
 	rig.face(atan2(facing.x, -facing.y))
 	velocity = ground_to_screen(ground_velocity) / METRES_PER_PX
 	var moving := input != Vector2.ZERO or ground_velocity.length() > IDLE_BELOW
-	rig.set_gait(&"idle" if not moving else (&"sprint" if running else &"run"))
+	rig.set_gait(&"idle" if not moving else (&"sprint" if sprinting() else &"run"))
 	velocity += _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, 900.0 * delta)
 	move_and_slide()
 	if get_slide_collision_count() > 0:                  # walls eat the velocity (no gliding into them)
 		ground_velocity = screen_to_ground(get_real_velocity() - _knockback) * METRES_PER_PX
+
+
+## Sprinting: double-tap run or the Caps Lock run toggle.
+func sprinting() -> bool:
+	return running or run_lock
+
+
+## Caps Lock toggles run_lock. macOS sends one event per press (pressed = lock light on, released = off),
+## so follow the light there; elsewhere every press is a down + up pair, so flip on the press.
+func _on_run_toggle(event: InputEvent) -> void:
+	if OS.get_name() == "macOS":
+		run_lock = event.is_pressed()
+	elif event.is_pressed() and not event.is_echo():
+		run_lock = not run_lock
 
 
 func _update_run(held: bool, delta: float) -> void:
@@ -266,6 +285,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	for action: StringName in MOVE_ACTIONS:
 		if event.is_action_pressed(action):     # echo-free: key repeat doesn't count as a tap
 			_on_move_pressed(action)
+	if event.is_action("run_toggle"):
+		_on_run_toggle(event)
 	if event.is_action_pressed("dash"):
 		dash()
 		return

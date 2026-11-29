@@ -5,7 +5,7 @@ extends Node
 
 const SOUNDS := {
 	# event: [volume_db, pitch_jitter]
-	&"step": [-9.0, 0.08],
+	&"step": [-11.0, 0.1],
 	&"swing": [-4.0, 0.05],
 	&"strum": [-3.0, 0.0],
 	&"cast_release": [-3.0, 0.05],

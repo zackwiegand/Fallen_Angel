@@ -130,9 +130,10 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - Movement feel (2026-11-28, research: Swink ADSR / ease-out curves, "Game Feel Tips III", CritPoints lock-on):
   `player.ground_velocity` (m/s) eases toward the input target, exponential: `accel_rate` 30, `decel_rate` 20
   (short glide), `turn_rate` 40 (reversals), `brake_rate` 28 (actions plant the feet); facing still snaps at once.
-  **Speeds (user: "faster"):** moving = the run clip at `move_speed` 4.5 m/s; double-tap = sprint, `sprint_speed`
-  6.0 m/s (a code copy of run, `RockerRig._make_sprint`, retimed by `RockerRig.retime(clip, mps)`: same stride,
-  quicker steps, events scale). The hunched walk clip is no longer used for moving.
+  **Speeds (user, 2x "faster"; "running in quicksand"):** moving = the run clip at `move_speed` 6.5 m/s; double-tap
+  or **Caps Lock toggle** (`player.run_lock`; on macOS it follows the lock light) = sprint, `sprint_speed` 9.0 m/s
+  (a code copy of run, `RockerRig._make_sprint`, retimed by `RockerRig.retime(clip, mps)`, events scale).
+  `stride_scale` 1.3 = strides 30% longer than planted (fewer steps per metre; slight foot slide is invisible). The hunched walk clip is no longer used for moving.
   **Lock-on** (`scripts/lock_on.gd`, marker `scripts/fx/lock_marker.gd`): L toggles (nearest enemy), ; = next
   clockwise; the target changes only on ; or when it dies / sleeps (nearest takes over, none = release), so
   crowds can't flip it. While locked you face it (strafe), swings land on it, fireballs aim at it. The run clip
@@ -227,7 +228,8 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `tools/pedal_trail_shots.gd -- <dir>` (needs a window: trail, ghosts, echoes, menu).
 
 ## Sound
-- `scripts/sfx_synth.gd` synthesizes bit-crushed PCM at startup (no audio files): footstep variants, swing
+- `scripts/sfx_synth.gd` synthesizes bit-crushed PCM at startup (no audio files): footstep variants (muted
+  leather sole on stone: heel-toe knock + low-passed scuff, no metal; user found the old boot clanky), swing
   whoosh, palm-muted power-chord strum. `scripts/sfx.gd` plays them.
 - Timing: `RockerRig.ANIM_EVENTS` adds method tracks to the baked clips (heel strikes, strum hit at 0.6 s,
   whoosh peaking at swing contact) → `anim_event` signal → `Sfx.play`. `tools/test_sfx.gd` checks timing.
