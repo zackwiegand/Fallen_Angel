@@ -19,6 +19,15 @@ const PALETTE := {
 	"Ebony": [Vector3(0.004, 0.004, 0.005), Vector3(0.02, 0.02, 0.022), Vector3(0.08, 0.08, 0.09), false],
 	"Chrome": [Vector3(0.08, 0.08, 0.09), Vector3(0.4, 0.4, 0.42), Vector3(0.92, 0.92, 0.95), true],
 	"AxeBlack": [Vector3(0.003, 0.003, 0.004), Vector3(0.012, 0.013, 0.016), Vector3(0.055, 0.062, 0.08), true],
+	# the crowned revenant, player character (blender/revenant/revenant.py)
+	"RevPlate": [Vector3(0.012, 0.013, 0.018), Vector3(0.06, 0.065, 0.08), Vector3(0.3, 0.33, 0.4), true],
+	"RevIron": [Vector3(0.03, 0.018, 0.01), Vector3(0.16, 0.09, 0.045), Vector3(0.55, 0.36, 0.17), true],
+	"RevBone": [Vector3(0.12, 0.11, 0.075), Vector3(0.5, 0.47, 0.37), Vector3(0.88, 0.85, 0.72), false],
+	"RevVoid": [Vector3(0.002, 0.003, 0.002), Vector3(0.006, 0.01, 0.007), Vector3(0.02, 0.03, 0.022), false],
+	"RevCloak": [Vector3(0.004, 0.006, 0.006), Vector3(0.02, 0.028, 0.026), Vector3(0.07, 0.095, 0.085), false],
+	"RevTabard": [Vector3(0.006, 0.012, 0.008), Vector3(0.03, 0.06, 0.035), Vector3(0.09, 0.17, 0.1), false],
+	"RevLeather": [Vector3(0.01, 0.006, 0.004), Vector3(0.045, 0.026, 0.016), Vector3(0.12, 0.075, 0.045), false],
+	"RevBlood": [Vector3(0.03, 0.002, 0.004), Vector3(0.13, 0.01, 0.02), Vector3(0.34, 0.04, 0.05), false],
 	# recolour variants used by gear items
 	"BonePlate": [Vector3(0.09, 0.07, 0.045), Vector3(0.36, 0.31, 0.22), Vector3(0.78, 0.72, 0.56), true],
 	"Oxblood": [Vector3(0.03, 0.003, 0.003), Vector3(0.14, 0.015, 0.012), Vector3(0.34, 0.05, 0.04), false],
@@ -97,6 +106,7 @@ const EMISSIVE := {
 	"LampGlow": Vector3(1.0, 0.78, 0.38), "BulbGlow": Vector3(1.0, 0.9, 0.55),
 	"Flame": Vector3(1.0, 0.55, 0.12), "FlameCore": Vector3(1.0, 0.9, 0.5), "SpotLens": Vector3(1.0, 0.95, 0.8),
 	"RuneGlow": Vector3(0.72, 0.42, 1.0),
+	"SoulFire": Vector3(0.3, 1.0, 0.45),
 }
 
 static var _cache := {}

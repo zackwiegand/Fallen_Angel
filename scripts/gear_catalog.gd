@@ -12,13 +12,13 @@ const ITEMS := {
 		{"name": "Battle-axe", "scene": "res://assets/gear/guitar_battleaxe.glb"},
 	],
 	"armor": [
-		{"name": "Gothic plate", "scene": "res://assets/gear/armor_gothic_plate.glb"},
-		{"name": "Bone plate", "scene": "res://assets/gear/armor_gothic_plate.glb", "recolor": {"Armor": "BonePlate"}},
+		{"name": "Revenant plate", "scene": "res://assets/gear/armor_revenant.glb"},
+		{"name": "Blood revenant", "scene": "res://assets/gear/armor_revenant.glb", "recolor": {"RevCloak": "RevBlood", "RevTabard": "RevBlood"}},
 		{},
 	],
 	"boots": [
-		{"name": "Combat boots", "scene": "res://assets/gear/boots_combat.glb"},
-		{"name": "Oxblood boots", "scene": "res://assets/gear/boots_combat.glb", "recolor": {"Leather": "Oxblood"}},
+		{"name": "Sabatons", "scene": "res://assets/gear/boots_sabatons.glb"},
+		{"name": "Rusted sabatons", "scene": "res://assets/gear/boots_sabatons.glb", "recolor": {"RevPlate": "RevIron"}},
 		{},
 	],
 }

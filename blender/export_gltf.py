@@ -32,6 +32,10 @@ SRC = "/Users/patriciabrewer/dev/sprite-poc"
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 SAMPLE_FPS = 30
 GUITARS = ["reaper", "battleaxe"]
+# Player character: "revenant" (blender/revenant/revenant.py, current) or "rocker" (sprite-poc, the original).
+CHARACTER = os.environ.get("CHARACTER", "revenant")
+GEAR_FILES = {"rocker": {"armor": "armor_gothic_plate", "boots": "boots_combat"},
+              "revenant": {"armor": "armor_revenant", "boots": "boots_sabatons"}}[CHARACTER]
 
 for _f in ("pipeline.py", "rocker.py", "anims.py"):
     exec(open(f"{SRC}/{_f}").read())
@@ -408,6 +412,10 @@ def build_guitar_mesh(model):
     return g, socks
 
 
+if CHARACTER == "revenant":   # overrides bones, materials, body, slots, posture, run (see its header)
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "revenant", "revenant.py")).read())
+
+
 def main():
     reset_scene()
     rocker_materials()
@@ -428,8 +436,8 @@ def main():
     bake(src, guitar, socks, rig)
 
     export(f"{ASSETS}/rocker/rocker_base.glb", [rig, slots["body"]], True)
-    export(f"{ASSETS}/gear/armor_gothic_plate.glb", [rig, slots["armor"]], False)
-    export(f"{ASSETS}/gear/boots_combat.glb", [rig, slots["boots"]], False)
+    export(f"{ASSETS}/gear/{GEAR_FILES['armor']}.glb", [rig, slots["armor"]], False)
+    export(f"{ASSETS}/gear/{GEAR_FILES['boots']}.glb", [rig, slots["boots"]], False)
 
     for o in [guitar, *guitar.children_recursive]:
         o.hide_set(True)

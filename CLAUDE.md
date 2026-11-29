@@ -166,6 +166,17 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - Tools: `tools/capture.gd` (contact sheet poses × 8 facings, optional gear indices),
   `tools/screenshot.gd`, `tools/test_logic.gd` (headless state machine + gear smoke test), `tools/inspect.gd`.
 
+## Player character: the crowned revenant (DRAFT, 2026-11-29, pending user approval)
+- User: replace the rocker with a slender, long-legged "crowned revenant" death knight (gaunt skull, iron crown,
+  green soul-fire eyes, long ragged cloak, lighter plate), ~0.86x the rocker's size, quick long strides, no waddle.
+- `blender/revenant/revenant.py` is exec'd by `export_gltf.py` (`CHARACTER` env, default "revenant"; "rocker" =
+  the original) and overrides sprite-poc globals: BONES (same names, new proportions: hip 1.0 of ~2.0 m),
+  materials (`Rev*`, emissive `SoulFire`; mirrored in `Toon.PALETTE`/`EMISSIVE`), body, `slot_of` (name prefix
+  `A_` armour = plate + cloak + crown, `F_` boots = sabatons, else body), upright HUNCH, narrower `stance`,
+  guitar hold / swing / cast constants, SOLE_POINTS (`FOOT_X`), and the run (long stride, toe bends at push-off,
+  little hip sway). Every clip is planted (`_planted`). Gear: `armor_revenant.glb`, `boots_sabatons.glb`.
+- Review: `godot --path . -s tools/char_shots.gd -- <dir>` (8 facings x key poses, side run strip, size, crop check).
+
 ## Animation workflow (decided 2026-11-25: Blender stays in the pipeline)
 - **Blender = models + authoring animations.** New clips go in `blender/export_gltf.py` (like `anim_cast`):
   procedural functions of phase with IK to the guitar sockets (sprite-poc style), or hand-keyed in Blender.
