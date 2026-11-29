@@ -22,21 +22,25 @@ const GAIT_MEMORY := 0.35      # a stop shorter than this (e.g. a quick reversal
 ## Seconds into each baked clip (times from sprite-poc anims.py):
 ##   walk: heel strikes at phase 0 and 0.5 of the 1.333 s cycle
 ##   strum: the picking hand slams the strings at phase 0.6 (1.0 s clip)
-##   swing: contact is phase 0.47-0.62 (= seconds); the whoosh peaks SfxSynth.SWING_PEAK after its start
-##   cast: the thrust releases at phase 0.45 of the 0.857 s clip (export_gltf.py CAST_RELEASE)
-##   run: heel strikes at phase 0 and 0.5 of the 0.75 s cycle (export_gltf.py anim_run)
+## Revenant actions are re-timed in blender/revenant/revenant.py WARPS (fast in, slow out):
+##   strum: the slam lands at 0.2 s (0.7 s clip)
+##   swing: contact 0.2-0.28 s (0.867 s clip); the whoosh peaks SfxSynth.SWING_PEAK (0.22 s) after its start
+##   cast: the thrust releases at 0.22 s (0.633 s clip)
+##   run: heel strikes at phase 0 and 0.5 of the 0.6 s cycle (revenant.py anim_run)
+## "recover" = the hit is done: from here the follow-through can be cancelled by moving or another action.
 const ANIM_EVENTS := {
 	"walk": [[0.01, &"step"], [0.667, &"step"]],
 	"run": [[0.01, &"step"], [0.30, &"step"]],
-	"strum": [[0.6, &"strum"]],
-	"swing": [[0.28, &"swing"], [0.52, &"swing_hit"]],
-	"cast": [[0.386, &"cast_release"]],
+	"strum": [[0.2, &"strum"], [0.34, &"recover"]],
+	"swing": [[0.0, &"swing"], [0.24, &"swing_hit"], [0.36, &"recover"]],
+	"cast": [[0.22, &"cast_release"], [0.34, &"recover"]],
 }
 const GUITAR_TIP := Vector3(1.15, 0, 0)     # headstock end, guitar space (same for every guitar)
 
 ## > 0 steps the animation at this rate for a sprite-like look; 0 = smooth.
 @export var anim_fps := 0.0
 
+var _recovering := false          # in an action's cancellable follow-through
 var skeleton: Skeleton3D
 var anim_player: AnimationPlayer
 var anim_tree: AnimationTree
@@ -115,7 +119,7 @@ func face(yaw: float) -> void:
 
 
 ## Ground speed each gait clip's stride is sized for (sprite-poc walk; export_gltf.py RUN_SPEED for run). retime() plays a clip at another speed: same stride, quicker or slower steps, feet planted.
-const CLIP_MPS := {&"walk": 1.4, &"run": 4.5}
+const CLIP_MPS := {&"walk": 1.4, &"run": 8.15}     # run: measured by revenant.py after_bake (RUN_CLIP_MPS)
 
 
 ## Retime a (shared) gait clip so its stride matches `speed` m/s: key times (and events) scale.
@@ -155,6 +159,9 @@ func _add_event_tracks() -> void:
 
 
 func _on_anim_event(event: StringName) -> void:
+	if event == &"recover":
+		_recovering = true
+		return
 	anim_event.emit(event)
 
 
@@ -179,7 +186,7 @@ func _build_anim_tree() -> void:
 	_link(sm, "run", "idle", 0.25)
 	_link(sm, "walk", "run", GAIT_XFADE)
 	_link(sm, "run", "walk", GAIT_XFADE)
-	_link(sm, "idle", "strum", 0.0)
+	_link(sm, "idle", "strum", 0.05)
 	_link(sm, "walk", "strum", 0.15)
 	_link(sm, "run", "strum", 0.15)
 	_link(sm, "idle", "swing", 0.1)
@@ -191,6 +198,12 @@ func _build_anim_tree() -> void:
 	_link(sm, "idle", "cast", 0.1)
 	_link(sm, "walk", "cast", 0.1)
 	_link(sm, "cast", "idle", 0.15, true)
+	# cancellable follow-through: after "recover" an action blends straight into the run or the next action
+	for a in ACTIONS:
+		_link(sm, a, "run", 0.12)
+		for b in ACTIONS:
+			if b != a:
+				_link(sm, a, b, 0.06)
 	for from in ["idle", "walk", "run", "strum", "swing", "cast"]:   # the dash cuts in from anything
 		_link(sm, from, "dash", 0.05)
 	_link(sm, "dash", "idle", 0.1, true)
@@ -222,7 +235,14 @@ func guitar_tip_world() -> Vector3:
 
 
 func is_busy() -> bool:
-	return _pending_action != &"" or playback.get_current_node() in ACTIONS or is_dashing()
+	if is_dashing() or _pending_action != &"":
+		return true
+	return playback.get_current_node() in ACTIONS and not _recovering
+
+
+## In an action's follow-through (after its "recover" event): movement or another action may cut it short.
+func is_recovering() -> bool:
+	return _recovering and playback.get_current_node() in ACTIONS
 
 
 ## The dash clip (a low lunge, in place: the player moves the body). Cuts in from any state.
@@ -272,8 +292,14 @@ func gait_phase() -> float:
 
 ## One-shot actions: strum, swing or cast.
 func play_action(action: StringName) -> void:
-	if not is_busy():
-		_pending_action = action
+	if is_busy():
+		return
+	var again := playback.get_current_node() == action
+	_pending_action = action
+	_recovering = false
+	if again:
+		playback.start(action)       # chain the same action (swing -> swing)
+	else:
 		playback.travel(action)
 
 
@@ -297,6 +323,7 @@ func _process(delta: float) -> void:
 	if state == _pending_action:
 		_pending_action = &""
 	if state != _last_state:
+		_recovering = false
 		if _last_state in ACTIONS:
 			action_finished.emit(_last_state)
 		_last_state = state

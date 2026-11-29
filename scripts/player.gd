@@ -20,9 +20,9 @@ const NOTE_COLORS := [Color("ff5a4a"), Color("ff9a2a"), Color("ffd84a"), Color("
 ## Ground speed (m/s). There is one gait: moving = the run clip (sized for 4.5, export_gltf RUN_SPEED) retimed to
 ## move_speed / stride_scale. No walk, no sprint toggle (user: "remove walking altogether").
 @export var move_speed := 9.0
-## Stride length vs the clip's (1 = feet exactly planted). Longer strides mean fewer, bigger steps per metre:
-## at these speeds a planted stride churns the legs ("running in quicksand"); a little foot slide is invisible.
-@export var stride_scale := 1.3
+## Stride length vs the clip's (1 = feet exactly planted). The revenant's run clip already has a long stride
+## measured at RockerRig.CLIP_MPS, so 1; raise it for fewer, bigger steps (a little foot slide is invisible).
+@export var stride_scale := 1.0
 ## Movement feel (ease-out, "Game Feel" ADSR): velocity eases toward the input's target speed, fast at first then
 ## settling (exponential, per second); stopping is a touch softer than starting, so the rocker glides a few px
 ## into a stop instead of halting dead. Facing still turns instantly (crisp, readable). Ground m/s.

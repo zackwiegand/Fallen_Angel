@@ -2,7 +2,7 @@ extends SceneTree
 ## Character review: 8-facing sheet of key poses (idle, run x2, strum, swing x2, cast), a side-view run strip,
 ## the idle sprite height in game px and a canvas-edge crop check.
 ##   godot --path . -s tools/char_shots.gd -- <out_dir>
-const POSES := [[&"idle", 0.0], [&"run", 0.0], [&"run", 0.25], [&"strum", 0.62], [&"swing", 0.3], [&"swing", 0.55], [&"cast", 0.45]]
+const POSES := [[&"idle", 0.0], [&"run", 0.0], [&"run", 0.25], [&"strum", 0.29], [&"swing", 0.15], [&"swing", 0.28], [&"cast", 0.35]]
 const STRIP_FRAMES := 12
 const STRIP_CROP := Rect2i(24, 30, 80, 90)
 const SCALE := 4

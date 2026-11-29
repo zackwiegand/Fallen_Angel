@@ -434,6 +434,8 @@ def main():
     bpy.context.view_layer.update()
     slots = slot_meshes(src, rig)
     bake(src, guitar, socks, rig)
+    if "after_bake" in globals():
+        after_bake(src, guitar, socks)
 
     export(f"{ASSETS}/rocker/rocker_base.glb", [rig, slots["body"]], True)
     export(f"{ASSETS}/gear/{GEAR_FILES['armor']}.glb", [rig, slots["armor"]], False)

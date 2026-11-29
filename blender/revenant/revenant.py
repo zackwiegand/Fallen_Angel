@@ -17,18 +17,37 @@ import bpy, bmesh, math
 from mathutils import Vector, Matrix
 
 # ---------------------------------------------------------------- proportions / bones
-HIP_X = 0.125          # leg spacing (rocker 0.21)
-SHOULDER_X = 0.31      # shoulder joint (rocker 0.5)
+# Parts are modelled at DESIGN coordinates (the first slender draft); build_body's B() then moves arm parts out
+# by DX_ARM, leg parts by DX_LEG and thickens every part across its bone by THICK (user: "too skinny").
+HIP_X = 0.125          # design leg spacing (rocker 0.21)
+SHOULDER_X = 0.31      # design shoulder joint (rocker 0.5)
 FOOT_X = 0.13
+DX_ARM = 0.045
+DX_LEG = 0.02
+THICK = {"pelvis": 1.25, "spine": 1.25, "chest": 1.25, "head": 1.08, "upper_arm": 1.4, "forearm": 1.4,
+         "hand": 1.25, "thigh": 1.35, "shin": 1.35, "foot": 1.15, "toe": 1.15, "cloak_upper": 1.2, "cloak_lower": 1.2}
 
-BONES = {
+
+def _dx(bone):
+    side = 1 if bone.endswith(".L") else -1
+    if bone.split(".")[0] in ("upper_arm", "forearm", "hand"):
+        return DX_ARM * side
+    if bone.split(".")[0] in ("thigh", "shin", "foot", "toe"):
+        return DX_LEG * side
+    return 0.0
+
+
+_DESIGN = {
     "pelvis": ((0, 0, 1.00), (0, 0, 1.10), None),
     "spine":  ((0, 0, 1.10), (0, 0, 1.32), "pelvis"),
     "chest":  ((0, 0, 1.32), (0, 0, 1.64), "spine"),
     "head":   ((0, 0, 1.68), (0, 0, 1.92), "chest"),
+    # cloak: two segments hanging down the back, animated with lag (overlap / follow-through)
+    "cloak_upper": ((0, 0.2, 1.5), (0, 0.24, 0.95), "chest"),
+    "cloak_lower": ((0, 0.24, 0.95), (0, 0.28, 0.35), "cloak_upper"),
 }
 for _s, _x in (("L", 1), ("R", -1)):
-    BONES.update({
+    _DESIGN.update({
         f"upper_arm.{_s}": ((SHOULDER_X * _x, 0, 1.56), (0.35 * _x, 0.05, 1.22), "chest"),
         f"forearm.{_s}":   ((0.35 * _x, 0.05, 1.22), (0.37 * _x, -0.1, 0.9), f"upper_arm.{_s}"),
         f"hand.{_s}":      ((0.37 * _x, -0.1, 0.9), (0.37 * _x, -0.14, 0.82), f"forearm.{_s}"),
@@ -37,12 +56,14 @@ for _s, _x in (("L", 1), ("R", -1)):
         f"foot.{_s}":      ((FOOT_X * _x, 0, 0.1), (FOOT_X * _x, -0.12, 0.03), f"shin.{_s}"),   # ankle -> ball
         f"toe.{_s}":       ((FOOT_X * _x, -0.12, 0.03), (FOOT_X * _x, -0.3, 0.028), f"foot.{_s}"),
     })
+BONES = {n: ((h[0] + _dx(n), h[1], h[2]), (t[0] + _dx(n), t[1], t[2]), par) for n, (h, t, par) in _DESIGN.items()}
+FOOT_X_FINAL = FOOT_X + DX_LEG
 
 # poles / guitar hold scaled to the shorter, narrower body
-DEFAULT_POLE = {"L": Vector((0.8, 0.35, 1.15)), "R": Vector((-0.9, 0.2, 1.1))}
+DEFAULT_POLE = {"L": Vector((0.85, 0.35, 1.15)), "R": Vector((-0.95, 0.2, 1.1))}
 STRUM_ELBOW_LIFT = Vector((-0.35, 0.12, 0.65))
 SPINE_PIVOT = Vector((0, 0, 1.1))
-HOLD_POS = Vector((-0.16, -0.36, 1.0))
+HOLD_POS = Vector((-0.17, -0.41, 1.0))
 # upright, menacing: no old-man hunch, chin slightly down
 HUNCH = [("spine", 'X', 2), ("chest", 'X', 3), ("head", 'X', 4)]
 HUNCH_LEAN = 3
@@ -71,7 +92,7 @@ def ground_lift(arm):
             pb = arm.pose.bones[f"{bone}.{s}"]
             to_pose = pb.matrix @ pb.bone.matrix_local.inverted()
             for y, z in pts:
-                low = min(low, (to_pose @ Vector((FOOT_X * x, y, z))).z)
+                low = min(low, (to_pose @ Vector((FOOT_X_FINAL * x, y, z))).z)
     return -low
 
 
@@ -82,7 +103,7 @@ def _sole_low(arm, side, bones=("foot", "toe")):
         pb = arm.pose.bones[f"{bone}.{side}"]
         to_pose = pb.matrix @ pb.bone.matrix_local.inverted()
         for y, z in SOLE_POINTS[bone]:
-            low = min(low, (to_pose @ Vector((FOOT_X * x, y, z))).z)
+            low = min(low, (to_pose @ Vector((FOOT_X_FINAL * x, y, z))).z)
     return low
 
 
@@ -147,8 +168,22 @@ def arc(z, rx, y0, ry, a0, a1, n, x0=0.0):
 
 
 # ---------------------------------------------------------------- body
+def _thicken(obj, bone):
+    """Scale a part away from its bone's (design) axis by THICK, then shift it with its bone (DX_*)."""
+    h, t, _ = _DESIGN[bone]
+    h, t = Vector(h), Vector(t)
+    d = (t - h).normalized()
+    k = THICK[bone.split(".")[0]]
+    dx = Vector((_dx(bone), 0, 0))
+    for v in obj.data.vertices:
+        w = obj.matrix_world @ v.co
+        foot = h + d * (w - h).dot(d)                 # closest point on the bone axis
+        v.co = obj.matrix_world.inverted() @ (foot + (w - foot) * k + dx)
+
+
 def build_body(arm):
     def B(bone, name, obj):
+        _thicken(obj, bone)
         bind(arm, obj, bone, name)
 
     # --- pelvis: two fauld lames, belt, iron buckle; tabard front + back panels
@@ -185,9 +220,11 @@ def build_body(arm):
     B("chest", "A_Mantle", sheet("A_Mantle", [arc(1.62, 0.3, 0.0, 0.2, -10, 190, 9),
                                              arc(1.3, 0.27, 0.05, 0.19, 10, 170, 9)], "RevCloak"))
     rag = [0.0, 0.07, -0.02, 0.09, 0.01, 0.1, -0.01, 0.06, 0.0]      # ragged hem: height offsets per column
-    B("spine", "A_CloakFall", sheet("A_CloakFall", [
-        arc(1.32, 0.27, 0.05, 0.19, 10, 170, 9),
-        arc(0.9, 0.25, 0.09, 0.19, 20, 160, 9),
+    B("cloak_upper", "A_CloakFall", sheet("A_CloakFall", [
+        arc(1.34, 0.27, 0.05, 0.19, 10, 170, 9),
+        arc(0.9, 0.25, 0.09, 0.19, 20, 160, 9)], "RevCloak"))
+    B("cloak_lower", "A_CloakHem", sheet("A_CloakHem", [
+        arc(0.98, 0.25, 0.085, 0.19, 20, 160, 9),
         [(x, y, 0.4 + 1.4 * r) for (x, y, _), r in zip(arc(0.0, 0.25, 0.13, 0.19, 25, 155, 9), rag)]], "RevCloak"))
 
     # --- head: gaunt skull, open-faced plate skull-cap, iron crown
@@ -265,11 +302,19 @@ def build_underlayer(arm):
     toon_material("Skin", (0.12, 0.11, 0.075), (0.5, 0.47, 0.37), (0.88, 0.85, 0.72))   # unused; keeps old refs valid
 
 
+# ================================================================ animation
+# Strategies (researched 2026-11-29, see CLAUDE.md "Animation principles"):
+#  1. Pose-to-pose + eased timing (Dead Cells): the key poses stay sprite-poc's / ours; WARPS re-time each
+#     action as time -> phase keys so frames cluster around the key poses ("interpolation before/after the
+#     keys, never in between") and the strike itself is a fast linear segment.
+#  2. Anticipation short, fast in / slow out (12 principles in games): player actions reach their hit in
+#     ~0.2 s (rocker: 0.5-0.6 s), then recover slowly; the recovery is cancellable in Godot ("recover" event).
+#  3. Follow-through / overlapping action: the head trails the body by a few frames, the cloak is two
+#     lagging bones driven by how fast the body leans / twists (secondary action), the guitar bounces late.
+#  4. Run built hips-first (run-cycle practice): hip bob from foot planting, hip drop on the loaded side,
+#     spine counter-rotating the hips, head bob a few frames after the impact, foot arcs with a toe roll.
+
 # ---------------------------------------------------------------- run: long, quick strides
-# The rocker's run was a heavy older sprint (hunched, weak hip extension, 9 deg toe-out, big hip
-# sway) -> "waddle" on a slender body. The revenant runs tall and long: big thigh range, strong
-# push-off with the TOE bending at the ball (the boot is no longer one rigid block), feet straight,
-# little hip sway, the cloak trailing with the lean.
 RUN_STRIDE = (50, 36)            # thigh forward / back swing (deg): long stride, real hip extension
 RUN_TUCK = 70                    # swing knee fold: long legs read fine with a higher tuck
 RUN_TOE_OFF = 0.3
@@ -277,7 +322,8 @@ RUN_LEAN = 9
 RUN_FOOT_PITCH = [(0, -16), (0.08, 0), (0.2, 0), (0.33, 42), (0.5, 34), (0.78, 2), (0.92, -14), (1.0, -16)]
 RUN_TOE = [(0, -4), (0.1, 0), (0.2, -8), (0.33, -44), (0.42, -20), (0.6, -4), (0.9, -10), (1.0, -4)]   # toe stays on the ground at push-off
 RUN_LIFT = [(0, 0.0), (0.1, -0.05), (0.3, 0.0, linear), (0.6, 0.1), (1.0, 0.0)]
-RUN_CYCLE = (12, 20)             # 0.6 s per stride (retimed in Godot to the run speed)
+RUN_CYCLE = (18, 30)             # 0.6 s per stride (retimed in Godot to the run speed)
+HEAD_LAG = 0.1                   # step phase the head's bob trails the body's
 
 
 def leg_run(side, q, pelvis_yaw=0.0):
@@ -303,35 +349,136 @@ def anim_run(p):
     s2 = (2 * p) % 1.0
     lift = track(RUN_LIFT, s2)
     dip = -lift / 0.05 if lift < 0 else 0.0
+    lag_lift = track(RUN_LIFT, (s2 - HEAD_LAG) % 1.0)
+    lag_dip = -lag_lift / 0.05 if lag_lift < 0 else 0.0
     lean = RUN_LEAN + 3 * dip
-    twist = 8 * c
-    yaw = -6 * c
+    yaw = -7 * c                                          # hips turn with the forward leg
+    twist = 9 * c                                         # ...shoulders counter-rotate (spine opposite the hips)
+    drop = 2.5 * math.sin(2 * math.pi * (2 * p + 0.05)) * (1 if c > 0 else -1)   # hip drops on the loaded side
     rots = HUNCH + [
-        ("pelvis", 'Z', yaw), ("pelvis", 'Y', 1.2 * math.sin(2 * math.pi * p)),
-        ("spine", 'X', lean), ("chest", 'Z', twist + 4 * c),
-        ("head", 'X', -0.6 * lean + 2 * dip), ("head", 'Z', -4 * c),
+        ("pelvis", 'Z', yaw), ("pelvis", 'Y', drop),
+        ("spine", 'X', lean), ("spine", 'Y', -0.6 * drop), ("chest", 'Z', twist + 4 * c),
+        ("head", 'X', -0.6 * lean + 4 * lag_dip), ("head", 'Z', -0.6 * twist),   # head bob trails the impact
     ] + leg_run("L", p, yaw) + leg_run("R", p + 0.5, yaw)
-    lag = track(RUN_LIFT, (s2 - 0.1) % 1.0)
-    guitar = hold_placement(lean, twist, dz=0.4 * lag, pitch=7 * math.sin(2 * math.pi * p), roll=3 * dip)
-    return dict(rots=rots, plant=True, lift=lift, guitar=guitar, hands=PLAY_GRIP, body=(lean + 16, twist))
+    guitar = hold_placement(lean, twist, dz=0.4 * lag_lift, pitch=7 * math.sin(2 * math.pi * (p - 0.06)), roll=3 * lag_dip)
+    flutter = 5 * math.sin(2 * math.pi * (2 * p - 0.2))
+    return dict(rots=rots, plant=True, lift=lift, guitar=guitar, hands=PLAY_GRIP, body=(lean + 16, twist),
+                cloak=(16 + flutter, 10 + 6 * math.sin(2 * math.pi * (2 * p - 0.38))))
 
 
 ANIMS["run"] = (lambda p, socks: anim_run(p), RUN_CYCLE[0], RUN_CYCLE[1], 128)
 
 
-# ---------------------------------------------------------------- plant every clip
-# sprite-poc's idle / strum / swing use fixed lifts tuned to the rocker's legs; plant the soles on
-# the ground instead (knee bends then lower the body by themselves).
-def _planted(fn):
+# ---------------------------------------------------------------- idle: still, coiled menace
+# Its frame 0 equals the strum's frame 0 (same stance, hold and lean), so idle <-> strum still cut cleanly.
+# Slow breath (chest leads, head and guitar a beat later), a slight weight shift hip to hip, the cloak
+# answering both.
+IDLE_LEN = 2.4
+
+
+def anim_idle(p):
+    b = 0.5 - 0.5 * math.cos(2 * math.pi * p)                     # breath 0..1..0
+    hb = 0.5 - 0.5 * math.cos(2 * math.pi * (p - 0.07))           # head follows the chest
+    shift = math.sin(2 * math.pi * p)                             # weight shift (one sway per breath)
+    lean = track(STRUM_LEAN, 0.0) - 1.5 * b
+    rots = HUNCH + stance(spread=14, bend=22 + 3 * shift) + [
+        ("pelvis", 'Y', 1.2 * shift), ("spine", 'Y', -0.8 * math.sin(2 * math.pi * (p - 0.05))),
+        ("spine", 'X', lean), ("chest", 'X', -2.5 * b), ("chest", 'Z', -6),
+        ("head", 'X', -3 * hb), ("head", 'Z', 2 * math.sin(2 * math.pi * (p - 0.12))),
+    ]
+    gb = 0.5 - 0.5 * math.cos(2 * math.pi * (p - 0.05))
+    guitar = hold_placement(lean - 2 * gb, -6, dz=0.012 * gb)
+    return dict(rots=rots, lift=0.0, plant=True, guitar=guitar, hands=PLAY_GRIP, body=(lean + 16, -6),
+                cloak=(5 + 1.5 * math.sin(2 * math.pi * (p - 0.15)), 3 + 2 * math.sin(2 * math.pi * (p - 0.3))))
+
+
+ANIMS["idle"] = (lambda p, socks: anim_idle(p), round(IDLE_LEN * 30), 30, 128)
+
+
+# ---------------------------------------------------------------- action timing (time -> phase warps)
+# (seconds, phase[, easing of the segment that starts here]). Phase keys are the clips' own key poses:
+# strum  wind 0.5 / hit 0.6 / settle 0.72          swing  coil 0.4 / contact 0.47-0.62 / finish 0.72
+# cast   raise 0.3 / thrust 0.45 / recoil 0.65
+WARPS = {
+    "strum": [(0.0, 0.0, ease), (0.14, 0.5, linear), (0.2, 0.6, ease_out), (0.32, 0.72, ease), (0.7, 1.0)],
+    "swing": [(0.0, 0.0, ease), (0.16, 0.4, ease_in), (0.2, 0.47, linear), (0.28, 0.62, ease_out),
+              (0.4, 0.72, ease), (0.85, 1.0)],
+    "cast": [(0.0, 0.0, ease), (0.15, 0.3, ease_in), (0.22, CAST_RELEASE, ease_out), (0.32, 0.65, ease), (0.62, 1.0)],
+}
+for _name, _keys in WARPS.items():
+    _fn, _n, _fps, _canvas = ANIMS[_name]
+    ANIMS[_name] = (_fn, round(_keys[-1][0] * 30), 30, _canvas)
+
+
+def anim_phase(name, t):
+    _, n, fps, _ = ANIMS[name]
+    if name in WARPS:
+        keys = WARPS[name]
+        dur = keys[-1][0]
+        return track([(k[0] / dur, k[1], *k[2:]) for k in keys], t / dur, linear)
+    return min(t * fps / n, 1.0)
+
+
+# ---------------------------------------------------------------- every clip: planted feet + lagging cloak
+CLOAK_REST = (4.0, 2.0)          # cloak_upper / cloak_lower back-swing at rest (deg)
+CLOAK_LAG_S = 0.08               # the cloak answers the body this much later (overlap)
+CLOAK_GAIN = 0.6                 # deg of drag per deg the body leaned / twisted within the lag
+CLOAK_RANGE = ((-4, 22), (-6, 14))   # clamp (upper, lower vs upper): heavy cloth, never flies out flat
+LOOPS = ("idle", "walk", "run")
+
+
+CLOAK_HANG = 0.85                # how much of the torso's forward tilt the cloak cancels (gravity: it hangs)
+
+
+def _tilt(f):
+    """Forward tilt (deg) and twist of the upper body from a frame's rotations (spine + chest)."""
+    lean = sum(d for b, ax, d in f["rots"] if b in ("spine", "chest") and ax == 'X')
+    twist = sum(d for b, ax, d in f["rots"] if b in ("pelvis", "spine", "chest") and ax == 'Z')
+    return lean, twist
+
+
+def _secondary(name, fn):
     def g(p, socks):
         f = fn(p, socks)
-        if not f.get("plant"):
+        if not f.get("plant"):          # sprite-poc lifts were tuned to the rocker's legs: plant instead
             f["plant"] = True
             f["lift"] = 0.0
+        _, n, fps, _ = ANIMS[name]
+        d = CLOAK_LAG_S / (n / fps)
+        prev = (p - d) % 1.0 if name in LOOPS else max(p - d, 0.0)
+        prev2 = (p - 2 * d) % 1.0 if name in LOOPS else max(p - 2 * d, 0.0)
+        lean, twist = _tilt(f)
+        lean1, twist1 = _tilt(fn(prev, socks))
+        lean2, twist2 = _tilt(fn(prev2, socks))
+        up, low = f.pop("cloak", CLOAK_REST)
+        clamp = lambda v, r: min(max(v, r[0]), r[1])
+        # hang (cancel the torso tilt) + rest flare + drag behind fast lean / twist changes (overlap)
+        up_x = -CLOAK_HANG * lean + clamp(up + CLOAK_GAIN * (lean - lean1), CLOAK_RANGE[0])
+        low_x = clamp(low + CLOAK_GAIN * (lean1 - lean2), CLOAK_RANGE[1])
+        f["rots"] = f["rots"] + [
+            ("cloak_upper", 'X', up_x),
+            ("cloak_upper", 'Z', clamp(-0.6 * CLOAK_GAIN * (twist - twist1), (-15, 15))),
+            ("cloak_lower", 'X', low_x),
+            ("cloak_lower", 'Z', clamp(-0.6 * CLOAK_GAIN * (twist1 - twist2), (-12, 12))),
+        ]
         return f
     return g
 
 
-for _name in ("idle", "strum", "swing", "walk", "cast"):
+for _name in list(ANIMS):
     _fn, _n, _fps, _canvas = ANIMS[_name]
-    ANIMS[_name] = (_planted(_fn), _n, _fps, _canvas)
+    ANIMS[_name] = (_secondary(_name, _fn), _n, _fps, _canvas)
+
+
+def after_bake(src, guitar, socks):
+    """Measure the run clip's ground speed (the planted ball of the left foot sliding back during stance)
+    -> RockerRig.CLIP_MPS["run"]."""
+    fn, n, fps, _ = ANIMS["run"]
+    dur = n / fps
+    ys = []
+    for q in (0.03, 0.27):
+        apply_frame(src, guitar, socks, fn(q, socks))
+        pb = src.pose.bones["foot.L"]
+        ball = src.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ Vector((FOOT_X_FINAL, -0.12, 0.0))
+        ys.append(ball.y)
+    print(f"RUN_CLIP_MPS = {abs(ys[1] - ys[0]) / ((0.27 - 0.03) * dur):.3f}")

@@ -175,7 +175,22 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `A_` armour = plate + cloak + crown, `F_` boots = sabatons, else body), upright HUNCH, narrower `stance`,
   guitar hold / swing / cast constants, SOLE_POINTS (`FOOT_X`), and the run (long stride, toe bends at push-off,
   little hip sway). Every clip is planted (`_planted`). Gear: `armor_revenant.glb`, `boots_sabatons.glb`.
+- Bulk (user: "too skinny"): parts are modelled at design coords; `_thicken` scales each across its bone (`THICK`)
+  and shifts arms/legs out (`DX_ARM`/`DX_LEG`). Cloak = two lagging bones `cloak_upper` / `cloak_lower`.
 - Review: `godot --path . -s tools/char_shots.gd -- <dir>` (8 facings x key poses, side run strip, size, crop check).
+- **Animation principles** (user asked for research, 2026-11-29; sources: Game Developer "Art Design Deep Dive: Dead
+  Cells 3D pipeline", "The 12 principles of animation in video games", "Animating the run cycle"), applied in
+  revenant.py's animation section:
+  1. Pose-to-pose + eased timing: `WARPS` re-time actions as time -> phase keys, frames cluster around key poses,
+     the strike is one fast linear segment.
+  2. Short anticipation, fast in / slow out: hits at ~0.2 s (strum 0.2, swing contact 0.2-0.28, cast 0.22), slow
+     recovery that is **cancellable**: `recover` event (`ANIM_EVENTS`) -> `RockerRig.is_busy()` false ->
+     moving blends into the run, another action (or the same one again) chains. `tools/test_logic.gd`.
+  3. Overlap / follow-through / secondary action: `_secondary` wraps every clip: cloak hangs (cancels the torso
+     tilt, `CLOAK_HANG`), drags behind lean/twist changes `CLOAK_LAG_S` late, clamped (`CLOAK_RANGE`); head and
+     guitar trail the body by a few frames.
+  4. Run hips-first: planted bob, hip drop on the loaded side, spine counter-rotation, head bob trailing the
+     impact, toe roll. Clip ground speed measured at bake (`after_bake` -> `RUN_CLIP_MPS`, = `CLIP_MPS["run"]`).
 
 ## Animation workflow (decided 2026-11-25: Blender stays in the pipeline)
 - **Blender = models + authoring animations.** New clips go in `blender/export_gltf.py` (like `anim_cast`):
