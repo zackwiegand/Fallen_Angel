@@ -362,7 +362,7 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
 - `sh tools/export_mac.sh` → `build/mac/FallenAngel-mac.zip` (universal `Fallen Angel.app`, ad-hoc signed, ~60 MB).
   Preset in `export_presets.cfg` (committed; no credentials). Export templates live in the ignored
   `build/.templates/` (first run downloads them), not in Godot's settings folder. Universal export needs
-  `import_etc2_astc` (on). Ship via a GitHub Release, never commit binaries. Unsigned by Apple: first launch on
+  `import_etc2_astc` (on). The user wants the zip in the repo (2026-12-04): copy it to `demo/FallenAngel-mac.zip`, commit, push only when asked. Unsigned by Apple: first launch on
   another Mac = right-click → Open.
 
 ## Constraints
