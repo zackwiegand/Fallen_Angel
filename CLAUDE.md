@@ -364,6 +364,9 @@ multiplicative (10×10×10 items ≈ 1 GB). So:
   `build/.templates/` (first run downloads them), not in Godot's settings folder. Universal export needs
   `import_etc2_astc` (on). The user wants the zip in the repo (2026-12-04): copy it to `demo/FallenAngel-mac.zip`, commit, push only when asked. Unsigned by Apple: first launch on
   another Mac = right-click → Open.
+- Windows: `sh tools/export_windows.sh` → `build/windows/FallenAngel-windows.zip` (x86_64 `Fallen Angel.exe`, pck
+  embedded, preset "Windows"; templates extracted to `build/.templates/`). No rcedit on macOS → default Godot icon
+  (`modify_resources` off). Copy to `demo/FallenAngel-windows.zip`. Unsigned: SmartScreen → More info → Run anyway.
 
 ## Constraints
 - No paid services / asset libraries — build originals from the user's descriptions.
